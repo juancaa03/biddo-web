@@ -5,7 +5,8 @@ export type VariantId = 'organico' | 'memoria' | 'oferta'
 export type Scope = 'memoria' | 'oferta'
 
 /**
- * Titular en dos partes: la segunda va en gris suave.
+ * Titular en dos partes: la segunda va en gris suave (en el hero, al revés:
+ * la primera en gris y la segunda en tinta con rotulador).
  * Los textos admiten marcado ligero que renderiza <RichText />:
  * **negrita** y ==rotulador== (subrayado amarillo de palabra clave).
  */
@@ -16,7 +17,7 @@ export type FaqItem = { question: string; answer: string }
 /** Lo único que cambia entre las variantes A y B. */
 export type VariantContent = {
   meta: { title: string; description: string }
-  hero: { headline: Headline; sub: string }
+  hero: { headline: Headline; sub: string; cta: string }
   proposalItems: { title: string; text: string }[]
   howStep2Text: string
   priceIncludes: string[]
@@ -30,9 +31,13 @@ export type LandingContent = {
   scope: Scope
   meta: VariantContent['meta']
   eyebrow: { audience: string }
-  hero: VariantContent['hero'] & { cta: string; priceNote: string }
+  hero: VariantContent['hero'] & { priceNote: string }
   hook: { figure: string; text: string; source: string }
-  problem: { headline: Headline; items: string[] }
+  problem: {
+    headline: Headline
+    items: { title: string; text: string }[]
+    source: string
+  }
   comparison: {
     headline: Headline
     columns: string[]
@@ -56,10 +61,9 @@ export type LandingContent = {
     title: string
     text: string
     email: { label: string; placeholder: string }
-    company: { label: string; placeholder: string }
-    sector: {
+    nextTender: {
       label: string
-      options: { value: 'obras' | 'servicios' | 'otro'; label: string }[]
+      options: { value: 'este-mes' | '1-3-meses' | 'sin-fecha'; label: string }[]
     }
     exclusivity: string
     privacy: { before: string; link: string }
@@ -67,6 +71,7 @@ export type LandingContent = {
     sending: string
     close: string
     invalidEmail: string
+    nextTenderRequired: string
     privacyRequired: string
     success: { title: string; text: string }
     /** `{email}` se sustituye por el email de contacto. */

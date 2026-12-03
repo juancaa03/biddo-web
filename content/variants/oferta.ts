@@ -3,12 +3,13 @@ import type { VariantContent } from '../types'
 /** Variante B (/oferta y /): los tres sobres. */
 export const oferta: VariantContent = {
   meta: {
-    title: 'biddo · Tu oferta de licitación, casi hecha',
+    title: 'biddo · Tu oferta de licitación. Resuelta.',
     description:
       'Preparamos tu oferta de licitación completa con IA y revisión humana. Tú das el toque final. 350 € + IVA.',
   },
   hero: {
-    headline: { lead: 'Tu oferta de licitación.', accent: 'Casi ==hecha.==' },
+    headline: { lead: 'Tu oferta de licitación.', accent: '==Resuelta.==' },
+    cta: 'Pedir mi oferta',
     sub: 'Preparamos los tres sobres con IA y los revisa una persona. Tú solo das el toque final.',
   },
   proposalItems: [

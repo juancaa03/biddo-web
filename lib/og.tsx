@@ -41,9 +41,9 @@ export function BrandMark({ size }: { size: number }) {
 /** Imagen Open Graph 1200×630: wordmark + titular del hero de la variante. */
 export async function ogImage(variant: VariantId) {
   const { hero } = getLanding(variant)
-  const accent = hero.headline.accent.replaceAll('==', '')
-  const [lead, last] = [hero.headline.lead, accent]
-  const hecha = last.replace(/\s*hecha\.?$/i, '')
+  const lead = hero.headline.lead
+  /* La parte marcada (==Resuelta.==) va en tinta con rotulador; el resto, si lo hay, en tinta. */
+  const marked = hero.headline.accent.match(/==(.+?)==/)?.[1] ?? hero.headline.accent
   const [medium, semi] = await Promise.all([
     font('Geist-Medium.ttf'),
     font('Geist-SemiBold.ttf'),
@@ -74,33 +74,27 @@ export async function ogImage(variant: VariantId) {
           style={{
             fontSize: 94,
             fontWeight: 500,
-            color: INK,
+            color: MUTED,
             letterSpacing: -4.5,
             lineHeight: 1.02,
           }}
         >
           {lead}
         </div>
-        <div
-          style={{
-            display: 'flex',
-            fontSize: 94,
-            fontWeight: 500,
-            color: MUTED,
-            letterSpacing: -4.5,
-            lineHeight: 1.02,
-          }}
-        >
-          <span>{hecha}</span>
+        <div style={{ display: 'flex' }}>
           <span
             style={{
-              marginLeft: 26,
+              fontSize: 94,
+              fontWeight: 500,
               color: INK,
+              letterSpacing: -4.5,
+              lineHeight: 1.02,
               padding: '0 10px',
+              marginLeft: -10,
               background: `linear-gradient(to bottom, transparent 54%, ${MARK} 54%, ${MARK} 92%, transparent 92%)`,
             }}
           >
-            hecha.
+            {marked}
           </span>
         </div>
       </div>

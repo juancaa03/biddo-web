@@ -3,12 +3,13 @@ import type { VariantContent } from '../types'
 /** Variante A (/memoria): solo la memoria técnica. */
 export const memoria: VariantContent = {
   meta: {
-    title: 'biddo · Tu memoria técnica, casi hecha',
+    title: 'biddo · Tu memoria técnica. Resuelta.',
     description:
       'Redactamos tu memoria técnica de licitación con IA y revisión humana. Tú das el toque final. 350 € + IVA.',
   },
   hero: {
-    headline: { lead: 'Tu memoria técnica.', accent: 'Casi ==hecha.==' },
+    headline: { lead: 'Tu memoria técnica.', accent: '==Resuelta.==' },
+    cta: 'Pedir mi memoria',
     sub: 'La redactamos con IA a partir del pliego y la revisa una persona. Tú solo das el toque final.',
   },
   proposalItems: [

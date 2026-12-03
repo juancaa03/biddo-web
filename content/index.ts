@@ -20,9 +20,13 @@ export function getLanding(variant: VariantId): LandingContent {
     scope,
     meta: v.meta,
     eyebrow: c.eyebrow,
-    hero: { ...v.hero, cta: c.cta, priceNote: c.priceNote },
+    hero: { ...v.hero, priceNote: c.priceNote },
     hook: c.hook,
-    problem: { headline: c.problem.headline, items: [...c.problem.items] },
+    problem: {
+      headline: c.problem.headline,
+      items: c.problem.items.map((i) => ({ ...i })),
+      source: c.problem.source,
+    },
     comparison: {
       headline: c.comparison.headline,
       columns: [...c.comparison.columns],
@@ -42,7 +46,7 @@ export function getLanding(variant: VariantId): LandingContent {
       unit: 'por licitación',
       includes: v.priceIncludes,
       optional: c.priceOptional,
-      cta: c.cta,
+      cta: v.hero.cta,
     },
     faq: {
       title: c.faq.title,
@@ -55,10 +59,13 @@ export function getLanding(variant: VariantId): LandingContent {
         c.faq.when,
       ],
     },
-    finalCta: { ...c.finalCta, cta: c.cta },
+    finalCta: { ...c.finalCta, cta: v.hero.cta },
     form: {
       ...c.form,
-      sector: { label: c.form.sector.label, options: [...c.form.sector.options] },
+      nextTender: {
+        label: c.form.nextTender.label,
+        options: c.form.nextTender.options.map((o) => ({ ...o })),
+      },
     },
     footer: c.footer,
   }

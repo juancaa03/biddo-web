@@ -49,6 +49,7 @@ function Line({
 
 /**
  * H1 del hero: las palabras entran una a una y después el rotulador pinta la marca.
+ * Primera parte en gris, segunda en tinta (la marca del rotulador es la clave).
  * El texto sigue siendo el titular completo (los spans no cambian lo que lee un lector de pantalla).
  */
 export function HeroHeadline({
@@ -63,9 +64,9 @@ export function HeroHeadline({
   const markDelay = total * STEP_MS + 250
 
   return (
-    <h1 className={`text-ink text-balance ${className}`}>
+    <h1 className={`text-muted text-balance ${className}`}>
       <Line text={value.lead} from={0} markDelay={markDelay} />
-      <span className="text-muted block">
+      <span className="text-ink block">
         <Line text={value.accent} from={lead} markDelay={markDelay} />
       </span>
     </h1>
