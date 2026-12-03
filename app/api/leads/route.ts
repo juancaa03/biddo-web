@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
+import { alertFailure } from '@/lib/alerts'
 import { parseLead } from '@/lib/leads'
+import { supabaseConfig, supabaseHeaders } from '@/lib/supabase'
 import { site } from '@/content/site'
 
 /**
@@ -23,37 +25,51 @@ export async function POST(request: Request) {
   const { lead } = parsed
   if (lead.website) return NextResponse.json({ ok: true }) // bot
 
-  const url = process.env.SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) {
-    console.error('[leads] Faltan SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY')
+  const config = supabaseConfig()
+  if (!config) {
+    await alertFailure(
+      'Fallo al guardar un lead',
+      'Faltan SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY',
+    )
     return NextResponse.json({ error: 'server' }, { status: 503 })
   }
 
-  const res = await fetch(`${url}/rest/v1/leads`, {
-    method: 'POST',
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-      Prefer: 'return=minimal',
-    },
-    body: JSON.stringify({
-      email: lead.email,
-      next_tender: lead.next_tender,
-      exclusivity: lead.exclusivity,
-      variant: lead.variant,
-      utm_source: lead.utm_source ?? null,
-      utm_medium: lead.utm_medium ?? null,
-      utm_campaign: lead.utm_campaign ?? null,
-      privacy_accepted_at: new Date().toISOString(),
-      privacy_version: site.privacyVersion,
-    }),
-  })
+  let res: Response
+  try {
+    res = await fetch(`${config.url}/rest/v1/leads`, {
+      method: 'POST',
+      headers: supabaseHeaders(config.key, {
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      }),
+      body: JSON.stringify({
+        email: lead.email,
+        next_tender: lead.next_tender,
+        exclusivity: lead.exclusivity,
+        variant: lead.variant,
+        utm_source: lead.utm_source ?? null,
+        utm_medium: lead.utm_medium ?? null,
+        utm_campaign: lead.utm_campaign ?? null,
+        privacy_accepted_at: new Date().toISOString(),
+        privacy_version: site.privacyVersion,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    })
+  } catch (error) {
+    await alertFailure(
+      'Fallo al guardar un lead',
+      `Sin respuesta de Supabase (${error instanceof Error ? error.name : 'error'}), variante ${lead.variant}`,
+    )
+    return NextResponse.json({ error: 'server' }, { status: 502 })
+  }
 
   // 409 = ya estaba apuntado con esa variante (índice único): lo tratamos como éxito.
   if (res.ok || res.status === 409) return NextResponse.json({ ok: true })
 
-  console.error('[leads] Supabase respondió', res.status, await res.text())
+  // Solo el código HTTP: el cuerpo de la respuesta podría incluir datos del lead.
+  await alertFailure(
+    'Fallo al guardar un lead',
+    `Supabase respondió ${res.status}, variante ${lead.variant}`,
+  )
   return NextResponse.json({ error: 'server' }, { status: 502 })
 }
