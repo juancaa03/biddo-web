@@ -40,8 +40,7 @@ export async function POST(request: Request) {
     },
     body: JSON.stringify({
       email: lead.email,
-      company: lead.company ?? null,
-      sector: lead.sector ?? null,
+      next_tender: lead.next_tender,
       exclusivity: lead.exclusivity,
       variant: lead.variant,
       utm_source: lead.utm_source ?? null,

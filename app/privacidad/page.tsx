@@ -30,7 +30,8 @@ export default function Page() {
       <ul>
         <li>Tu email (obligatorio).</li>
         <li>
-          El nombre de tu empresa y tu sector: obras, servicios u otro (opcionales).
+          Cuándo es tu próxima licitación, a elegir entre «este mes», «en 1–3 meses» o
+          «sin fecha» (obligatorio).
         </li>
         <li>Si te interesa la opción de exclusividad.</li>
         <li>
@@ -48,8 +49,8 @@ export default function Page() {
       <ul>
         <li>Avisarte cuando abramos el servicio, antes que al resto.</li>
         <li>
-          Entender el interés que despierta el servicio (por sector, página de origen y
-          exclusividad) para decidir cómo lanzarlo.
+          Entender el interés que despierta el servicio (por plazo de tu próxima
+          licitación, página de origen y exclusividad) para decidir cómo lanzarlo.
         </li>
       </ul>
       <p>

@@ -6,8 +6,8 @@ create table if not exists public.leads (
   created_at          timestamptz not null default now(),
 
   email               text not null,
-  company             text,
-  sector              text check (sector in ('obras', 'servicios', 'otro')),
+  -- ¿Cuándo es tu próxima licitación? (este-mes | 1-3-meses | sin-fecha)
+  next_tender         text not null check (next_tender in ('este-mes', '1-3-meses', 'sin-fecha')),
   exclusivity         boolean not null default false,
 
   -- Variante de la landing donde se apuntó: organico ( / ), memoria o oferta

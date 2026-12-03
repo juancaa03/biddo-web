@@ -1,11 +1,10 @@
 /** Validación compartida (cliente y servidor) de un lead. Sin dependencias. */
 export const VARIANTS = ['organico', 'memoria', 'oferta'] as const
-export const SECTORS = ['obras', 'servicios', 'otro'] as const
+export const NEXT_TENDERS = ['este-mes', '1-3-meses', 'sin-fecha'] as const
 
 export type LeadInput = {
   email: string
-  company?: string
-  sector?: (typeof SECTORS)[number]
+  next_tender: (typeof NEXT_TENDERS)[number]
   exclusivity: boolean
   privacy: boolean
   variant: (typeof VARIANTS)[number]
@@ -34,13 +33,13 @@ export function parseLead(
   if (r.privacy !== true) return { ok: false, error: 'privacy' }
   const variant = VARIANTS.find((v) => v === r.variant)
   if (!variant) return { ok: false, error: 'invalid' }
-  const sector = SECTORS.find((s) => s === r.sector)
+  const nextTender = NEXT_TENDERS.find((t) => t === r.next_tender)
+  if (!nextTender) return { ok: false, error: 'invalid' }
   return {
     ok: true,
     lead: {
       email,
-      company: clip(r.company, 200),
-      sector,
+      next_tender: nextTender,
       exclusivity: r.exclusivity === true,
       privacy: true,
       variant,

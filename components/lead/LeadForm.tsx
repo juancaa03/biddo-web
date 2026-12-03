@@ -45,7 +45,9 @@ export function LeadFormProvider({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [status, setStatus] = useState<Status>('idle')
-  const [fieldError, setFieldError] = useState<'email' | 'privacy' | null>(null)
+  const [fieldError, setFieldError] = useState<'email' | 'tender' | 'privacy' | null>(
+    null,
+  )
 
   const open = useCallback(() => {
     setStatus((s) => (s === 'done' ? 'done' : 'idle'))
@@ -71,6 +73,8 @@ export function LeadFormProvider({
     const data = new FormData(e.currentTarget)
     const email = String(data.get('email') ?? '').trim()
     if (!isEmail(email)) return setFieldError('email')
+    const nextTender = String(data.get('next_tender') ?? '')
+    if (!nextTender) return setFieldError('tender')
     if (data.get('privacy') !== 'on') return setFieldError('privacy')
     setFieldError(null)
     setStatus('sending')
@@ -82,8 +86,7 @@ export function LeadFormProvider({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email,
-          company: data.get('company'),
-          sector: data.get('sector'),
+          next_tender: nextTender,
           exclusivity: data.get('exclusivity') === 'on',
           privacy: true,
           variant,
@@ -156,6 +159,7 @@ export function LeadFormProvider({
                 <label className="block">
                   <span className="mb-1.5 block text-sm font-medium">
                     {form.email.label}
+                    <span aria-hidden> *</span>
                   </span>
                   <input
                     name="email"
@@ -175,28 +179,17 @@ export function LeadFormProvider({
                   )}
                 </label>
 
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium">
-                    {form.company.label}
-                  </span>
-                  <input
-                    name="company"
-                    autoComplete="organization"
-                    placeholder={form.company.placeholder}
-                    className={input}
-                  />
-                </label>
-
                 <fieldset>
                   <legend className="mb-1.5 text-sm font-medium">
-                    {form.sector.label}
+                    {form.nextTender.label}
+                    <span aria-hidden> *</span>
                   </legend>
                   <div className="flex flex-wrap gap-2">
-                    {form.sector.options.map((o) => (
+                    {form.nextTender.options.map((o) => (
                       <label key={o.value} className="cursor-pointer">
                         <input
                           type="radio"
-                          name="sector"
+                          name="next_tender"
                           value={o.value}
                           className="peer sr-only"
                         />
@@ -206,6 +199,11 @@ export function LeadFormProvider({
                       </label>
                     ))}
                   </div>
+                  {fieldError === 'tender' && (
+                    <span role="alert" className="mt-1.5 block text-sm">
+                      {form.nextTenderRequired}
+                    </span>
+                  )}
                 </fieldset>
 
                 <label className="flex cursor-pointer items-start gap-3 text-sm">
@@ -236,6 +234,7 @@ export function LeadFormProvider({
                       >
                         {form.privacy.link}
                       </a>
+                      <span aria-hidden> *</span>
                     </span>
                   </label>
                   {fieldError === 'privacy' && (
