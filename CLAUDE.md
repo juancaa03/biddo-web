@@ -103,7 +103,7 @@ public/         estáticos (pendiente: llms.txt)
 - Tabla `leads`: `supabase/schema.sql` (RLS activado y sin políticas: nada es accesible con la clave pública).
 - Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (nunca `NEXT_PUBLIC_`). Si faltan, la API responde error y el formulario muestra el mensaje con el email de contacto.
 - Pendiente: sin _rate limiting_ en `/api/leads` (solo honeypot); aceptable para el test, revisar si hay abuso.
-- **Avisos de fallo** (`lib/alerts.ts`): si guardar un lead o el keep-alive fallan, email a `contacto@biddo.es` por SMTP (`ALERT_SMTP_*`), sin datos personales y como mucho uno cada 10 min por instancia; sin configurar, solo log.
+- **Avisos de fallo** (`lib/alerts.ts`): si guardar un lead o el keep-alive fallan, email a `contacto@biddo.es` por SMTP (`ALERT_SMTP_*`). Si falla un lead, el email lleva sus datos (copia de seguridad en el buzón del responsable; prometido en la política de privacidad, que obliga a borrarla al recuperarlo), uno por lead y sin límite; datos nunca en el asunto ni en los logs. El resto de avisos (keep-alive) no llevan datos y se limitan a uno cada 10 min por instancia. Sin configurar SMTP, solo log y el lead fallido se pierde.
 - **Keep-alive de Supabase** (el plan Free se pausa por inactividad): `vercel.json` programa `GET /api/keepalive` cada día (07:00 UTC); exige `Authorization: Bearer $CRON_SECRET` (sin la variable, 401). Consulta mínima `leads?select=id&limit=1`.
 - **Tests e2e** (`e2e/`, `playwright.config.ts`, `npm run test:e2e`): formulario, API, cron y avisos contra Supabase y SMTP simulados (`e2e/mock-services.mjs`). Ver README.
 

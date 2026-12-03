@@ -64,7 +64,12 @@ Los proyectos Free se pausan tras unos días sin actividad. [`vercel.json`](./ve
 
 ### 3. Aviso por email si algo falla
 
-Si `/api/leads` no puede guardar un lead (o falla el keep-alive), la web envía un email a `contacto@biddo.es` con qué ha fallado y cuándo, **sin datos personales** (máximo un aviso cada 10 minutos por instancia). Sin configurarlo solo queda el log de Vercel.
+Si `/api/leads` no puede guardar un lead (o falla el keep-alive), la web envía un email a `contacto@biddo.es`.
+
+- **Fallo al guardar un lead**: el email incluye los datos del lead (email, próxima licitación, exclusividad, variante, UTMs, fecha y consentimiento) como copia de seguridad para poder contactarle igualmente. Llega uno por cada lead fallido (sin límite). Los datos solo van en el cuerpo del email: nunca en el asunto ni en el log de Vercel. Cuando lo recuperes, borra el email (la política de privacidad lo promete).
+- **Fallo del keep-alive**: sin datos personales, como mucho uno cada 10 minutos por instancia.
+
+Sin configurar el SMTP solo queda el log de Vercel, **y el lead fallido se pierde**.
 
 1. En Hostinger (hPanel → Emails) crea un buzón dedicado, p. ej. `alertas@biddo.es`, para no poner en Vercel la contraseña del buzón de contacto. Apunta su servidor SMTP y puerto (suele ser `smtp.hostinger.com`, puerto `465`; confírmalo en hPanel).
 2. En Vercel añade `ALERT_SMTP_HOST`, `ALERT_SMTP_PORT`, `ALERT_SMTP_USER` y `ALERT_SMTP_PASS` (esta, Sensitive) → redeploy.
