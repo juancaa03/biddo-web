@@ -1,7 +1,6 @@
 /** Bloques idénticos en A y B. Editar aquí cambia las dos variantes. */
 export const common = {
   eyebrow: { audience: 'Para pymes de obras y servicios' },
-  cta: 'Lo quiero',
   priceNote: '350 € + IVA por licitación',
   hook: {
     figure: '7 de cada 10',
@@ -9,13 +8,26 @@ export const common = {
     source: 'Encuesta de biddo a 39 pymes, noviembre 2026.',
   },
   problem: {
-    headline: { lead: '==30 horas== por oferta.', accent: '¿Cuánto te cuestan?' },
+    headline: { lead: 'Preparar una oferta.', accent: '==Una semana perdida==.' },
     items: [
-      'Horas que no facturas',
-      'Un error y quedas fuera',
-      'Consultoras caras',
-      'ChatGPT no conoce tu pliego',
+      {
+        title: '30 horas por oferta.',
+        text: '7 de cada 10 pymes encuestadas. Y la memoria técnica se lleva la mayor parte.',
+      },
+      {
+        title: 'Un error y fuera.',
+        text: 'Casi la mitad ha quedado excluida alguna vez.',
+      },
+      {
+        title: 'Consultoras caras y ocupadas.',
+        text: 'Y en cada licitación solo trabajan para uno.',
+      },
+      {
+        title: 'ChatGPT no conoce tu pliego.',
+        text: '6 de cada 10 que lo usan siguen pagando una consultora.',
+      },
     ],
+    source: 'Encuesta de biddo a 39 pymes, noviembre 2026.',
   },
   comparison: {
     headline: { lead: 'Tres formas de hacerlo.', accent: 'Y ==la tuya==.' },
@@ -77,13 +89,12 @@ export const common = {
     title: 'Reserva tu acceso prioritario',
     text: 'Aún no hemos abierto. Te avisamos antes que a nadie. Sin compromiso.',
     email: { label: 'Email', placeholder: 'tu@empresa.com' },
-    company: { label: 'Empresa', placeholder: 'Nombre de tu empresa' },
-    sector: {
-      label: 'Sector',
+    nextTender: {
+      label: '¿Cuándo es tu próxima licitación?',
       options: [
-        { value: 'obras', label: 'Obras' },
-        { value: 'servicios', label: 'Servicios' },
-        { value: 'otro', label: 'Otro' },
+        { value: 'este-mes', label: 'Este mes' },
+        { value: '1-3-meses', label: 'En 1–3 meses' },
+        { value: 'sin-fecha', label: 'Sin fecha' },
       ],
     },
     exclusivity: 'Me interesa la exclusividad',
@@ -92,6 +103,7 @@ export const common = {
     sending: 'Enviando…',
     close: 'Cerrar',
     invalidEmail: 'Revisa tu email.',
+    nextTenderRequired: 'Elige una opción.',
     privacyRequired: 'Acepta la política de privacidad para continuar.',
     success: {
       title: '¡Apuntado!',
