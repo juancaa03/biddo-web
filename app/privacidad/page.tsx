@@ -84,7 +84,8 @@ export default function Page() {
       <ul>
         <li>
           Supabase (Supabase, Inc.): base de datos donde se guarda la lista de espera. Los
-          datos se alojan en la Unión Europea.
+          datos se alojan en el Reino Unido (Londres), país con decisión de adecuación de
+          la Comisión Europea.
         </li>
         <li>
           Vercel (Vercel Inc., EE. UU.): alojamiento del sitio web y funcionamiento del
@@ -99,11 +100,14 @@ export default function Page() {
         </li>
       </ul>
       <p>
+        Los datos de la lista de espera se guardan en el Reino Unido, que cuenta con una
+        decisión de adecuación de la Comisión Europea: no necesitan garantías adicionales.
         Vercel y Supabase son empresas estadounidenses, por lo que puede haber
-        transferencias internacionales de datos a EE. UU. Se realizan con las garantías
-        del RGPD: cláusulas contractuales tipo de la Comisión Europea y, cuando el
-        proveedor esté adherido, el Marco de Privacidad de Datos UE-EE. UU. Tienes derecho
-        a pedirnos más información sobre estas garantías.
+        transferencias internacionales de datos a EE. UU. (por ejemplo, al servir la web o
+        por el soporte del proveedor). Se realizan con las garantías del RGPD: cláusulas
+        contractuales tipo de la Comisión Europea y, cuando el proveedor esté adherido, el
+        Marco de Privacidad de Datos UE-EE. UU. Tienes derecho a pedirnos más información
+        sobre estas garantías.
       </p>
 
       <h2>6. Cuánto tiempo los conservamos</h2>
