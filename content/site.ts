@@ -1,11 +1,11 @@
 /** Datos del sitio. Nunca inventar datos legales: lo que no se sabe se deja sin definir. */
 export const site = {
   /**
-   * ⚠️ PRE-LANZAMIENTO: mientras sea `false`, TODO el sitio lleva noindex (metadata, cabecera
-   * X-Robots-Tag y robots.txt con Disallow). TAREA OBLIGATORIA antes de publicar: ponerlo en `true`
-   * y revisar CLAUDE.md ("Antes de lanzar").
+   * `true` = publicado: `/` indexable y canónica, robots abierto, sitemap, llms.txt y JSON-LD.
+   * `false` = pre-lanzamiento: TODO el sitio con noindex (metadata, X-Robots-Tag y robots.txt con
+   * Disallow). `/memoria`, `/oferta` y las páginas legales son siempre noindex. Ver CLAUDE.md.
    */
-  indexable: false,
+  indexable: true,
   name: 'biddo',
   /** Dominio de producción (www redirige aquí). */
   domain: 'biddo.es',
