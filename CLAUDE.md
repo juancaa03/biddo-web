@@ -47,14 +47,20 @@ public/         estáticos (llms.txt, favicon…)
 
 ## Diseño
 
-- Móvil primero; hero legible en un pantallazo (H1 + sub + botón + precio). Botón "Lo quiero" siempre visible (sticky en móvil).
-- Orden de secciones: Hero → Dato gancho → Problema → Propuesta → Comparativa → Cómo funciona → Precio → FAQ → CTA final.
+- Móvil primero; hero legible en un pantallazo (H1 + sub + botón + precio). Barra "Lo quiero" fija en móvil (`StickyCta`): aparece solo tras pasar el hero (`IntersectionObserver` sobre `#hero`, `inert` mientras está oculta).
+- Orden de secciones: Hero → Dato gancho → **Escena "Cómo funciona"** → Problema → Propuesta → Comparativa → Precio → FAQ → CTA final (las de después de la escena, pendientes).
 - Minimalista, delicado y moderno, con personalidad propia. **No copiar ninguna web de referencia.** Titulares grandes, mucho aire, bordes de 1px, sombras muy suaves.
 - Tipografía: **Geist** (sans) y **Geist Mono** para etiquetas de estado tipo expediente (`SOBRE B · MEMORIA TÉCNICA`). Sin serif cursiva: la segunda parte de cada titular va en gris (`text-muted`).
 - Paleta de marca (tokens en `app/globals.css`): fondo `#FFFFFF` / `#F5F5F6` (`paper`), texto `#2B2D31` (`ink`), grises `#5F6168` (`muted`) y `#D9DADC` (`line`), acento amarillo `#FFC93C` (`mark`), checks "Revisado" en verde `#2E7D32` (`ok`). **El amarillo nunca es color de texto**: solo fondo de botones (texto `ink`) y efecto rotulador. Sin fondos tintados.
 - Rotulador: en `content/` se marca con `==palabra==` (renderiza `<mark class="marker">`); `**negrita**` también. Es marcado, no cambia las palabras.
-- Mockups de producto (documento con marcas de revisión + tarjetas de sobres), ilustrativos y rotulados "Ejemplo ilustrativo". Sin fotos de paisaje. Variante A muestra un solo sobre (memoria); B, los tres.
-- Animación: **una estrella** — en "Cómo funciona" el mockup de sobres es sticky y cambia de estado con el scroll (`Preparando…` → `Revisado ✓` → `Listo para tu toque final`) vía `IntersectionObserver` + `data-step` (sin listeners de scroll). El resto, solo entradas sutiles. Todo respeta `prefers-reduced-motion`.
+- Mockups de producto con **texto real** (no barras grises), ilustrativos y rotulados "Ejemplo ilustrativo". Expediente ficticio ("Mantenimiento de zonas verdes", 2026/041). Sin fotos de paisaje. Variante A muestra un solo sobre (memoria); B, los tres.
+- Hero (`Hero` + `HeroMock`): documento estático con texto de memoria y sobres en estado inicial ("Preparando…"). Dato gancho (`Hook`): cifra gigante "7 de cada 10" + frase.
+- **Animación estrella: escena "Cómo funciona"** (`components/scene/`). Sección alta (`h-[480svh]`) con un contenedor `sticky top-0 h-svh` (sin pin-spacers) y una timeline GSAP + ScrollTrigger con `scrub` (reversible), 4 actos: 1 llega el pliego y se resaltan los criterios; 2 se escribe la memoria; 3 revisión humana (rotulador + nota "Revisado ✓"); 4 sobres cerrados y cursor que edita un campo ("Tu toque final"). Solo `transform`/`opacity`.
+  - Textos y datos de la escena en `content/scene.ts` (`getScene(scope)`); los componentes no llevan copy.
+  - GSAP se importa de forma perezosa (`import('gsap')`) cuando la escena se acerca al viewport (`IntersectionObserver`).
+  - "Artboard": lienzo fijo de 400×500 escalado por `FitArtboard` (`scale`/`translate` CSS), para que los saltos de línea del texto sean idénticos en móvil y escritorio. Regla: el estado CSS natural = estado final; GSAP fija el inicial (`gsap.set`) y anima hacia el natural. No mezclar `scale`/`translate` CSS con transforms de GSAP en el mismo elemento.
+  - Con `prefers-reduced-motion` (o sin JS) se muestra `StaticActs`: los 4 actos apilados en estado final. `Scene` renderiza ambas versiones y CSS (`motion-reduce:hidden` / `motion-safe:hidden`, `<noscript>`) elige.
+- Resto de la web: solo entradas sutiles. Todo respeta `prefers-reduced-motion`.
 - Lighthouse alto; fuentes con `next/font` (self-hosted).
 
 ## Convenciones
