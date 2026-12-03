@@ -64,8 +64,9 @@ public/         estáticos (pendiente: llms.txt)
 
 ## Diseño
 
-- Móvil primero; hero legible en un pantallazo (H1 + sub + botón + precio). **Navbar siempre visible** (`SiteHeader`, sticky, translúcida con `backdrop-blur`): logo + "Lo quiero" en móvil y escritorio. **No hay barra fija inferior** (decisión: nunca dos CTAs fijos).
+- Móvil primero; hero legible en un pantallazo (H1 + sub + botón + precio). **Navbar siempre visible** (`SiteHeader`, sticky, translúcida con `backdrop-blur`): logo + CTA ("Pedir mi oferta" / "Pedir mi memoria") en móvil y escritorio. **No hay barra fija inferior** (decisión: nunca dos CTAs fijos).
 - Orden de secciones (`components/Landing.tsx`, dentro de `LeadFormProvider`): Hero → Dato gancho → Problema → Propuesta → Comparativa → **Escena "Cómo funciona"** (+ resumen) → Precio → FAQ → CTA final → Footer (Aviso legal · Privacidad · Contacto `contacto@biddo.es`). Secciones con `Section.tsx`; los textos salen de `content/`.
+- Problema: titular "Preparar una oferta. / ==Una semana perdida==." y 4 dolores (titular + una línea) con datos de la encuesta autorizados por Juanca (ver `../CLAUDE.md`, "Datos publicados"); pie con la fuente.
 - Precio: "350 € + IVA" en una línea (`clamp` + `nowrap`), checklist, botón y tarjeta de exclusividad. Comparativa: tabla en escritorio, tarjetas apiladas en móvil.
 - `/aviso-legal` y `/privacidad` (`LegalPage`): borradores reales con `[PENDIENTE]` donde falta el titular; **requieren revisión legal**.
 - Minimalista, delicado y moderno, con personalidad propia. **No copiar ninguna web de referencia.** Titulares grandes, mucho aire, bordes de 1px, sombras muy suaves.
@@ -73,7 +74,7 @@ public/         estáticos (pendiente: llms.txt)
 - Paleta de marca (tokens en `app/globals.css`): fondo `#FFFFFF` / `#F5F5F6` (`paper`), texto `#2B2D31` (`ink`), grises `#5F6168` (`muted`) y `#D9DADC` (`line`), acento amarillo `#FFC93C` (`mark`), checks "Revisado" en verde `#2E7D32` (`ok`). **El amarillo nunca es color de texto**: solo fondo de botones (texto `ink`) y efecto rotulador. Sin fondos tintados.
 - Rotulador: en `content/` se marca con `==palabra==` (renderiza `<mark class="marker">`); `**negrita**` también. Es marcado, no cambia las palabras.
 - Mockups de producto con **texto real** (no barras grises), claramente genéricos (expediente "000/2026", sin organismos reales) y **sin** rótulo "Ejemplo ilustrativo". Sin fotos de paisaje. Variante A muestra un solo sobre (memoria); B, los tres.
-- Hero (`Hero`, `components/hero/`): titular que entra palabra a palabra (`HeroHeadline`) y el rotulador pinta "hecha." (`scaleX` de un pseudo-elemento); tres **sobres** con solapa (A, B, C; variante A: solo B) que caen, se apilan y se abren en abanico, con sello amarillo "Revisado" que se estampa en B (`HeroEnvelopes`, animación CSS pura, <1,5 s, solo `transform`/`opacity`); parallax sutil con el ratón solo con puntero fino (`ParallaxStage`, escribe `--px/--py`). Sin contenido detallado: eso lo cuenta la escena. **En móvil** los sobres van pequeños (46 % del ancho, decorativos) en el hueco a la izquierda, bajo el botón; el tamaño de sus etiquetas usa unidades de contenedor (`cqw`). Sin etiqueta de estado ni pie de foto.
+- Hero (`Hero`, `components/hero/`): titular "Tu oferta de licitación. / Resuelta." (A: "Tu memoria técnica. / Resuelta."; **solo en el hero**: primera parte en gris, segunda en tinta con rotulador; el resto de titulares, primera oscura y segunda gris) que entra palabra a palabra (`HeroHeadline`) y el rotulador pinta "Resuelta." (`scaleX` de un pseudo-elemento); tres **sobres** con solapa (A, B, C; variante A: solo B) que caen, se apilan y se abren en abanico, con sello amarillo "Revisado" que se estampa en B (`HeroEnvelopes`, animación CSS pura, <1,5 s, solo `transform`/`opacity`); parallax sutil con el ratón solo con puntero fino (`ParallaxStage`, escribe `--px/--py`). Sin contenido detallado: eso lo cuenta la escena. **En móvil (<640 px)** los sobres van muy pequeños (27 % del ancho, decorativos, `pointer-events-none`) a la **derecha del titular**, en posición absoluta (no empujan el contenido; el titular lleva `pr-[26%]`); desde `sm` vuelven a ir debajo/columna; el tamaño de sus etiquetas usa unidades de contenedor (`cqw`). Sin etiqueta de estado ni pie de foto.
 - Botón principal (`Button variant="marker"`, hero y CTA final): amarillo siempre; en hover un trazo de rotulador más oscuro (`--color-mark-deep`) barre el botón y la flecha avanza. Cabecera: `variant="solid"`.
 - Dato gancho (`Hook`): cifra gigante "7 de cada 10" + frase.
 - **Animación estrella: escena "Cómo funciona"** (`components/scene/`), tipo vídeo corto: `ScenePlayer` se **reproduce sola** (≈4 s por acto, 16 s en total) cuando ≥50 % de la sección está a la vista; sin pinned ni scrub. Una timeline GSAP (unidades 0–100, `timeScale` 100/16) se controla por reloj, no por scroll. Solo `transform`/`opacity`. 4 actos: 1 llega el pliego y se resaltan los criterios; 2 se escribe la memoria; 3 revisión humana (rotulador + nota "Revisado ✓"); 4 sobres cerrados y cursor que edita un campo ("Tu toque final").
@@ -95,7 +96,7 @@ public/         estáticos (pendiente: llms.txt)
 
 ## Formulario y leads
 
-- `components/lead/`: `LeadFormProvider` + `<dialog>` nativo (`LeadForm`) y `CtaButton` (todos los "Lo quiero" abren el formulario y emiten `cta_click`). Campos: email, empresa, sector, exclusividad, aceptación de privacidad. Texto previo al envío: "Aún no hemos abierto…".
+- `components/lead/`: `LeadFormProvider` + `<dialog>` nativo (`LeadForm`) y `CtaButton` (todos los CTA abren el formulario y emiten `cta_click`). Campos: email*, "¿Cuándo es tu próxima licitación?"* (este-mes / 1-3-meses / sin-fecha), exclusividad (opcional), privacidad*. Sin empresa ni sector. Texto previo al envío: "Aún no hemos abierto…".
 - `POST /api/leads` (`app/api/leads/route.ts`, `lib/leads.ts`): valida, descarta bots con honeypot y guarda en Supabase por REST (`POST /rest/v1/leads`) con la clave secreta **solo en servidor**. Email duplicado en la misma variante (409) se trata como éxito. Registra fecha y versión de la política (`site.privacyVersion`).
 - Tabla `leads`: `supabase/schema.sql` (RLS activado y sin políticas: nada es accesible con la clave pública).
 - Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (nunca `NEXT_PUBLIC_`). Si faltan, la API responde error y el formulario muestra el mensaje con el email de contacto.
@@ -116,15 +117,15 @@ public/         estáticos (pendiente: llms.txt)
 
 Por variante (`organico` / `memoria` / `oferta`):
 
-| Métrica              | Cómo                                      |
-| -------------------- | ----------------------------------------- |
-| Visitas              | pageview con variante                     |
-| Clics en "Lo quiero" | evento `cta_click`                        |
-| Formularios enviados | evento `lead_submit` + registro del lead  |
-| % exclusividad       | campo del lead                            |
-| Sector               | campo del lead (obras / servicios / otro) |
+| Métrica              | Cómo                                              |
+| -------------------- | ------------------------------------------------- |
+| Visitas              | pageview con variante                             |
+| Clics en el CTA      | evento `cta_click`                                |
+| Formularios enviados | evento `lead_submit` + registro del lead          |
+| % exclusividad       | campo del lead                                    |
+| Próxima licitación   | campo del lead (este mes / 1–3 meses / sin fecha) |
 
-Cada lead guarda: email, empresa, sector, exclusividad, aceptación de privacidad (fecha y versión), variante, `utm_source`, `utm_medium`, `utm_campaign`, fecha. Analítica **sin cookies** (sin banner).
+Cada lead guarda: email, próxima licitación, exclusividad, aceptación de privacidad (fecha y versión), variante, `utm_source`, `utm_medium`, `utm_campaign`, fecha. Analítica **sin cookies** (sin banner).
 
 ## Decisiones pendientes
 
@@ -138,7 +139,7 @@ Cada lead guarda: email, empresa, sector, exclusividad, aceptación de privacida
 - Precio: **350 € + IVA** por licitación.
 - `/` = versión B indexable; variante `organico`.
 - Analítica: **Plausible** (cloud, UE, sin cookies; prueba gratuita cubre el test). Sin props personalizadas.
-- Leads: **Supabase** (región UE). Cada lead guarda variante, UTMs, sector, exclusividad, fecha, consentimiento.
+- Leads: **Supabase** (región UE). Cada lead guarda variante, UTMs, próxima licitación, exclusividad, fecha, consentimiento.
 - Repo remoto: `github.com/juancaa03/biddo-web` (privado). Commits con el email noreply de GitHub (configurado en el repo local).
 - Dominio: `biddo.es` (DNS en Hostinger; solo A `@` y CNAME `www`, sin tocar MX/TXT/_domainkey/autodiscover/autoconfig/nameservers). Email público de contacto: `contacto@biddo.es`.
 - Titulares de la escena aprobados (3/12): "Llega el pliego. / Detectamos lo que puntúa."; "Escribimos tu oferta (A: memoria). / A medida de cada criterio."; "Una persona la revisa. / Antes de que llegue a ti."; "Tres sobres, preparados (A: Tu memoria, preparada). / Tú, el toque final."
