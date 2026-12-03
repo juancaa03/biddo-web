@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Landing } from '@/components/Landing'
+import { JsonLd } from '@/components/JsonLd'
 import { getLanding } from '@/content'
 
 const { meta } = getLanding('organico')
@@ -12,5 +13,10 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <Landing variant="organico" />
+  return (
+    <>
+      <JsonLd />
+      <Landing variant="organico" />
+    </>
+  )
 }
