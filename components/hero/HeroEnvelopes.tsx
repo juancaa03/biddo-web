@@ -135,14 +135,16 @@ function Envelope({
           </svg>
           <span
             style={{ top: `${slot.label}%`, left: `${slot.labelX ?? 50}%` }}
-            className="border-ink/25 text-ink absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-md border bg-white px-2.5 py-1 font-mono text-[10px] tracking-[.08em] uppercase"
+            className="border-ink/25 text-ink absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-[0.8cqw] border bg-white px-[2.4cqw] py-[1cqw] font-mono text-[clamp(6px,2cqw,10px)] tracking-[.08em] uppercase"
           >
-            <span className="text-muted">{label}</span>
-            <b className="text-[15px] leading-none font-semibold">{id}</b>
+            <span className="text-muted @max-[300px]:hidden">{label}</span>
+            <b className="text-[clamp(8px,2.9cqw,15px)] leading-none font-semibold">
+              {id}
+            </b>
           </span>
           {stamp && (
-            <span className="stamp border-ink bg-mark text-ink absolute right-[5%] bottom-[8%] flex items-center gap-1 rounded-md border-[1.5px] px-2.5 py-1 font-mono text-[11px] font-medium tracking-[.1em] uppercase">
-              <Check className="size-3" />
+            <span className="stamp border-ink bg-mark text-ink absolute right-[5%] bottom-[8%] flex items-center gap-1 rounded-md border-[1.5px] px-[2.2cqw] py-[0.9cqw] font-mono text-[clamp(5px,2.1cqw,11px)] font-medium tracking-[.1em] uppercase">
+              <Check className="size-[1.1em]" />
               {stamp}
             </span>
           )}
@@ -157,12 +159,12 @@ function Envelope({
  * Sin contenido detallado (eso lo cuenta la escena). Variante A: solo el sobre B.
  */
 export function HeroEnvelopes({ scope }: { scope: Scope }) {
-  const { hero, caption } = getScene(scope)
+  const { hero } = getScene(scope)
   const single = hero.envelopes.length === 1
 
   return (
     <figure aria-hidden="true">
-      <ParallaxStage className="relative mx-auto aspect-[1/0.95] w-full max-w-[520px]">
+      <ParallaxStage className="@container relative aspect-[1/0.95] w-[46%] max-w-[520px] sm:mx-auto sm:w-full">
         {hero.envelopes.map((id) => (
           <Envelope
             key={id}
@@ -174,9 +176,6 @@ export function HeroEnvelopes({ scope }: { scope: Scope }) {
           />
         ))}
       </ParallaxStage>
-      <figcaption className="text-muted mx-auto mt-2 max-w-[520px] font-mono text-[11px] tracking-wide">
-        {caption}
-      </figcaption>
     </figure>
   )
 }

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { LandingContent } from '@/content/types'
-import { Button } from './Button'
+import { CtaButton } from './lead/CtaButton'
 import { HeroEnvelopes } from './hero/HeroEnvelopes'
 import { HeroHeadline } from './HeroHeadline'
 
@@ -17,10 +17,6 @@ export function Hero({ content }: { content: LandingContent }) {
       <div>
         <p className="text-muted flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
           <span>{eyebrow.audience}</span>
-          <span className="border-ink/20 text-ink inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[11px] tracking-[.08em] uppercase">
-            <span className="border-ink size-1.5 rounded-full border" />
-            {eyebrow.status}
-          </span>
         </p>
         <HeroHeadline
           value={hero.headline}
@@ -36,9 +32,9 @@ export function Hero({ content }: { content: LandingContent }) {
           className="rise mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5"
           style={delay(560)}
         >
-          <Button variant="marker" className="px-8 py-4 text-base">
+          <CtaButton variant="marker" className="px-8 py-4 text-base">
             {hero.cta}
-          </Button>
+          </CtaButton>
           <span className="text-muted text-sm">{hero.priceNote}</span>
         </div>
       </div>

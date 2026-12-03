@@ -435,15 +435,12 @@ export function ScenePlayer({ data }: { data: SceneData }) {
               height={ART_H}
               fitHeight
               maxScale={1.4}
-              className="absolute inset-x-0 top-0 bottom-5"
+              className="absolute inset-0"
             >
               <PliegoDoc data={data.pliego} animated />
               <MemoriaDoc data={data.memoria} animated />
               <Envelopes data={data.envelopes} animated />
             </FitArtboard>
-            <p className="text-muted absolute bottom-0 left-0 font-mono text-[11px]">
-              {data.caption}
-            </p>
           </div>
         </div>
       </div>

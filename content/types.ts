@@ -29,7 +29,7 @@ export type VariantContent = {
 export type LandingContent = {
   scope: Scope
   meta: VariantContent['meta']
-  eyebrow: { audience: string; status: string }
+  eyebrow: { audience: string }
   hero: VariantContent['hero'] & { cta: string; priceNote: string }
   hook: { figure: string; text: string; source: string }
   problem: { headline: Headline; items: string[] }
@@ -64,6 +64,10 @@ export type LandingContent = {
     exclusivity: string
     privacy: { before: string; link: string }
     submit: string
+    sending: string
+    close: string
+    invalidEmail: string
+    privacyRequired: string
     success: { title: string; text: string }
     /** `{email}` se sustituye por el email de contacto. */
     error: string

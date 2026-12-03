@@ -1,8 +1,9 @@
 import type { Headline, Scope } from './types'
 
 /**
- * Escena pinned de 4 actos y mockup del hero. Todo es ILUSTRATIVO: una licitación
- * ficticia ("Mantenimiento de zonas verdes"), no datos reales de ningún cliente.
+ * Escena de 4 actos. Todo es ILUSTRATIVO y GENÉRICO: una licitación ficticia
+ * ("Mantenimiento de zonas verdes", expediente 000/2026). No nombrar nunca organismos,
+ * ayuntamientos, empresas ni expedientes reales: el mockup no debe poder confundirse con un caso real.
  *
  * Las líneas del documento llevan saltos fijos (el documento es un "artboard" de
  * tamaño fijo que se escala) y admiten ==rotulador== en la memoria.
@@ -20,7 +21,6 @@ export type SceneData = {
   summaryEyebrow: string
   /** Control de reproducción y acceso desde el resumen. */
   controls: { pause: string; play: string; replay: string; watch: string }
-  caption: string
   acts: SceneAct[]
   pliego: {
     header: string
@@ -62,9 +62,8 @@ const common = {
     replay: 'Ver de nuevo',
     watch: 'Ver paso',
   },
-  caption: 'Ejemplo ilustrativo.',
   pliego: {
-    header: 'Expediente 2026/041 · Contrato de servicios',
+    header: 'Expediente 000/2026 · Contrato de servicios',
     title: 'Mantenimiento de zonas verdes',
     subtitle: 'Pliego de cláusulas administrativas particulares',
     section: '7. Criterios de adjudicación',
@@ -90,7 +89,7 @@ const common = {
     detected: '3 criterios detectados',
   },
   memoria: {
-    header: 'Memoria técnica · Exp. 2026/041',
+    header: 'Memoria técnica · Exp. 000/2026',
     title: 'Mantenimiento de zonas verdes',
     sections: [
       {
@@ -171,7 +170,6 @@ export function getScene(scope: Scope): SceneData {
     eyebrow: common.eyebrow,
     summaryEyebrow: common.summaryEyebrow,
     controls: common.controls,
-    caption: common.caption,
     acts: acts(scope),
     pliego: {
       ...common.pliego,

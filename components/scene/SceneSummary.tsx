@@ -80,7 +80,6 @@ export function SceneSummary({ data }: { data: SceneData }) {
             </li>
           ))}
         </ol>
-        <p className="text-muted mt-8 font-mono text-[11px]">{data.caption}</p>
       </div>
     </section>
   )

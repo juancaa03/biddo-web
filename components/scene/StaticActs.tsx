@@ -45,9 +45,6 @@ export function StaticActs({ data }: { data: SceneData }) {
                 >
                   {artifacts[i]}
                 </FitArtboard>
-                {i === data.acts.length - 1 && (
-                  <p className="text-muted mt-2 font-mono text-[11px]">{data.caption}</p>
-                )}
               </div>
             </article>
           ))}

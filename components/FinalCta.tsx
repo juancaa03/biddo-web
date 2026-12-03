@@ -1,5 +1,5 @@
 import type { LandingContent } from '@/content/types'
-import { Button } from './Button'
+import { CtaButton } from './lead/CtaButton'
 import { Headline } from './Headline'
 
 /** Cierre de la página: titular, texto y el CTA principal. */
@@ -16,9 +16,9 @@ export function FinalCta({ content }: { content: LandingContent['finalCta'] }) {
           {content.text}
         </p>
         <div className="mt-8">
-          <Button variant="marker" className="px-8 py-4 text-base">
+          <CtaButton variant="marker" className="px-8 py-4 text-base">
             {content.cta}
-          </Button>
+          </CtaButton>
         </div>
       </div>
     </section>
