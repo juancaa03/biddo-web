@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 
 type Props = ComponentProps<'button'> & {
-  /** `solid`: fondo amarillo. `marker`: contorno y, al pasar el ratón, se rellena como un trazo de rotulador. */
+  /** `solid`: amarillo fijo. `marker`: amarillo y, en hover, un trazo de rotulador más oscuro + flecha que avanza. */
   variant?: 'solid' | 'marker'
 }
 
@@ -22,9 +22,11 @@ function Arrow() {
   )
 }
 
+const BASE =
+  'border-ink/10 bg-mark text-ink inline-flex cursor-pointer items-center justify-center rounded-xl border font-semibold shadow-[0_1px_0_rgba(43,45,49,.08)]'
+
 /**
  * Botón principal. El amarillo nunca es color de texto: solo fondo (texto en tinta).
- * En táctiles (sin hover) la variante `marker` ya viene rellena.
  */
 export function Button({
   className = '',
@@ -37,12 +39,12 @@ export function Button({
     return (
       <button
         type={type}
-        className={`group border-ink bg-paper/0 text-ink relative isolate inline-flex cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-xl border-[1.5px] font-semibold ${className}`}
+        className={`${BASE} group relative isolate gap-2.5 overflow-hidden ${className}`}
         {...props}
       >
         <span
           aria-hidden
-          className="bg-mark absolute -inset-x-3 inset-y-0 -z-10 origin-left scale-x-0 -skew-x-12 transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none [@media(hover:none)]:scale-x-100"
+          className="bg-mark-deep absolute -inset-x-3 inset-y-0 -z-10 origin-left scale-x-0 -skew-x-12 transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
         />
         {children}
         <Arrow />
@@ -53,7 +55,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`border-ink/10 bg-mark text-ink inline-flex cursor-pointer items-center justify-center rounded-xl border font-semibold shadow-[0_1px_0_rgba(43,45,49,.08)] transition duration-200 hover:-translate-y-px hover:shadow-[0_10px_24px_-12px_rgba(43,45,49,.5)] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${className}`}
+      className={`${BASE} transition duration-200 hover:-translate-y-px hover:shadow-[0_10px_24px_-12px_rgba(43,45,49,.5)] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${className}`}
       {...props}
     >
       {children}
