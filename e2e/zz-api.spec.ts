@@ -86,6 +86,28 @@ test.describe('POST /api/leads', () => {
   })
 })
 
+test.describe('avisos con datos de lead vs. avisos del cron', () => {
+  test('un lead fallido avisa aunque el límite de avisos sin datos esté activo', async ({
+    request,
+  }) => {
+    await new Promise((r) => setTimeout(r, 1700))
+    await fetch(`${MOCK}/_fail?on=1`)
+    // 1) aviso del cron: consume la ventana de límite.
+    await request.get('/api/keepalive', {
+      headers: { authorization: 'Bearer test-cron-secret' },
+    })
+    // 2) leads fallidos dentro de esa ventana: cada uno llega igualmente.
+    for (const email of ['dentro1@x.es', 'dentro2@x.es']) {
+      await request.post('/api/leads', { data: { ...lead, email } })
+    }
+    await expect.poll(async () => (await mockMail()).length).toBe(3)
+    const mails = (await mockMail()).map(decode)
+    expect(mails.filter((m) => m.includes('DATOS DEL LEAD'))).toHaveLength(2)
+    expect(mails.join('\n')).toContain('dentro1@x.es')
+    expect(mails.join('\n')).toContain('dentro2@x.es')
+  })
+})
+
 test.describe('GET /api/keepalive (cron de Vercel)', () => {
   test('sin credenciales o con otro secreto: 401 y no toca Supabase', async ({
     request,
