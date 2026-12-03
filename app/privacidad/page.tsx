@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  const { legal, contactEmail, privacyVersion } = site
+  const { legal, contactEmail, privacyVersion, linkedin } = site
   return (
     <LegalPage title="Política de privacidad" updated="3 de diciembre de 2026">
       <p className="text-muted font-mono text-[11px] tracking-[.08em] uppercase">
@@ -17,11 +17,17 @@ export default function Page() {
 
       <h2>1. Responsable del tratamiento</h2>
       <ul>
-        <li>Responsable: {legal.holder}</li>
-        <li>NIF: {legal.taxId}</li>
-        <li>Domicilio: {legal.address}</li>
+        <li>Responsable: {legal.holder} (nombre comercial: biddo)</li>
+        {legal.taxId && <li>DNI/NIE: {legal.taxId}</li>}
+        {legal.address && <li>Domicilio: {legal.address}</li>}
         <li>
           Contacto: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+        </li>
+        <li>
+          Contacto adicional:{' '}
+          <a href={linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn
+          </a>
         </li>
       </ul>
 

@@ -20,8 +20,8 @@ export default function Page() {
       <ul>
         <li>Titular: {legal.holder} (persona física)</li>
         <li>Nombre comercial: biddo</li>
-        <li>DNI/NIE: {legal.taxId}</li>
-        <li>Domicilio: {legal.address}</li>
+        {legal.taxId && <li>DNI/NIE: {legal.taxId}</li>}
+        {legal.address && <li>Domicilio: {legal.address}</li>}
         <li>
           Email de contacto: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
         </li>

@@ -1,4 +1,4 @@
-/** Datos del sitio. Lo pendiente se marca [PENDIENTE]; nunca inventar datos legales. */
+/** Datos del sitio. Nunca inventar datos legales: lo que no se sabe se deja sin definir. */
 export const site = {
   /**
    * ⚠️ PRE-LANZAMIENTO: mientras sea `false`, TODO el sitio lleva noindex (metadata, cabecera
@@ -24,9 +24,14 @@ export const site = {
   privacyVersion: '2026-12-03.3',
   /** Datos del titular: NUNCA inventarlos. Rellenar cuando existan. */
   legal: {
-    holder: '[PENDIENTE: nombre y apellidos]',
-    taxId: '[PENDIENTE: DNI o NIE]',
-    address: '[PENDIENTE: domicilio completo]',
+    holder: 'Juan Carlos Medinilla Alonso',
+    /**
+     * PENDIENTE (decisión de Juanca, 4/12): DNI/NIE y domicilio. Mientras no se definan, las
+     * páginas legales no muestran esas líneas. En cuanto se rellenen, aparecen solas. Son
+     * datos obligatorios (LSSI art. 10) y conviene completarlos cuanto antes.
+     */
+    taxId: undefined as string | undefined,
+    address: undefined as string | undefined,
   },
   /** Contacto adicional del titular (aviso legal). */
   linkedin: 'https://www.linkedin.com/in/juancamedinilla',

@@ -3,7 +3,7 @@ import { site } from '@/content/site'
 
 /**
  * Datos estructurados de `/` (Organization, Service con Offer y FAQPage).
- * Sin datos inventados: no hay logo ni titular publicable todavía, así que no se incluyen.
+ * Sin datos inventados: no hay logo todavía, así que no se incluye.
  */
 export function landingJsonLd() {
   const { faq } = getLanding('organico')
@@ -18,6 +18,11 @@ export function landingJsonLd() {
         name: site.name,
         url: site.url,
         email: site.contactEmail,
+        founder: {
+          '@type': 'Person',
+          name: site.legal.holder,
+          sameAs: site.linkedin,
+        },
       },
       {
         '@type': 'Service',
