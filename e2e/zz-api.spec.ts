@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test'
 import { MOCK, mockLog, mockMail, mockReset } from './helpers'
 
+/** El cuerpo del email llega en quoted-printable (por los acentos): lo decodifica. */
+const decode = (mail: string) =>
+  Buffer.from(
+    mail
+      .replace(/=\r\n/g, '')
+      .replace(/=([0-9A-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16))),
+    'latin1',
+  ).toString('utf8')
+
 const lead = {
   email: 'api@x.es',
   next_tender: 'este-mes',
@@ -28,19 +37,52 @@ test.describe('POST /api/leads', () => {
     expect(await mockLog()).toHaveLength(0)
   })
 
-  test('si Supabase falla: 502 y email de aviso sin datos personales', async ({
+  test('si Supabase falla: 502 y email de aviso con los datos del lead', async ({
     request,
   }) => {
     const res = await request.post('/api/leads', {
-      data: { ...lead, email: 'fail@x.es' },
+      data: {
+        ...lead,
+        email: 'fail@x.es',
+        exclusivity: true,
+        utm_source: 'linkedin',
+        utm_medium: 'social',
+        utm_campaign: 'dic',
+      },
     })
     expect(res.status()).toBe(502)
     await expect.poll(async () => (await mockMail()).length).toBe(1)
-    const [mail] = await mockMail()
-    expect(mail).toContain('To: contacto@biddo.es')
-    expect(mail).toContain('Subject: [biddo] Fallo al guardar un lead')
-    expect(mail).toContain('500')
-    expect(mail).not.toContain('fail@x.es')
+    const [raw] = await mockMail()
+    expect(raw).toContain('To: contacto@biddo.es')
+    // El asunto no lleva datos personales; el cuerpo sí (copia de seguridad del lead).
+    expect(raw).toContain('Subject: [biddo] Fallo al guardar un lead')
+    expect(raw).not.toMatch(/Subject:[^\r\n]*fail@x\.es/)
+    const mail = decode(raw)
+    for (const line of [
+      'Email: fail@x.es',
+      'Próxima licitación: este-mes',
+      'Exclusividad: sí',
+      'Variante: oferta',
+      'utm_source: linkedin',
+      'utm_medium: social',
+      'utm_campaign: dic',
+    ]) {
+      expect(mail).toContain(line)
+    }
+    expect(mail).toMatch(/Fecha: \d{4}-\d{2}-\d{2}T/)
+    expect(mail).toContain('Consentimiento: aceptó la política de privacidad')
+  })
+
+  test('cada lead fallido genera su propio aviso (no se limitan)', async ({
+    request,
+  }) => {
+    for (const email of ['fail1@x.es', 'fail2@x.es']) {
+      await request.post('/api/leads', { data: { ...lead, email } })
+    }
+    await expect.poll(async () => (await mockMail()).length).toBe(2)
+    const mails = (await mockMail()).map(decode).join('\n')
+    expect(mails).toContain('fail1@x.es')
+    expect(mails).toContain('fail2@x.es')
   })
 })
 
@@ -70,15 +112,34 @@ test.describe('GET /api/keepalive (cron de Vercel)', () => {
     })
   })
 
-  test('si Supabase falla: 502 y email de aviso', async ({ request }) => {
+  test('si Supabase falla: 502 y email de aviso sin datos personales', async ({
+    request,
+  }) => {
+    await new Promise((r) => setTimeout(r, 1700)) // deja pasar el límite de avisos anterior
     await fetch(`${MOCK}/_fail?on=1`)
     const res = await request.get('/api/keepalive', {
       headers: { authorization: 'Bearer test-cron-secret' },
     })
     expect(res.status()).toBe(502)
     await expect.poll(async () => (await mockMail()).length).toBe(1)
-    expect((await mockMail())[0]).toContain(
-      'Subject: [biddo] Keep-alive de Supabase fallido',
-    )
+    const [raw] = await mockMail()
+    expect(raw).toContain('Subject: [biddo] Keep-alive de Supabase fallido')
+    expect(decode(raw)).not.toContain('DATOS DEL LEAD')
+  })
+
+  test('los avisos sin datos se limitan: varios fallos seguidos, un solo email', async ({
+    request,
+  }) => {
+    await new Promise((r) => setTimeout(r, 1700))
+    await fetch(`${MOCK}/_fail?on=1`)
+    for (let i = 0; i < 3; i++) {
+      const res = await request.get('/api/keepalive', {
+        headers: { authorization: 'Bearer test-cron-secret' },
+      })
+      expect(res.status()).toBe(502)
+    }
+    await expect.poll(async () => (await mockMail()).length).toBe(1)
+    await new Promise((r) => setTimeout(r, 500))
+    expect(await mockMail()).toHaveLength(1)
   })
 })

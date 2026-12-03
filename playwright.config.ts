@@ -46,7 +46,8 @@ export default defineConfig({
         ALERT_SMTP_HOST: 'localhost',
         ALERT_SMTP_PORT: '4025',
         ALERT_SMTP_FROM: 'alertas@test.local',
-        ALERT_THROTTLE_MS: '0',
+        // Límite corto (1,5 s) para poder probar que limita los avisos sin datos y no los de leads.
+        ALERT_THROTTLE_MS: '1500',
       },
     },
   ],
