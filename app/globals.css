@@ -1,26 +1,92 @@
 @import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Paleta de marca. El amarillo NUNCA se usa como color de texto:
+   solo fondo de botones y efecto "rotulador" (revisión humana). */
+@theme {
+  --color-ink: #2b2d31;
+  --color-muted: #5f6168;
+  --color-line: #d9dadc;
+  --color-paper: #f5f5f6;
+  --color-mark: #ffc93c;
+  --color-ok: #2e7d32;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-mark);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* ---- Rotulador fluorescente: subraya palabras clave (concepto: revisión humana) ---- */
+mark.marker {
+  color: var(--color-ink);
+  background-color: transparent;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 54%,
+    var(--color-mark) 54%,
+    var(--color-mark) 92%,
+    transparent 92%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 0.1em;
+  margin: 0 -0.1em;
+}
+
+/* ---- Movimiento sutil: solo si el usuario no pide reducirlo ---- */
+@keyframes marker-draw {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  mark.marker-anim {
+    animation: marker-draw 0.8s 0.5s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
 }
