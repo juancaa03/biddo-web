@@ -49,8 +49,12 @@ public/         estáticos (llms.txt, favicon…)
 
 - Móvil primero; hero legible en un pantallazo (H1 + sub + botón + precio). Botón "Lo quiero" siempre visible (sticky en móvil).
 - Orden de secciones: Hero → Dato gancho → Problema → Propuesta → Comparativa → Cómo funciona → Precio → FAQ → CTA final.
-- Fondo claro, un único color de acento propio. Mockups de producto (tarjetas de sobres con estado, documento con marcas de revisión), sin fotos de paisaje.
-- Animación mínima: aparición suave al scroll y hover en botones.
+- Minimalista, delicado y moderno, con personalidad propia. **No copiar ninguna web de referencia.** Titulares grandes, mucho aire, bordes de 1px, sombras muy suaves.
+- Tipografía: **Geist** (sans) y **Geist Mono** para etiquetas de estado tipo expediente (`SOBRE B · MEMORIA TÉCNICA`). Sin serif cursiva: la segunda parte de cada titular va en gris (`text-muted`).
+- Paleta de marca (tokens en `app/globals.css`): fondo `#FFFFFF` / `#F5F5F6` (`paper`), texto `#2B2D31` (`ink`), grises `#5F6168` (`muted`) y `#D9DADC` (`line`), acento amarillo `#FFC93C` (`mark`), checks "Revisado" en verde `#2E7D32` (`ok`). **El amarillo nunca es color de texto**: solo fondo de botones (texto `ink`) y efecto rotulador. Sin fondos tintados.
+- Rotulador: en `content/` se marca con `==palabra==` (renderiza `<mark class="marker">`); `**negrita**` también. Es marcado, no cambia las palabras.
+- Mockups de producto (documento con marcas de revisión + tarjetas de sobres), ilustrativos y rotulados "Ejemplo ilustrativo". Sin fotos de paisaje. Variante A muestra un solo sobre (memoria); B, los tres.
+- Animación: **una estrella** — en "Cómo funciona" el mockup de sobres es sticky y cambia de estado con el scroll (`Preparando…` → `Revisado ✓` → `Listo para tu toque final`) vía `IntersectionObserver` + `data-step` (sin listeners de scroll). El resto, solo entradas sutiles. Todo respeta `prefers-reduced-motion`.
 - Lighthouse alto; fuentes con `next/font` (self-hosted).
 
 ## Convenciones
@@ -76,15 +80,17 @@ Cada lead guarda: email, empresa, sector, exclusividad, aceptación de privacida
 
 ## Decisiones pendientes
 
-- Herramienta de analítica (propuesta: Plausible Cloud UE).
-- Almacenamiento de leads (propuesta: Supabase región UE).
-- Paleta y tipografía (propuesta enviada).
-- Dominio definitivo; datos legales del titular.
+- Dominio definitivo; datos legales del titular; email de contacto.
+- Logo: no hay; el wordmark "biddo" en texto es provisional.
 
 ## Decididas
 
 - Precio: **350 € + IVA** por licitación.
 - `/` = versión B indexable; variante `organico`.
+- Analítica: **Plausible** (cloud, UE, sin cookies; prueba gratuita cubre el test).
+- Leads: **Supabase** (región UE). Cada lead guarda variante, UTMs, sector, exclusividad, fecha, consentimiento.
+- Repo remoto: `github.com/juancaa03/biddo-web` (privado). Commits con el email noreply de GitHub (configurado en el repo local).
+- Textos: FAQ "¿Cuándo estará disponible?" y CTA final ya sin "plazas limitadas" (se abre "por tandas").
 
 ## Comandos
 
