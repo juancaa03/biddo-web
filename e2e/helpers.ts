@@ -21,6 +21,10 @@ export async function openPage(page: Page, path = '/oferta') {
   const errors: string[] = []
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   page.on('pageerror', (e) => errors.push(String(e)))
+  // Nunca se habla con Plausible de verdad desde los tests (ni se pisa el `window.plausible` simulado).
+  await page.route('https://plausible.io/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }),
+  )
   await page.addInitScript(() => {
     const w = window as unknown as { __events: string[]; plausible: (e: string) => void }
     w.__events = []

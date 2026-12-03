@@ -40,6 +40,8 @@ export default defineConfig({
       timeout: 300_000,
       reuseExistingServer: !process.env.CI,
       env: {
+        // Como en Vercel producción: incluye el script de Plausible (los tests lo interceptan).
+        VERCEL_ENV: 'production',
         SUPABASE_URL: MOCK,
         SUPABASE_SERVICE_ROLE_KEY: 'test-secret-key',
         CRON_SECRET: 'test-cron-secret',
@@ -47,6 +49,9 @@ export default defineConfig({
         ALERT_SMTP_PORT: '4025',
         ALERT_SMTP_FROM: 'alertas@test.local',
         // Límite corto (1,5 s) para poder probar que limita los avisos sin datos y no los de leads.
+        // Antiabuso: límite alto y ventana corta para poder probarlo sin estorbar al resto de tests.
+        LEADS_RATE_LIMIT: '10',
+        LEADS_RATE_WINDOW_MS: '3000',
         ALERT_THROTTLE_MS: '1500',
       },
     },
