@@ -44,6 +44,13 @@ export default function Page() {
         </li>
       </ul>
       <p>
+        Si un fallo técnico impide guardar tu alta en la base de datos, enviamos una copia
+        de los datos que has rellenado (y de la fecha en que aceptaste esta política) al
+        buzón del responsable, contacto@biddo.es, para poder atenderte igualmente. Esa
+        copia se elimina en cuanto tu alta queda registrada en la base de datos o te hemos
+        contactado, y en todo caso dentro del plazo de conservación indicado más abajo.
+      </p>
+      <p>
         Al servir la web, el proveedor de alojamiento puede registrar tu dirección IP y
         datos técnicos del navegador por motivos de seguridad y funcionamiento.
       </p>
@@ -96,7 +103,8 @@ export default function Page() {
           sin cookies ni datos personales.
         </li>
         <li>
-          Proveedor de correo de contacto@biddo.es, cuando nos escribes o te escribimos.
+          Proveedor de correo de contacto@biddo.es, cuando nos escribes o te escribimos y
+          para guardar la copia de tu alta si falla el guardado (ver el apartado 2).
         </li>
       </ul>
       <p>
