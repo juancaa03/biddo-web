@@ -36,7 +36,6 @@ export function SceneSummary({ data }: { data: SceneData }) {
               <button
                 type="button"
                 onClick={() => watchAct(i)}
-                aria-label={`${data.controls.watch}: ${act.step}`}
                 className="group flex w-full cursor-pointer items-start gap-5 text-left sm:flex-col sm:gap-5"
               >
                 <div
