@@ -20,21 +20,21 @@ Web pública de biddo. Repo propio: `github.com/juancaa03/biddo-web` (clonado en
 - Sin auth, sin base de datos compleja, sin features que el test no necesite. Una sola tabla en Supabase (`supabase/schema.sql`).
 - Páginas estáticas: nada importante depende de JS; HTML semántico; un solo H1 por página.
 
-## ⚠️ Antes de lanzar (OBLIGATORIO)
+## Lanzamiento y tareas pendientes
 
-**Ahora mismo TODO el sitio es `noindex`** (pre-lanzamiento): `metadata.robots` en el layout, cabecera `X-Robots-Tag: noindex, nofollow` (`next.config.ts`) y `robots.txt` con `Disallow: /` (`app/robots.ts`). Se controla con **un solo flag**: `site.indexable` en `content/site.ts` (hoy `false`).
+**Estado (4/12): publicado e indexable.** `site.indexable = true` en `content/site.ts` (flag único). Con él, `/` es indexable y canónica; `robots.txt` abierto a buscadores y bots de IA con `sitemap.xml` (solo `/`); `/llms.txt`; JSON-LD de `/`. **`/memoria`, `/oferta`, `/aviso-legal` y `/privacidad` son SIEMPRE `noindex`** (metadata + cabecera `X-Robots-Tag`, ver `next.config.ts`): no tocar. Con el flag en `false` todo el sitio vuelve a `noindex` (modo pre-lanzamiento).
 
-Tareas a hacer, en este orden, antes de publicar/difundir:
+Pendiente (en este orden de importancia):
 
-1. Poner `site.indexable = true` en `content/site.ts`.
-2. `/memoria` y `/oferta` deben seguir `noindex` siempre: añadir `robots: { index: false, follow: false }` en su metadata propia (hoy dependen del flag global); `/` debe quedar indexable y canónica.
-3. Verificar en producción: `curl -sI https://biddo.es | grep -i x-robots` (no debe salir), `https://biddo.es/robots.txt` (permite buscadores y bots de IA, con sitemap) y que el HTML de `/` no lleve `noindex`.
-4. `sitemap.xml` (solo `/`), `/llms.txt` y JSON-LD de `/` (`lib/jsonld.ts`, `components/JsonLd.tsx`) **ya están hechos y se activan solos** con `site.indexable = true` (hoy: sitemap vacío, llms.txt 404, sin JSON-LD). Comprobar que salen bien en producción; canonical de `/` ya está.
-5. Registrar `https://biddo.es` en Search Console y comprobar OG con el depurador de LinkedIn.
-6. Textos legales: rellenar `site.legal.taxId` y `site.legal.address` en `content/site.ts` (DNI/NIE y domicilio; titular persona física; decisión de Juanca 4/12: se completan más adelante) y pasarlos por revisión legal antes de difundir. Conservación: 24 meses. Si cambia el texto de privacidad, subir `site.privacyVersion`.
-7. Sustituir el favicon/OG provisionales cuando haya logo (ver "Identidad de marca provisional").
-8. Verificaciones pendientes: **Firefox** (el Firefox de Playwright no arranca en la máquina de desarrollo; probar a mano escena GSAP, `<dialog>`, `backdrop-blur`), Safari en iOS real, formulario real contra Supabase (alta y duplicado) y eventos reales en Plausible (`cta_click`, `lead_submit`). Hecho (4/12): Lighthouse móvil local con `indexable = true` → Performance 98, Accesibilidad 100, Buenas prácticas 96, SEO 100 (en producción el SEO sale 66 solo por el `noindex`); WebKit (Playwright) 36/36 pruebas del formulario contra un Supabase simulado. Aviso Lighthouse: ~22 % del texto a 11,5 px (etiquetas mono y mockups de la escena), no afecta a la nota.
-9. Comprobar que `contacto@biddo.es` recibe correo y que `/memoria` y `/oferta` siguen en `noindex` tras activar `site.indexable`.
+1. ⚠️ **Legales**: rellenar `site.legal.taxId` (DNI/NIE) y `site.legal.address` (domicilio) en `content/site.ts`; aparecen solos en `/aviso-legal` y `/privacidad`. Decisión de Juanca (4/12): se completan más adelante, pero son datos obligatorios (LSSI art. 10; RGPD art. 13) y la web ya está publicada sin ellos. Después, revisión legal de ambos textos. Si cambia el texto de privacidad, subir `site.privacyVersion`.
+2. Search Console: registrar `https://biddo.es` y enviar el sitemap; comprobar la imagen OG con el depurador de LinkedIn y en WhatsApp.
+3. Probar a mano: **Firefox** (el de Playwright no arranca en la máquina de desarrollo: escena GSAP, `<dialog>`, `backdrop-blur`) y Safari en iPhone real.
+4. Verificar con tráfico real: eventos de Plausible (`cta_click`, `lead_submit`; el script ignora navegadores automatizados, así que no se puede probar con Playwright) y el cron de Vercel (**Settings → Cron Jobs → Run** → 200, requiere `CRON_SECRET`).
+5. Sustituir el favicon/OG provisionales cuando haya logo (ver "Identidad de marca provisional").
+6. Cuando se cobre: alta de autónomo, condiciones de contratación y facturación. Registro de actividades de tratamiento, DPA con Supabase/Vercel/Plausible/correo, procedimiento de derechos y brechas.
+7. Mejoras opcionales: regla de rate limit en Vercel Firewall si llegan ataques; una CSP con nonces si se quiere quitar `unsafe-inline` (implica páginas dinámicas).
+
+Hecho (4/12): Lighthouse móvil con `indexable = true`: Performance 98, Accesibilidad 100, Buenas prácticas 96, SEO 100 (aviso: ~22 % del texto a 11,5 px en etiquetas mono y mockups de la escena; no afecta a la nota). Tests e2e (`npm run test:e2e`) pasan.
 
 ## Estructura
 

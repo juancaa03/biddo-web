@@ -102,6 +102,6 @@ En producción, con una ventana normal (un bloqueador de anuncios bloquea Plausi
 4. `curl -s https://biddo.es | grep -c sb_secret` debe dar `0`.
 5. Cron: **Settings → Cron Jobs → Run** → 200.
 
-## Antes de lanzar
+## Lanzamiento
 
-Todo el sitio es `noindex` hasta que se active `site.indexable` en `content/site.ts`. Con el flag en `true` se activan solos `robots.txt` abierto, `sitemap.xml` (solo `/`), JSON-LD (Organization, Service con Offer de 350 EUR + IVA y FAQPage) y `/llms.txt`; `/memoria`, `/oferta` y las páginas legales siguen siempre en `noindex`. La lista completa y obligatoria está en [`CLAUDE.md`](./CLAUDE.md) ("Antes de lanzar").
+El sitio está publicado e indexable (`site.indexable = true` en `content/site.ts`). `/memoria`, `/oferta` y las páginas legales son siempre `noindex`. Con el flag en `false` todo el sitio vuelve a `noindex` (modo pre-lanzamiento). Las tareas pendientes (DNI y domicilio en los legales, Search Console, pruebas en Firefox e iPhone, etc.) están en [`CLAUDE.md`](./CLAUDE.md) ("Lanzamiento y tareas pendientes").
