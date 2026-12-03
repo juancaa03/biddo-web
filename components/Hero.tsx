@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { LandingContent } from '@/content/types'
 import { Button } from './Button'
-import { Headline } from './Headline'
-import { HeroMock } from './HeroMock'
+import { HeroEnvelopes } from './hero/HeroEnvelopes'
+import { HeroHeadline } from './HeroHeadline'
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
@@ -22,31 +22,28 @@ export function Hero({ content }: { content: LandingContent }) {
             {eyebrow.status}
           </span>
         </p>
-        <Headline
-          as="h1"
+        <HeroHeadline
           value={hero.headline}
-          stacked
-          animateMarks
           className="mt-6 text-[clamp(2.5rem,10.5vw,4.5rem)] leading-[1.03] font-medium tracking-[-0.04em] lg:text-[clamp(3.25rem,5.4vw,5rem)]"
         />
         <p
           className="rise text-muted mt-6 max-w-[34ch] text-lg leading-relaxed sm:text-xl"
-          style={delay(150)}
+          style={delay(450)}
         >
           {hero.sub}
         </p>
         <div
           className="rise mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5"
-          style={delay(280)}
+          style={delay(560)}
         >
-          <Button className="px-8 py-4 text-base">{hero.cta}</Button>
+          <Button variant="marker" className="px-8 py-4 text-base">
+            {hero.cta}
+          </Button>
           <span className="text-muted text-sm">{hero.priceNote}</span>
         </div>
       </div>
 
-      <div className="rise" style={delay(200)}>
-        <HeroMock scope={scope} />
-      </div>
+      <HeroEnvelopes scope={scope} />
     </section>
   )
 }
