@@ -359,7 +359,7 @@ export function ScenePlayer({ data }: { data: SceneData }) {
     <section
       id="como-funciona"
       ref={sectionRef}
-      className="scene-player border-line scroll-mt-14 border-t motion-reduce:hidden"
+      className="scene-player border-line scroll-mt-14 overflow-x-clip border-t motion-reduce:hidden"
     >
       <div
         className={`mx-auto w-full max-w-6xl px-4 py-12 transition-opacity duration-500 md:px-8 md:py-14 ${ready ? 'opacity-100' : 'opacity-0'}`}
