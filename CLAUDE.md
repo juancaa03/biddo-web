@@ -54,8 +54,10 @@ public/         estáticos (llms.txt, favicon…)
 - Paleta de marca (tokens en `app/globals.css`): fondo `#FFFFFF` / `#F5F5F6` (`paper`), texto `#2B2D31` (`ink`), grises `#5F6168` (`muted`) y `#D9DADC` (`line`), acento amarillo `#FFC93C` (`mark`), checks "Revisado" en verde `#2E7D32` (`ok`). **El amarillo nunca es color de texto**: solo fondo de botones (texto `ink`) y efecto rotulador. Sin fondos tintados.
 - Rotulador: en `content/` se marca con `==palabra==` (renderiza `<mark class="marker">`); `**negrita**` también. Es marcado, no cambia las palabras.
 - Mockups de producto con **texto real** (no barras grises), ilustrativos y rotulados "Ejemplo ilustrativo". Expediente ficticio ("Mantenimiento de zonas verdes", 2026/041). Sin fotos de paisaje. Variante A muestra un solo sobre (memoria); B, los tres.
-- Hero (`Hero` + `HeroMock`): documento estático con texto de memoria y sobres en estado inicial ("Preparando…"). Dato gancho (`Hook`): cifra gigante "7 de cada 10" + frase.
-- **Animación estrella: escena "Cómo funciona"** (`components/scene/`). Sección alta (`h-[480svh]`) con un contenedor `sticky top-0 h-svh` (sin pin-spacers) y una timeline GSAP + ScrollTrigger con `scrub` (reversible), 4 actos: 1 llega el pliego y se resaltan los criterios; 2 se escribe la memoria; 3 revisión humana (rotulador + nota "Revisado ✓"); 4 sobres cerrados y cursor que edita un campo ("Tu toque final"). Solo `transform`/`opacity`.
+- Hero (`Hero`, `components/hero/`): titular que entra palabra a palabra (`HeroHeadline`) y el rotulador pinta "hecha." (`scaleX` de un pseudo-elemento); tres **sobres** con solapa (A, B, C; variante A: solo B) que caen, se apilan y se abren en abanico, con sello amarillo "Revisado" que se estampa en B (`HeroEnvelopes`, animación CSS pura, <1,5 s, solo `transform`/`opacity`); parallax sutil con el ratón solo con puntero fino (`ParallaxStage`, escribe `--px/--py`). Sin contenido detallado: eso lo cuenta la escena.
+- Botón del hero (`Button variant="marker"`): contorno en tinta; en hover se rellena de amarillo como trazo de rotulador y la flecha avanza. En táctiles (sin hover) ya viene relleno. Header y barra móvil usan `variant="solid"` (amarillo fijo).
+- Dato gancho (`Hook`): cifra gigante "7 de cada 10" + frase.
+- **Animación estrella: escena "Cómo funciona"** (`components/scene/`). Indicador de pasos fijo durante la escena (1 Pliego · 2 Oferta/Memoria · 3 Revisión · 4 Toque final): marca el activo y pone ✓ en los completados. Al terminar, `SceneSummary` muestra los 4 pasos a la vez (mini-ilustración + titular; se oculta con reduced-motion porque la versión estática ya los enseña). Sección alta (`h-[480svh]`) con un contenedor `sticky top-0 h-svh` (sin pin-spacers) y una timeline GSAP + ScrollTrigger con `scrub` (reversible), 4 actos: 1 llega el pliego y se resaltan los criterios; 2 se escribe la memoria; 3 revisión humana (rotulador + nota "Revisado ✓"); 4 sobres cerrados y cursor que edita un campo ("Tu toque final"). Solo `transform`/`opacity`.
   - Textos y datos de la escena en `content/scene.ts` (`getScene(scope)`); los componentes no llevan copy.
   - GSAP se importa de forma perezosa (`import('gsap')`) cuando la escena se acerca al viewport (`IntersectionObserver`).
   - "Artboard": lienzo fijo de 400×500 escalado por `FitArtboard` (`scale`/`translate` CSS), para que los saltos de línea del texto sean idénticos en móvil y escritorio. Regla: el estado CSS natural = estado final; GSAP fija el inicial (`gsap.set`) y anima hacia el natural. No mezclar `scale`/`translate` CSS con transforms de GSAP en el mismo elemento.
@@ -86,7 +88,7 @@ Cada lead guarda: email, empresa, sector, exclusividad, aceptación de privacida
 
 ## Decisiones pendientes
 
-- Dominio definitivo; datos legales del titular; email de contacto.
+- Datos legales del titular (aviso legal / privacidad).
 - Logo: no hay; el wordmark "biddo" en texto es provisional.
 
 ## Decididas
@@ -96,6 +98,8 @@ Cada lead guarda: email, empresa, sector, exclusividad, aceptación de privacida
 - Analítica: **Plausible** (cloud, UE, sin cookies; prueba gratuita cubre el test).
 - Leads: **Supabase** (región UE). Cada lead guarda variante, UTMs, sector, exclusividad, fecha, consentimiento.
 - Repo remoto: `github.com/juancaa03/biddo-web` (privado). Commits con el email noreply de GitHub (configurado en el repo local).
+- Dominio: `biddo.es` (DNS en Hostinger; solo A `@` y CNAME `www`, sin tocar MX/TXT/_domainkey/autodiscover/autoconfig/nameservers). Email público de contacto: `contacto@biddo.es`.
+- Titulares de la escena aprobados (3/12): "Llega el pliego. / Detectamos lo que puntúa."; "Escribimos tu oferta (A: memoria). / A medida de cada criterio."; "Una persona la revisa. / Antes de que llegue a ti."; "Tres sobres, preparados (A: Tu memoria, preparada). / Tú, el toque final."
 - Textos: FAQ "¿Cuándo estará disponible?" y CTA final ya sin "plazas limitadas" (se abre "por tandas").
 
 ## Comandos
