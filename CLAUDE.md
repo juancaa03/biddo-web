@@ -8,25 +8,42 @@ Web pública de biddo. Repo propio: `github.com/juancaa03/biddo-web` (clonado en
 - Prohibido inventar testimonios, logos, cifras de clientes, % de éxito o plazos. No nombrar competidores.
 - Los textos vienen escritos por el fundador: se usan **tal cual** en `content/`. No reescribir ni alargar; si no encajan en el diseño, preguntar.
 - Datos legales no conocidos → `[PENDIENTE]`, nunca inventados.
-- El servicio no está disponible aún: la web es una lista de espera honesta ("fake door").
+- El servicio no está disponible aún: la web es una lista de espera honesta ("fake door"). La transparencia vive en el **formulario**, que dice "Aún no hemos abierto…" **antes** de enviar (no hay etiqueta "En desarrollo" en el hero). No cambiar ese texto sin avisar.
+- Mockups y ejemplos: **genéricos**, nunca un organismo, ayuntamiento o expediente real (expediente "000/2026"). No se rotulan "Ejemplo ilustrativo".
 - No publicar datos de la encuesta interna salvo el único dato ya incluido en los textos.
 
 ## Stack
 
 - Next.js 16 (App Router) + TypeScript (strict) + Tailwind CSS 4. **Esta versión es posterior a lo que muchos modelos conocen**: antes de escribir código de Next, consulta `node_modules/next/dist/docs/` (ver `AGENTS.md`).
 - ESLint + Prettier (con ordenador de clases Tailwind).
-- Despliegue: Vercel (subdominio `.vercel.app`; dominio propio pendiente).
-- Sin auth, sin base de datos compleja, sin features que el test no necesite.
+- Despliegue: Vercel (Hobby durante la validación) con dominio `biddo.es`; `www.biddo.es` redirige (301) a `biddo.es` desde `next.config.ts`. El import y los dominios los gestiona Juanca desde la web de Vercel.
+- Sin auth, sin base de datos compleja, sin features que el test no necesite. Una sola tabla en Supabase (`supabase/schema.sql`).
 - Páginas estáticas: nada importante depende de JS; HTML semántico; un solo H1 por página.
+
+## ⚠️ Antes de lanzar (OBLIGATORIO)
+
+**Ahora mismo TODO el sitio es `noindex`** (pre-lanzamiento): `metadata.robots` en el layout, cabecera `X-Robots-Tag: noindex, nofollow` (`next.config.ts`) y `robots.txt` con `Disallow: /` (`app/robots.ts`). Se controla con **un solo flag**: `site.indexable` en `content/site.ts` (hoy `false`).
+
+Tareas a hacer, en este orden, antes de publicar/difundir:
+
+1. Poner `site.indexable = true` en `content/site.ts`.
+2. `/memoria` y `/oferta` deben seguir `noindex` siempre: añadir `robots: { index: false, follow: false }` en su metadata propia (hoy dependen del flag global); `/` debe quedar indexable y canónica.
+3. Verificar en producción: `curl -sI https://biddo.es | grep -i x-robots` (no debe salir), `https://biddo.es/robots.txt` (permite buscadores y bots de IA, con sitemap) y que el HTML de `/` no lleve `noindex`.
+4. Añadir `sitemap.xml` (solo `/`), `llms.txt`, JSON-LD y canonical (ver sección SEO).
+5. Registrar `https://biddo.es` en Search Console y comprobar OG con el depurador de LinkedIn.
+6. Textos legales: quitar `[PENDIENTE]` (titular, NIF, domicilio) y pasarlos por revisión legal antes de difundir.
+7. Sustituir el favicon/OG provisionales cuando haya logo (ver "Identidad de marca provisional").
 
 ## Estructura
 
 ```
-app/            rutas: /, /memoria, /oferta, legal, api/leads, sitemap, robots, OG
-components/     UI reutilizable (sin textos hardcodeados)
-content/        textos de cada variante y legales (editables sin tocar componentes)
-lib/            analítica, UTMs, validación, cliente de leads
-public/         estáticos (llms.txt, favicon…)
+app/            rutas: /, /memoria, /oferta, /aviso-legal, /privacidad, api/leads, robots, iconos y OG
+components/     UI reutilizable (sin textos hardcodeados); lead/ = formulario y CTA
+content/        textos de cada variante y site.ts (flag indexable, dominio, contacto, precio)
+lib/            analítica, validación y cliente de leads, plantilla de imágenes OG
+assets/fonts/   Geist (TTF, licencia OFL) para las imágenes OG
+supabase/       schema.sql de la tabla leads
+public/         estáticos (pendiente: llms.txt)
 ```
 
 ## Variantes y rutas
@@ -48,13 +65,15 @@ public/         estáticos (llms.txt, favicon…)
 ## Diseño
 
 - Móvil primero; hero legible en un pantallazo (H1 + sub + botón + precio). **Navbar siempre visible** (`SiteHeader`, sticky, translúcida con `backdrop-blur`): logo + "Lo quiero" en móvil y escritorio. **No hay barra fija inferior** (decisión: nunca dos CTAs fijos).
-- Orden de secciones: Hero → Dato gancho → **Escena "Cómo funciona"** (+ resumen) → [Problema → Propuesta → Comparativa → Precio → FAQ: pendientes] → CTA final → Footer (Aviso legal · Privacidad · Contacto `contacto@biddo.es`). `/aviso-legal` y `/privacidad` son páginas provisionales (`LegalStub`, `noindex`) hasta tener datos del titular.
+- Orden de secciones (`components/Landing.tsx`, dentro de `LeadFormProvider`): Hero → Dato gancho → Problema → Propuesta → Comparativa → **Escena "Cómo funciona"** (+ resumen) → Precio → FAQ → CTA final → Footer (Aviso legal · Privacidad · Contacto `contacto@biddo.es`). Secciones con `Section.tsx`; los textos salen de `content/`.
+- Precio: "350 € + IVA" en una línea (`clamp` + `nowrap`), checklist, botón y tarjeta de exclusividad. Comparativa: tabla en escritorio, tarjetas apiladas en móvil.
+- `/aviso-legal` y `/privacidad` (`LegalPage`): borradores reales con `[PENDIENTE]` donde falta el titular; **requieren revisión legal**.
 - Minimalista, delicado y moderno, con personalidad propia. **No copiar ninguna web de referencia.** Titulares grandes, mucho aire, bordes de 1px, sombras muy suaves.
 - Tipografía: **Geist** (sans) y **Geist Mono** para etiquetas de estado tipo expediente (`SOBRE B · MEMORIA TÉCNICA`). Sin serif cursiva: la segunda parte de cada titular va en gris (`text-muted`).
 - Paleta de marca (tokens en `app/globals.css`): fondo `#FFFFFF` / `#F5F5F6` (`paper`), texto `#2B2D31` (`ink`), grises `#5F6168` (`muted`) y `#D9DADC` (`line`), acento amarillo `#FFC93C` (`mark`), checks "Revisado" en verde `#2E7D32` (`ok`). **El amarillo nunca es color de texto**: solo fondo de botones (texto `ink`) y efecto rotulador. Sin fondos tintados.
 - Rotulador: en `content/` se marca con `==palabra==` (renderiza `<mark class="marker">`); `**negrita**` también. Es marcado, no cambia las palabras.
-- Mockups de producto con **texto real** (no barras grises), ilustrativos y rotulados "Ejemplo ilustrativo". Expediente ficticio ("Mantenimiento de zonas verdes", 2026/041). Sin fotos de paisaje. Variante A muestra un solo sobre (memoria); B, los tres.
-- Hero (`Hero`, `components/hero/`): titular que entra palabra a palabra (`HeroHeadline`) y el rotulador pinta "hecha." (`scaleX` de un pseudo-elemento); tres **sobres** con solapa (A, B, C; variante A: solo B) que caen, se apilan y se abren en abanico, con sello amarillo "Revisado" que se estampa en B (`HeroEnvelopes`, animación CSS pura, <1,5 s, solo `transform`/`opacity`); parallax sutil con el ratón solo con puntero fino (`ParallaxStage`, escribe `--px/--py`). Sin contenido detallado: eso lo cuenta la escena.
+- Mockups de producto con **texto real** (no barras grises), claramente genéricos (expediente "000/2026", sin organismos reales) y **sin** rótulo "Ejemplo ilustrativo". Sin fotos de paisaje. Variante A muestra un solo sobre (memoria); B, los tres.
+- Hero (`Hero`, `components/hero/`): titular que entra palabra a palabra (`HeroHeadline`) y el rotulador pinta "hecha." (`scaleX` de un pseudo-elemento); tres **sobres** con solapa (A, B, C; variante A: solo B) que caen, se apilan y se abren en abanico, con sello amarillo "Revisado" que se estampa en B (`HeroEnvelopes`, animación CSS pura, <1,5 s, solo `transform`/`opacity`); parallax sutil con el ratón solo con puntero fino (`ParallaxStage`, escribe `--px/--py`). Sin contenido detallado: eso lo cuenta la escena. **En móvil** los sobres van pequeños (46 % del ancho, decorativos) en el hueco a la izquierda, bajo el botón; el tamaño de sus etiquetas usa unidades de contenedor (`cqw`). Sin etiqueta de estado ni pie de foto.
 - Botón principal (`Button variant="marker"`, hero y CTA final): amarillo siempre; en hover un trazo de rotulador más oscuro (`--color-mark-deep`) barre el botón y la flecha avanza. Cabecera: `variant="solid"`.
 - Dato gancho (`Hook`): cifra gigante "7 de cada 10" + frase.
 - **Animación estrella: escena "Cómo funciona"** (`components/scene/`), tipo vídeo corto: `ScenePlayer` se **reproduce sola** (≈4 s por acto, 16 s en total) cuando ≥50 % de la sección está a la vista; sin pinned ni scrub. Una timeline GSAP (unidades 0–100, `timeScale` 100/16) se controla por reloj, no por scroll. Solo `transform`/`opacity`. 4 actos: 1 llega el pliego y se resaltan los criterios; 2 se escribe la memoria; 3 revisión humana (rotulador + nota "Revisado ✓"); 4 sobres cerrados y cursor que edita un campo ("Tu toque final").
@@ -74,6 +93,25 @@ public/         estáticos (llms.txt, favicon…)
 - Commits pequeños y descriptivos (imperativo, una idea por commit).
 - Antes de commitear: `npm run lint`, `npm run typecheck`, `npm run format`.
 
+## Formulario y leads
+
+- `components/lead/`: `LeadFormProvider` + `<dialog>` nativo (`LeadForm`) y `CtaButton` (todos los "Lo quiero" abren el formulario y emiten `cta_click`). Campos: email, empresa, sector, exclusividad, aceptación de privacidad. Texto previo al envío: "Aún no hemos abierto…".
+- `POST /api/leads` (`app/api/leads/route.ts`, `lib/leads.ts`): valida, descarta bots con honeypot y guarda en Supabase por REST (`POST /rest/v1/leads`) con la clave secreta **solo en servidor**. Email duplicado en la misma variante (409) se trata como éxito. Registra fecha y versión de la política (`site.privacyVersion`).
+- Tabla `leads`: `supabase/schema.sql` (RLS activado y sin políticas: nada es accesible con la clave pública).
+- Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (nunca `NEXT_PUBLIC_`). Si faltan, la API responde error y el formulario muestra el mensaje con el email de contacto.
+- Pendiente: sin _rate limiting_ en `/api/leads` (solo honeypot); aceptable para el test, revisar si hay abuso.
+
+## Analítica (Plausible)
+
+- `components/Analytics.tsx` carga `https://plausible.io/js/script.js` solo si existe `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` (definirla **solo en Production**; así no se contaminan datos con local/previews). Sin cookies, sin banner.
+- Eventos (`lib/analytics.ts`): `cta_click` y `lead_submit`. **Sin propiedades personalizadas** (son del plan Business): la variante se obtiene de la URL (`/`, `/memoria`, `/oferta`) y las UTMs, con filtros de página en Plausible. Objetivos a crear en Plausible: `cta_click`, `lead_submit`.
+
+## Identidad de marca provisional (favicon y OG)
+
+- Mientras no hay logo: letra "b" en `#2B2D31` sobre cuadrado amarillo `#FFC93C` de esquinas suaves. `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.tsx` (180×180).
+- Imagen Open Graph 1200×630 (`app/opengraph-image.tsx`, y las de `/oferta` y `/memoria`) con `lib/og.tsx`: "biddo" + titular del hero de cada variante. Fuente Geist desde `assets/fonts/`.
+- `icon.svg` y `favicon.ico` se generaron con un script puntual (no está en el repo); si cambia la marca, rehacerlos a mano o con `sharp`.
+
 ## Métricas (lo más importante del proyecto)
 
 Por variante (`organico` / `memoria` / `oferta`):
@@ -90,14 +128,16 @@ Cada lead guarda: email, empresa, sector, exclusividad, aceptación de privacida
 
 ## Decisiones pendientes
 
-- Datos legales del titular (aviso legal / privacidad).
-- Logo: no hay; el wordmark "biddo" en texto es provisional.
+- Datos legales del titular (aviso legal / privacidad) y revisión legal de los borradores.
+- Logo: no hay; el wordmark "biddo" y el favicon son provisionales.
+- Lighthouse móvil, Safari y Firefox: sin comprobar todavía (hacerlo antes de difundir).
+- `../CLAUDE.md` dice que mientras el servicio no esté disponible se muestra "En desarrollo"; en la práctica esa honestidad pasó al formulario. Conviene actualizar esa frase en el CLAUDE.md raíz (fuera de este repo).
 
 ## Decididas
 
 - Precio: **350 € + IVA** por licitación.
 - `/` = versión B indexable; variante `organico`.
-- Analítica: **Plausible** (cloud, UE, sin cookies; prueba gratuita cubre el test).
+- Analítica: **Plausible** (cloud, UE, sin cookies; prueba gratuita cubre el test). Sin props personalizadas.
 - Leads: **Supabase** (región UE). Cada lead guarda variante, UTMs, sector, exclusividad, fecha, consentimiento.
 - Repo remoto: `github.com/juancaa03/biddo-web` (privado). Commits con el email noreply de GitHub (configurado en el repo local).
 - Dominio: `biddo.es` (DNS en Hostinger; solo A `@` y CNAME `www`, sin tocar MX/TXT/_domainkey/autodiscover/autoconfig/nameservers). Email público de contacto: `contacto@biddo.es`.
