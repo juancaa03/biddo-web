@@ -33,6 +33,8 @@ Tareas a hacer, en este orden, antes de publicar/difundir:
 5. Registrar `https://biddo.es` en Search Console y comprobar OG con el depurador de LinkedIn.
 6. Textos legales: quitar `[PENDIENTE]` (titular, NIF, domicilio) y pasarlos por revisión legal antes de difundir.
 7. Sustituir el favicon/OG provisionales cuando haya logo (ver "Identidad de marca provisional").
+8. Verificaciones: Lighthouse móvil (Performance/Accesibilidad/SEO/Buenas prácticas), Safari (macOS e iOS) y Firefox (escena GSAP, `<dialog>`, `backdrop-blur`), formulario real contra Supabase (alta y duplicado) y eventos reales en Plausible (`cta_click`, `lead_submit`).
+9. Comprobar que `contacto@biddo.es` recibe correo y que `/memoria` y `/oferta` siguen en `noindex` tras activar `site.indexable`.
 
 ## Estructura
 
