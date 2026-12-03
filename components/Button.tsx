@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import Link from 'next/link'
 
 type Props = ComponentProps<'button'> & {
   /** `solid`: amarillo fijo. `marker`: amarillo y, en hover, un trazo de rotulador más oscuro + flecha que avanza. */
@@ -60,5 +61,26 @@ export function Button({
     >
       {children}
     </button>
+  )
+}
+
+/** Enlace con el aspecto del botón principal (`marker`): para navegar, no para abrir el formulario. */
+export function ButtonLink({
+  className = '',
+  children,
+  ...props
+}: ComponentProps<typeof Link>) {
+  return (
+    <Link
+      className={`${BASE} group relative isolate gap-2.5 overflow-hidden ${className}`}
+      {...props}
+    >
+      <span
+        aria-hidden
+        className="bg-mark-deep absolute -inset-x-3 inset-y-0 -z-10 origin-left scale-x-0 -skew-x-12 transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
+      />
+      {children}
+      <Arrow />
+    </Link>
   )
 }
