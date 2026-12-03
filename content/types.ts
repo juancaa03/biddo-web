@@ -31,7 +31,7 @@ export type LandingContent = {
   meta: VariantContent['meta']
   eyebrow: { audience: string; status: string }
   hero: VariantContent['hero'] & { cta: string; priceNote: string }
-  hook: { text: string; source: string }
+  hook: { figure: string; text: string; source: string }
   problem: { headline: Headline; items: string[] }
   comparison: {
     headline: Headline

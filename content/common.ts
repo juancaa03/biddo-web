@@ -4,7 +4,8 @@ export const common = {
   cta: 'Lo quiero',
   priceNote: '350 € + IVA por licitación',
   hook: {
-    text: '**7 de cada 10** pymes que encuestamos dedican **más de 30 horas** a cada oferta.',
+    figure: '7 de cada 10',
+    text: 'pymes que encuestamos dedican ==más de 30 horas== a cada oferta.',
     source: 'Encuesta de biddo a 39 pymes, noviembre 2026.',
   },
   problem: {

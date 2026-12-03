@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { LandingContent } from '@/content/types'
 import { Button } from './Button'
-import { EnvelopeMock } from './EnvelopeMock'
 import { Headline } from './Headline'
+import { HeroMock } from './HeroMock'
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
@@ -10,7 +10,10 @@ export function Hero({ content }: { content: LandingContent }) {
   const { eyebrow, hero, scope } = content
 
   return (
-    <section className="mx-auto grid max-w-6xl gap-12 px-4 pt-6 pb-16 md:px-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16 lg:pt-14 lg:pb-28">
+    <section
+      id="hero"
+      className="mx-auto grid max-w-6xl gap-12 px-4 pt-6 pb-16 md:px-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16 lg:pt-14 lg:pb-28"
+    >
       <div>
         <p className="text-muted flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
           <span>{eyebrow.audience}</span>
@@ -41,11 +44,8 @@ export function Hero({ content }: { content: LandingContent }) {
         </div>
       </div>
 
-      <div
-        className="rise border-line bg-paper rounded-3xl border p-4 md:p-6"
-        style={delay(200)}
-      >
-        <EnvelopeMock scope={scope} step={3} />
+      <div className="rise" style={delay(200)}>
+        <HeroMock scope={scope} />
       </div>
     </section>
   )
