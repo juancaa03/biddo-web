@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { alertFailure } from '@/lib/alerts'
 import { parseLead } from '@/lib/leads'
+import { clientIp, rateLimit } from '@/lib/rate-limit'
 import { supabaseConfig, supabaseHeaders } from '@/lib/supabase'
 import { site } from '@/content/site'
 
@@ -8,8 +9,40 @@ import { site } from '@/content/site'
  * Alta en la lista de espera. Inserta en Supabase (tabla `leads`) vía REST con la clave
  * secreta, que solo existe en el servidor. Duplicados (mismo email + variante) = éxito
  * silencioso. Honeypot relleno = éxito falso (no se guarda).
+ *
+ * Antiabuso: solo mismo origen (los navegadores envían `Origin` en los POST), límite de peticiones
+ * por IP en memoria (LEADS_RATE_LIMIT por LEADS_RATE_WINDOW_MS; 10 cada 10 min por defecto) y
+ * cuerpo máximo de 4 kB.
  */
+function sameOrigin(request: Request) {
+  const origin = request.headers.get('origin')
+  if (!origin) return true // llamadas servidor a servidor (sin navegador)
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host')
+  try {
+    return new URL(origin).host === host
+  } catch {
+    return false
+  }
+}
+
 export async function POST(request: Request) {
+  if (!sameOrigin(request))
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 })
+
+  const ip = clientIp(request)
+  if (ip) {
+    const limited = rateLimit(`leads:${ip}`, {
+      limit: Number(process.env.LEADS_RATE_LIMIT ?? 10),
+      windowMs: Number(process.env.LEADS_RATE_WINDOW_MS ?? 10 * 60 * 1000),
+    })
+    if (!limited.ok) {
+      return NextResponse.json(
+        { error: 'rate_limited' },
+        { status: 429, headers: { 'Retry-After': String(limited.retryAfterSeconds) } },
+      )
+    }
+  }
+
   const text = await request.text()
   if (text.length > 4_000) return NextResponse.json({ error: 'invalid' }, { status: 413 })
 
