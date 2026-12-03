@@ -31,11 +31,11 @@ public/         estáticos (llms.txt, favicon…)
 
 ## Variantes y rutas
 
-| Ruta | Contenido | Variante analítica | Indexación |
-|---|---|---|---|
-| `/` | versión B | `organico` | indexable, canónica |
-| `/memoria` | versión A | `memoria` | `noindex` |
-| `/oferta` | versión B | `oferta` | `noindex` |
+| Ruta       | Contenido | Variante analítica | Indexación          |
+| ---------- | --------- | ------------------ | ------------------- |
+| `/`        | versión B | `organico`         | indexable, canónica |
+| `/memoria` | versión A | `memoria`          | `noindex`           |
+| `/oferta`  | versión B | `oferta`           | `noindex`           |
 
 - Mismo árbol de componentes; solo cambia el archivo de `content/` y la etiqueta de variante.
 - `/memoria` y `/oferta` **no** van en `sitemap.xml` y **no** se bloquean en `robots.txt` (si se bloquean, el `noindex` no se lee).
@@ -64,13 +64,13 @@ public/         estáticos (llms.txt, favicon…)
 
 Por variante (`organico` / `memoria` / `oferta`):
 
-| Métrica | Cómo |
-|---|---|
-| Visitas | pageview con variante |
-| Clics en "Lo quiero" | evento `cta_click` |
-| Formularios enviados | evento `lead_submit` + registro del lead |
-| % exclusividad | campo del lead |
-| Sector | campo del lead (obras / servicios / otro) |
+| Métrica              | Cómo                                      |
+| -------------------- | ----------------------------------------- |
+| Visitas              | pageview con variante                     |
+| Clics en "Lo quiero" | evento `cta_click`                        |
+| Formularios enviados | evento `lead_submit` + registro del lead  |
+| % exclusividad       | campo del lead                            |
+| Sector               | campo del lead (obras / servicios / otro) |
 
 Cada lead guarda: email, empresa, sector, exclusividad, aceptación de privacidad (fecha y versión), variante, `utm_source`, `utm_medium`, `utm_campaign`, fecha. Analítica **sin cookies** (sin banner).
 
