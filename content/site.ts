@@ -18,8 +18,10 @@ export const site = {
         ? `https://${process.env.VERCEL_URL}`
         : 'http://localhost:3000'),
   contactEmail: 'contacto@biddo.es',
+  /** Script de Plausible específico del sitio (no es secreto). Solo se carga en producción. */
+  plausibleScript: 'https://plausible.io/js/pa-PaEUUaPrvB6_thQdY-Ncb.js',
   /** Versión del texto de privacidad que acepta cada lead (se guarda con el consentimiento). */
-  privacyVersion: '2026-12-03',
+  privacyVersion: '2026-12-03.2',
   /** Datos del titular: NUNCA inventarlos. Rellenar cuando existan. */
   legal: {
     holder: '[PENDIENTE: nombre y apellidos]',
