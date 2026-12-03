@@ -1,6 +1,6 @@
 /** Bloques idénticos en A y B. Editar aquí cambia las dos variantes. */
 export const common = {
-  eyebrow: { audience: 'Para pymes de obras y servicios', status: 'En desarrollo' },
+  eyebrow: { audience: 'Para pymes de obras y servicios' },
   cta: 'Lo quiero',
   priceNote: '350 € + IVA por licitación',
   hook: {
@@ -89,6 +89,10 @@ export const common = {
     exclusivity: 'Me interesa la exclusividad',
     privacy: { before: 'Acepto la ', link: 'política de privacidad' },
     submit: 'Apuntarme',
+    sending: 'Enviando…',
+    close: 'Cerrar',
+    invalidEmail: 'Revisa tu email.',
+    privacyRequired: 'Acepta la política de privacidad para continuar.',
     success: {
       title: '¡Apuntado!',
       text: 'Te escribiremos cuando abramos las primeras plazas.',

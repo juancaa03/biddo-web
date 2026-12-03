@@ -1,9 +1,16 @@
 import { getLanding } from '@/content'
+import { site } from '@/content/site'
 import type { VariantId } from '@/content/types'
+import { Comparison } from './Comparison'
+import { Faq } from './Faq'
 import { FinalCta } from './FinalCta'
 import { Footer } from './Footer'
 import { Hero } from './Hero'
 import { Hook } from './Hook'
+import { LeadFormProvider } from './lead/LeadForm'
+import { Price } from './Price'
+import { Problem } from './Problem'
+import { Proposal } from './Proposal'
 import { Scene } from './scene/Scene'
 import { SiteHeader } from './SiteHeader'
 
@@ -12,15 +19,24 @@ export function Landing({ variant }: { variant: VariantId }) {
   const content = getLanding(variant)
 
   return (
-    <>
+    <LeadFormProvider
+      form={content.form}
+      variant={variant}
+      contactEmail={site.contactEmail}
+    >
       <SiteHeader cta={content.hero.cta} />
       <main>
         <Hero content={content} />
         <Hook hook={content.hook} />
+        <Problem content={content.problem} />
+        <Proposal content={content.proposal} />
+        <Comparison content={content.comparison} />
         <Scene scope={content.scope} />
+        <Price content={content.price} />
+        <Faq content={content.faq} />
         <FinalCta content={content.finalCta} />
       </main>
       <Footer footer={content.footer} />
-    </>
+    </LeadFormProvider>
   )
 }

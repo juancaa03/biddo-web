@@ -1,0 +1,60 @@
+import { NextResponse } from 'next/server'
+import { parseLead } from '@/lib/leads'
+import { site } from '@/content/site'
+
+/**
+ * Alta en la lista de espera. Inserta en Supabase (tabla `leads`) vía REST con la clave
+ * secreta, que solo existe en el servidor. Duplicados (mismo email + variante) = éxito
+ * silencioso. Honeypot relleno = éxito falso (no se guarda).
+ */
+export async function POST(request: Request) {
+  const text = await request.text()
+  if (text.length > 4_000) return NextResponse.json({ error: 'invalid' }, { status: 413 })
+
+  let body: unknown
+  try {
+    body = JSON.parse(text)
+  } catch {
+    return NextResponse.json({ error: 'invalid' }, { status: 400 })
+  }
+
+  const parsed = parseLead(body)
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
+  const { lead } = parsed
+  if (lead.website) return NextResponse.json({ ok: true }) // bot
+
+  const url = process.env.SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !key) {
+    console.error('[leads] Faltan SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY')
+    return NextResponse.json({ error: 'server' }, { status: 503 })
+  }
+
+  const res = await fetch(`${url}/rest/v1/leads`, {
+    method: 'POST',
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal',
+    },
+    body: JSON.stringify({
+      email: lead.email,
+      company: lead.company ?? null,
+      sector: lead.sector ?? null,
+      exclusivity: lead.exclusivity,
+      variant: lead.variant,
+      utm_source: lead.utm_source ?? null,
+      utm_medium: lead.utm_medium ?? null,
+      utm_campaign: lead.utm_campaign ?? null,
+      privacy_accepted_at: new Date().toISOString(),
+      privacy_version: site.privacyVersion,
+    }),
+  })
+
+  // 409 = ya estaba apuntado con esa variante (índice único): lo tratamos como éxito.
+  if (res.ok || res.status === 409) return NextResponse.json({ ok: true })
+
+  console.error('[leads] Supabase respondió', res.status, await res.text())
+  return NextResponse.json({ error: 'server' }, { status: 502 })
+}
