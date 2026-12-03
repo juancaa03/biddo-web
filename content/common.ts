@@ -98,7 +98,11 @@ export const common = {
       ],
     },
     exclusivity: 'Me interesa la exclusividad',
-    privacy: { before: 'Acepto la ', link: 'política de privacidad' },
+    privacy: {
+      before: 'Acepto la ',
+      link: 'política de privacidad',
+      after: ' y que me avisen por email cuando abra',
+    },
     submit: 'Apuntarme',
     sending: 'Enviando…',
     close: 'Cerrar',

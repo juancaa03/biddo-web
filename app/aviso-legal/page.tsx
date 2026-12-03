@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  const { legal, contactEmail, domain } = site
+  const { legal, contactEmail, domain, linkedin } = site
   return (
     <LegalPage title="Aviso legal" updated="3 de diciembre de 2026">
       <h2>1. Titular del sitio web</h2>
@@ -18,12 +18,18 @@ export default function Page() {
         de {domain} es:
       </p>
       <ul>
-        <li>Titular: {legal.holder}</li>
-        <li>NIF: {legal.taxId}</li>
+        <li>Titular: {legal.holder} (persona física)</li>
+        <li>Nombre comercial: biddo</li>
+        <li>DNI/NIE: {legal.taxId}</li>
         <li>Domicilio: {legal.address}</li>
-        <li>Datos registrales: {legal.registry}</li>
         <li>
           Email de contacto: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+        </li>
+        <li>
+          Contacto adicional:{' '}
+          <a href={linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn
+          </a>
         </li>
       </ul>
 

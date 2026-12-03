@@ -66,7 +66,7 @@ export type LandingContent = {
       options: { value: 'este-mes' | '1-3-meses' | 'sin-fecha'; label: string }[]
     }
     exclusivity: string
-    privacy: { before: string; link: string }
+    privacy: { before: string; link: string; after: string }
     submit: string
     sending: string
     close: string

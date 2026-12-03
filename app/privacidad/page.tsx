@@ -38,8 +38,15 @@ export default function Page() {
           La página desde la que te apuntas y, si existen, los parámetros de campaña de la
           URL (utm_source, utm_medium, utm_campaign).
         </li>
-        <li>La fecha en que aceptas esta política y la versión que aceptas.</li>
+        <li>
+          La fecha en que aceptas esta política y que te avisemos por email, y la versión
+          del texto que aceptas.
+        </li>
       </ul>
+      <p>
+        Al servir la web, el proveedor de alojamiento puede registrar tu dirección IP y
+        datos técnicos del navegador por motivos de seguridad y funcionamiento.
+      </p>
       <p>
         No usamos cookies ni almacenamiento local. Medimos las visitas con una herramienta
         de analítica que no usa cookies ni identifica a las personas.
@@ -47,7 +54,10 @@ export default function Page() {
 
       <h2>3. Para qué los usamos</h2>
       <ul>
-        <li>Avisarte cuando abramos el servicio, antes que al resto.</li>
+        <li>
+          Avisarte por email cuando abramos el servicio, antes que al resto. Solo te
+          escribiremos para eso.
+        </li>
         <li>
           Entender el interés que despierta el servicio (por plazo de tu próxima
           licitación, página de origen y exclusividad) para decidir cómo lanzarlo.
@@ -60,9 +70,10 @@ export default function Page() {
 
       <h2>4. Base jurídica</h2>
       <p>
-        Tu consentimiento (artículo 6.1.a del RGPD), que das marcando la casilla del
-        formulario. Puedes retirarlo en cualquier momento escribiéndonos; la retirada no
-        afecta a lo hecho antes.
+        Tu consentimiento (artículo 6.1.a del RGPD) al tratamiento de tus datos y a
+        recibir ese aviso por email (artículo 21 de la LSSI-CE), que das marcando la
+        casilla del formulario. Puedes retirarlo en cualquier momento escribiéndonos; la
+        retirada no afecta a lo hecho antes.
       </p>
 
       <h2>5. Con quién compartimos los datos</h2>
@@ -71,25 +82,35 @@ export default function Page() {
         cuenta:
       </p>
       <ul>
-        <li>Supabase: base de datos donde se guarda la lista de espera (región UE).</li>
-        <li>Vercel: alojamiento del sitio web.</li>
         <li>
-          Plausible Analytics: estadísticas de visitas sin cookies ni datos personales.
+          Supabase (Supabase, Inc.): base de datos donde se guarda la lista de espera. Los
+          datos se alojan en la Unión Europea.
+        </li>
+        <li>
+          Vercel (Vercel Inc., EE. UU.): alojamiento del sitio web y funcionamiento del
+          formulario.
+        </li>
+        <li>
+          Plausible Analytics (Plausible Insights OÜ, Estonia): estadísticas de visitas
+          sin cookies ni datos personales.
         </li>
         <li>
           Proveedor de correo de contacto@biddo.es, cuando nos escribes o te escribimos.
         </li>
       </ul>
       <p>
-        Si algún proveedor trata datos fuera del Espacio Económico Europeo, lo hace con
-        las garantías previstas en el RGPD (por ejemplo, cláusulas contractuales tipo).
+        Vercel y Supabase son empresas estadounidenses, por lo que puede haber
+        transferencias internacionales de datos a EE. UU. Se realizan con las garantías
+        del RGPD: cláusulas contractuales tipo de la Comisión Europea y, cuando el
+        proveedor esté adherido, el Marco de Privacidad de Datos UE-EE. UU. Tienes derecho
+        a pedirnos más información sobre estas garantías.
       </p>
 
       <h2>6. Cuánto tiempo los conservamos</h2>
       <p>
-        Mientras mantengamos la lista de espera y hasta que retires tu consentimiento o
-        nos pidas la supresión. Después, los bloqueamos durante los plazos legales de
-        prescripción de posibles responsabilidades y los eliminamos.
+        Un máximo de 24 meses desde que te apuntas, o hasta que retires tu consentimiento
+        o nos pidas la supresión, lo que ocurra antes. Después los eliminamos; solo los
+        mantendremos bloqueados si una obligación legal lo exige.
       </p>
 
       <h2>7. Tus derechos</h2>

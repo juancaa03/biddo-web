@@ -234,6 +234,7 @@ export function LeadFormProvider({
                       >
                         {form.privacy.link}
                       </a>
+                      {form.privacy.after}
                       <span aria-hidden> *</span>
                     </span>
                   </label>
