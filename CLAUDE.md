@@ -10,7 +10,7 @@ Web pública de biddo. Repo propio: `github.com/juancaa03/biddo-web` (clonado en
 - Datos legales no conocidos → `[PENDIENTE]`, nunca inventados.
 - El servicio no está disponible aún: la web es una lista de espera honesta ("fake door"). La transparencia vive en el **formulario**, que dice "Aún no hemos abierto…" **antes** de enviar (no hay etiqueta "En desarrollo" en el hero). No cambiar ese texto sin avisar.
 - Mockups y ejemplos: **genéricos**, nunca un organismo, ayuntamiento o expediente real (expediente "000/2026"). No se rotulan "Ejemplo ilustrativo".
-- No publicar datos de la encuesta interna salvo el único dato ya incluido en los textos.
+- No publicar datos de la encuesta interna salvo los ya autorizados (ver `../CLAUDE.md`, "Datos publicados"). El pie de los datos (gancho y Problema) es "Más de 50 conversaciones con empresas del sector, noviembre 2026." (`content/common.ts`, `dataSource`; lo comprueba `e2e/content.spec.ts`).
 
 ## Stack
 

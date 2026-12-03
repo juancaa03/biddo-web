@@ -31,5 +31,4 @@ export const site = {
   /** Contacto adicional del titular (aviso legal). */
   linkedin: 'https://www.linkedin.com/in/juancamedinilla',
   price: { amount: 350, currency: 'EUR', display: '350 € + IVA' },
-  survey: 'Encuesta de biddo a 39 pymes, noviembre 2026.',
 } as const

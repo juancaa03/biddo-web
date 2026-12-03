@@ -1,3 +1,6 @@
+/** Pie de los datos publicados (gancho y Problema). Texto de Juanca (4/12). */
+const dataSource = 'Más de 50 conversaciones con empresas del sector, noviembre 2026.'
+
 /** Bloques idénticos en A y B. Editar aquí cambia las dos variantes. */
 export const common = {
   eyebrow: { audience: 'Para pymes de obras y servicios' },
@@ -5,7 +8,7 @@ export const common = {
   hook: {
     figure: '7 de cada 10',
     text: 'pymes que encuestamos dedican ==más de 30 horas== a cada oferta.',
-    source: 'Encuesta de biddo a 39 pymes, noviembre 2026.',
+    source: dataSource,
   },
   problem: {
     headline: { lead: 'Preparar una oferta.', accent: '==Una semana perdida==.' },
@@ -27,7 +30,7 @@ export const common = {
         text: '6 de cada 10 que lo usan siguen pagando una consultora.',
       },
     ],
-    source: 'Encuesta de biddo a 39 pymes, noviembre 2026.',
+    source: dataSource,
   },
   comparison: {
     headline: { lead: 'Tres formas de hacerlo.', accent: 'Y ==la tuya==.' },
