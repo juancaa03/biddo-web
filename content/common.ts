@@ -8,7 +8,7 @@ export const common = {
     source: 'Encuesta de biddo a 39 pymes, noviembre 2026.',
   },
   problem: {
-    headline: { lead: '30 horas por oferta.', accent: '¿Cuánto te cuestan?' },
+    headline: { lead: '==30 horas== por oferta.', accent: '¿Cuánto te cuestan?' },
     items: [
       'Horas que no facturas',
       'Un error y quedas fuera',
@@ -17,7 +17,7 @@ export const common = {
     ],
   },
   comparison: {
-    headline: { lead: 'Tres formas de hacerlo.', accent: 'Y la tuya.' },
+    headline: { lead: 'Tres formas de hacerlo.', accent: 'Y ==la tuya==.' },
     columns: ['Hacerlo tú', 'Consultora', 'ChatGPT', 'biddo'],
     rows: [
       {
@@ -34,7 +34,7 @@ export const common = {
   },
   proposalHeadline: {
     lead: 'Nosotros, el trabajo pesado.',
-    accent: 'Tú, el toque final.',
+    accent: 'Tú, el ==toque final==.',
   },
   how: {
     title: 'Cómo funciona',
@@ -65,12 +65,12 @@ export const common = {
     when: {
       question: '¿Cuándo estará disponible?',
       answer:
-        'Estamos abriendo las primeras plazas. Si te apuntas, te avisamos antes que a nadie.',
+        'Aún no. Abriremos por tandas; si te apuntas, te avisamos antes que a nadie.',
     },
   },
   finalCta: {
-    headline: { lead: 'Tu próxima licitación.', accent: 'Sin perder la semana.' },
-    text: 'Primeras plazas limitadas. Apúntate y ten acceso prioritario.',
+    headline: { lead: 'Tu próxima licitación.', accent: 'Sin perder ==la semana==.' },
+    text: 'Abriremos por tandas. Apúntate y ten acceso prioritario.',
   },
   form: {
     title: 'Reserva tu acceso prioritario',

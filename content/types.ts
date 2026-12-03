@@ -4,12 +4,13 @@ export type VariantId = 'organico' | 'memoria' | 'oferta'
 /** Alcance del servicio: A = memoria técnica, B = oferta completa. */
 export type Scope = 'memoria' | 'oferta'
 
-/** Titular en dos partes: la segunda va en cursiva. */
+/**
+ * Titular en dos partes: la segunda va en gris suave.
+ * Los textos admiten marcado ligero que renderiza <RichText />:
+ * **negrita** y ==rotulador== (subrayado amarillo de palabra clave).
+ */
 export type Headline = { lead: string; accent: string }
 
-/**
- * Los textos admiten **negrita** con doble asterisco; los renderiza <RichText />.
- */
 export type FaqItem = { question: string; answer: string }
 
 /** Lo único que cambia entre las variantes A y B. */

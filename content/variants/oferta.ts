@@ -8,7 +8,7 @@ export const oferta: VariantContent = {
       'Preparamos tu oferta de licitación completa con IA y revisión humana. Tú das el toque final. 350 € + IVA.',
   },
   hero: {
-    headline: { lead: 'Tu oferta de licitación.', accent: 'Casi hecha.' },
+    headline: { lead: 'Tu oferta de licitación.', accent: 'Casi ==hecha.==' },
     sub: 'Preparamos los tres sobres con IA y los revisa una persona. Tú solo das el toque final.',
   },
   proposalItems: [

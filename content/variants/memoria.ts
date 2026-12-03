@@ -8,7 +8,7 @@ export const memoria: VariantContent = {
       'Redactamos tu memoria técnica de licitación con IA y revisión humana. Tú das el toque final. 350 € + IVA.',
   },
   hero: {
-    headline: { lead: 'Tu memoria técnica.', accent: 'Casi hecha.' },
+    headline: { lead: 'Tu memoria técnica.', accent: 'Casi ==hecha.==' },
     sub: 'La redactamos con IA a partir del pliego y la revisa una persona. Tú solo das el toque final.',
   },
   proposalItems: [
