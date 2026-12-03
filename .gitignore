@@ -42,3 +42,7 @@ next-env.d.ts
 
 # versionar solo la plantilla
 !.env.example
+
+# playwright
+/test-results/
+/playwright-report/

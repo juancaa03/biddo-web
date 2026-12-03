@@ -1,0 +1,55 @@
+import { expect, type Page } from '@playwright/test'
+
+export const MOCK = 'http://localhost:4010'
+
+export type MockRequest = {
+  method: string
+  url: string
+  apikey?: string
+  auth?: string
+  body: Record<string, unknown> | null
+}
+
+export const mockLog = async (): Promise<MockRequest[]> =>
+  (await fetch(`${MOCK}/_log`)).json()
+export const mockMail = async (): Promise<string[]> =>
+  (await fetch(`${MOCK}/_mail`)).json()
+export const mockReset = () => fetch(`${MOCK}/_reset`)
+
+/** Abre la página con `window.plausible` sustituido para registrar los eventos. */
+export async function openPage(page: Page, path = '/oferta') {
+  const errors: string[] = []
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await page.addInitScript(() => {
+    const w = window as unknown as { __events: string[]; plausible: (e: string) => void }
+    w.__events = []
+    w.plausible = (e) => w.__events.push(e)
+  })
+  await page.goto(path, { waitUntil: 'networkidle' })
+  return {
+    errors,
+    events: () =>
+      page.evaluate(() => (window as unknown as { __events: string[] }).__events),
+  }
+}
+
+export async function fillForm(
+  page: Page,
+  o: { email: string; tender?: string; privacy?: boolean; exclusivity?: boolean },
+) {
+  const dialog = page.locator('dialog')
+  await dialog.locator('input[name=email]').fill(o.email)
+  if (o.tender !== '')
+    await dialog.getByText(o.tender ?? 'Este mes', { exact: true }).click()
+  if (o.exclusivity) await dialog.getByLabel('Me interesa la exclusividad').check()
+  if (o.privacy !== false) await dialog.locator('input[name=privacy]').check()
+}
+
+export async function submit(page: Page) {
+  await page.locator('dialog button[type=submit]').click()
+}
+
+export async function expectSuccess(page: Page) {
+  await expect(page.locator('dialog').getByText('¡Apuntado!')).toBeVisible()
+}
