@@ -18,7 +18,7 @@ Antes de commitear: `npm run format && npm run lint && npm run typecheck`. Build
 
 ## Tests e2e
 
-Prueban el formulario (validaciones, alta, duplicado, error, campo trampa, variantes, eventos `cta_click` y `lead_submit`), la ruta `/api/leads`, el cron `/api/keepalive` y los avisos por email. Corren contra un build local y **servicios simulados** (Supabase y SMTP): no tocan nada real.
+Prueban el formulario (validaciones, alta, duplicado, error, campo trampa, variantes, eventos `cta_click` y `lead_submit`), la ruta `/api/leads` (con su límite de peticiones y la comprobación de origen), el cron `/api/keepalive`, los avisos por email, la 404, los textos legales, la indexación (`robots.txt`, sitemap, `llms.txt`, JSON-LD), las cabeceras de seguridad y que la CSP no bloquee nada (Plausible se intercepta: no se envía nada real). Corren contra un build local y **servicios simulados** (Supabase y SMTP): no tocan nada real.
 
 ```bash
 npx playwright install webkit      # solo la primera vez
@@ -27,6 +27,19 @@ E2E_BROWSERS=webkit,firefox,chromium npm run test:e2e   # otros navegadores (ins
 ```
 
 Usan los puertos 3300 (web), 4010 (Supabase simulado) y 4025 (SMTP simulado).
+
+## Métricas de la prueba A/B (Supabase)
+
+Las visitas y los clics en el CTA están en Plausible; los leads, en Supabase. Para ver los leads por variante:
+
+1. Supabase → **SQL Editor → New query**, pega todo [`supabase/metrics.sql`](./supabase/metrics.sql) y pulsa **Run** (se puede repetir sin problema; crea 4 vistas y no toca los datos).
+2. Para mirar los números: en el SQL Editor ejecuta `select * from metrics_by_variant;` (también `metrics_by_next_tender`, `metrics_by_utm` y `metrics_by_day`), o abre la vista en **Table Editor → Views**. Desde ahí puedes exportar a CSV.
+3. Qué contiene cada una:
+   - `metrics_by_variant`: leads, con exclusividad, % de exclusividad, reparto por próxima licitación y primer/último lead de `organico` (`/`), `memoria` y `oferta`.
+   - `metrics_by_next_tender`: leads por variante y próxima licitación.
+   - `metrics_by_utm`: leads por variante y UTMs (`(sin utm)` si no hay).
+   - `metrics_by_day`: leads por día (hora de Madrid) y variante.
+4. Conversión por variante = leads de la variante ÷ visitas de su página en Plausible (`/`, `/memoria`, `/oferta`). Las vistas no son accesibles desde la API pública.
 
 ## Variables de entorno
 
@@ -43,7 +56,7 @@ Todas en Vercel → Settings → Environment Variables, **solo Production**.
 | `ALERT_SMTP_PASS`           | Contraseña de ese buzón. Márcala **Sensitive**.                                                 |
 | `NEXT_PUBLIC_SITE_URL`      | Opcional. En producción ya es `https://biddo.es`.                                               |
 
-Opcionales: `ALERT_SMTP_FROM` (por defecto, el usuario SMTP) y `ALERT_EMAIL_TO` (por defecto, `contacto@biddo.es`).
+Opcionales: `ALERT_SMTP_FROM` (por defecto, el usuario SMTP), `ALERT_EMAIL_TO` (por defecto, `contacto@biddo.es`), `LEADS_RATE_LIMIT` y `LEADS_RATE_WINDOW_MS` (límite de altas por IP; por defecto 10 cada 10 minutos).
 Plausible **no** necesita variable: el script va en `content/site.ts` y solo se carga en producción de Vercel.
 
 ## Puesta en marcha (lo que tienes que hacer tú)

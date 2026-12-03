@@ -7,7 +7,7 @@ Web pública de biddo. Repo propio: `github.com/juancaa03/biddo-web` (clonado en
 - Español de España; "pyme" con y; tuteo; directo y sin humo.
 - Prohibido inventar testimonios, logos, cifras de clientes, % de éxito o plazos. No nombrar competidores.
 - Los textos vienen escritos por el fundador: se usan **tal cual** en `content/`. No reescribir ni alargar; si no encajan en el diseño, preguntar.
-- Datos legales no conocidos → `[PENDIENTE]`, nunca inventados.
+- Datos legales no conocidos: nunca inventados; se dejan sin definir en `content/site.ts` y las páginas legales no muestran esa línea (sin `[PENDIENTE]` visibles).
 - El servicio no está disponible aún: la web es una lista de espera honesta ("fake door"). La transparencia vive en el **formulario**, que dice "Aún no hemos abierto…" **antes** de enviar (no hay etiqueta "En desarrollo" en el hero). No cambiar ese texto sin avisar.
 - Mockups y ejemplos: **genéricos**, nunca un organismo, ayuntamiento o expediente real (expediente "000/2026"). No se rotulan "Ejemplo ilustrativo".
 - No publicar datos de la encuesta interna salvo los ya autorizados (ver `../CLAUDE.md`, "Datos publicados"). El pie de los datos (gancho y Problema) es "Más de 50 conversaciones con empresas del sector, noviembre 2026." (`content/common.ts`, `dataSource`; lo comprueba `e2e/content.spec.ts`).
@@ -31,7 +31,7 @@ Tareas a hacer, en este orden, antes de publicar/difundir:
 3. Verificar en producción: `curl -sI https://biddo.es | grep -i x-robots` (no debe salir), `https://biddo.es/robots.txt` (permite buscadores y bots de IA, con sitemap) y que el HTML de `/` no lleve `noindex`.
 4. `sitemap.xml` (solo `/`), `/llms.txt` y JSON-LD de `/` (`lib/jsonld.ts`, `components/JsonLd.tsx`) **ya están hechos y se activan solos** con `site.indexable = true` (hoy: sitemap vacío, llms.txt 404, sin JSON-LD). Comprobar que salen bien en producción; canonical de `/` ya está.
 5. Registrar `https://biddo.es` en Search Console y comprobar OG con el depurador de LinkedIn.
-6. Textos legales: rellenar `site.legal` en `content/site.ts` (nombre y apellidos, DNI/NIE, domicilio; titular persona física) y pasarlos por revisión legal antes de difundir. Conservación: 24 meses. Si cambia el texto de privacidad, subir `site.privacyVersion`.
+6. Textos legales: rellenar `site.legal.taxId` y `site.legal.address` en `content/site.ts` (DNI/NIE y domicilio; titular persona física; decisión de Juanca 4/12: se completan más adelante) y pasarlos por revisión legal antes de difundir. Conservación: 24 meses. Si cambia el texto de privacidad, subir `site.privacyVersion`.
 7. Sustituir el favicon/OG provisionales cuando haya logo (ver "Identidad de marca provisional").
 8. Verificaciones pendientes: **Firefox** (el Firefox de Playwright no arranca en la máquina de desarrollo; probar a mano escena GSAP, `<dialog>`, `backdrop-blur`), Safari en iOS real, formulario real contra Supabase (alta y duplicado) y eventos reales en Plausible (`cta_click`, `lead_submit`). Hecho (4/12): Lighthouse móvil local con `indexable = true` → Performance 98, Accesibilidad 100, Buenas prácticas 96, SEO 100 (en producción el SEO sale 66 solo por el `noindex`); WebKit (Playwright) 36/36 pruebas del formulario contra un Supabase simulado. Aviso Lighthouse: ~22 % del texto a 11,5 px (etiquetas mono y mockups de la escena), no afecta a la nota.
 9. Comprobar que `contacto@biddo.es` recibe correo y que `/memoria` y `/oferta` siguen en `noindex` tras activar `site.indexable`.
@@ -59,7 +59,7 @@ public/         estáticos (pendiente: llms.txt)
 - Mismo árbol de componentes; solo cambia el archivo de `content/` y la etiqueta de variante.
 - `/memoria` y `/oferta` **no** van en `sitemap.xml` y **no** se bloquean en `robots.txt` (si se bloquean, el `noindex` no se lee).
 - `robots.txt` permite buscadores y bots de IA: Googlebot, Bingbot, GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot.
-- JSON-LD (solo en `/`): `Organization`, `Service` (con `Offer` de 350 EUR, IVA no incluido, `areaServed` España) y `FAQPage`. Sin inventar datos de organización (`[PENDIENTE]` hasta tener titular).
+- JSON-LD (solo en `/`): `Organization`, `Service` (con `Offer` de 350 EUR, IVA no incluido, `areaServed` España) y `FAQPage`. Organization con `founder` (titular y LinkedIn); sin logo todavía.
 - `public/llms.txt` con resumen honesto de biddo y enlaces.
 - Open Graph + imagen para compartir en LinkedIn.
 - Sin cookies ni localStorage: variante y UTMs se leen de la ruta/URL en el momento del envío.
@@ -70,7 +70,7 @@ public/         estáticos (pendiente: llms.txt)
 - Orden de secciones (`components/Landing.tsx`, dentro de `LeadFormProvider`): Hero → Dato gancho → Problema → Propuesta → Comparativa → **Escena "Cómo funciona"** (+ resumen) → Precio → FAQ → CTA final → Footer (Aviso legal · Privacidad · Contacto `contacto@biddo.es`). Secciones con `Section.tsx`; los textos salen de `content/`.
 - Problema: titular "Preparar una oferta. / ==Una semana perdida==." y 4 dolores (titular + una línea) con datos de la encuesta autorizados por Juanca (ver `../CLAUDE.md`, "Datos publicados"); pie con la fuente.
 - Precio: "350 € + IVA" en una línea (`clamp` + `nowrap`), checklist, botón y tarjeta de exclusividad. Comparativa: tabla en escritorio, tarjetas apiladas en móvil.
-- `/aviso-legal` y `/privacidad` (`LegalPage`): borradores reales con `[PENDIENTE]` donde falta el titular; **requieren revisión legal**.
+- `/aviso-legal` y `/privacidad` (`LegalPage`): titular **Juan Carlos Medinilla Alonso** (persona física), contacto@biddo.es y LinkedIn. ⚠️ **PENDIENTE (decisión de Juanca, 4/12): DNI/NIE y domicilio** (`site.legal.taxId` y `site.legal.address`); cuando se rellenen aparecen solos en ambas páginas. Son datos obligatorios (LSSI art. 10; RGPD art. 13): completarlos cuanto antes. **Requieren revisión legal**.
 - Minimalista, delicado y moderno, con personalidad propia. **No copiar ninguna web de referencia.** Titulares grandes, mucho aire, bordes de 1px, sombras muy suaves.
 - Tipografía: **Geist** (sans) y **Geist Mono** para etiquetas de estado tipo expediente (`SOBRE B · MEMORIA TÉCNICA`). Sin serif cursiva: la segunda parte de cada titular va en gris (`text-muted`).
 - Paleta de marca (tokens en `app/globals.css`): fondo `#FFFFFF` / `#F5F5F6` (`paper`), texto `#2B2D31` (`ink`), grises `#5F6168` (`muted`) y `#D9DADC` (`line`), acento amarillo `#FFC93C` (`mark`), checks "Revisado" en verde `#2E7D32` (`ok`). **El amarillo nunca es color de texto**: solo fondo de botones (texto `ink`) y efecto rotulador. Sin fondos tintados.
@@ -102,10 +102,19 @@ public/         estáticos (pendiente: llms.txt)
 - `POST /api/leads` (`app/api/leads/route.ts`, `lib/leads.ts`): valida, descarta bots con honeypot y guarda en Supabase por REST (`POST /rest/v1/leads`) con la clave secreta **solo en servidor**. Email duplicado en la misma variante (409) se trata como éxito. Registra fecha y versión de la política (`site.privacyVersion`).
 - Tabla `leads`: `supabase/schema.sql` (RLS activado y sin políticas: nada es accesible con la clave pública).
 - Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (nunca `NEXT_PUBLIC_`). Si faltan, la API responde error y el formulario muestra el mensaje con el email de contacto.
-- Pendiente: sin _rate limiting_ en `/api/leads` (solo honeypot); aceptable para el test, revisar si hay abuso.
+- **Antiabuso de `/api/leads`**: honeypot, solo mismo origen (`Origin` = host; 403), cuerpo ≤ 4 kB y límite por IP en memoria (`lib/rate-limit.ts`; `LEADS_RATE_LIMIT` por `LEADS_RATE_WINDOW_MS`, 10 cada 10 min por defecto; 429 con `Retry-After`). Límite honesto: en serverless cada instancia tiene su memoria, así que el límite real puede multiplicarse; si llega un ataque serio, añadir una regla de rate limit en Vercel Firewall (según plan).
 - **Avisos de fallo** (`lib/alerts.ts`): si guardar un lead o el keep-alive fallan, email a `contacto@biddo.es` por SMTP (`ALERT_SMTP_*`). Si falla un lead, el email lleva sus datos (copia de seguridad en el buzón del responsable; prometido en la política de privacidad, que obliga a borrarla al recuperarlo), uno por lead y sin límite; datos nunca en el asunto ni en los logs. El resto de avisos (keep-alive) no llevan datos y se limitan a uno cada 10 min por instancia. Sin configurar SMTP, solo log y el lead fallido se pierde.
 - **Keep-alive de Supabase** (el plan Free se pausa por inactividad): `vercel.json` programa `GET /api/keepalive` cada día (07:00 UTC); exige `Authorization: Bearer $CRON_SECRET` (sin la variable, 401). Consulta mínima `leads?select=id&limit=1`.
 - **Tests e2e** (`e2e/`, `playwright.config.ts`, `npm run test:e2e`): formulario, API, cron y avisos contra Supabase y SMTP simulados (`e2e/mock-services.mjs`). Ver README.
+
+## Seguridad y errores
+
+- Cabeceras en `next.config.ts` (todas las rutas): `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (cámara, micro, geolocalización, pagos… desactivados), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y **CSP solo en producción** (`default-src 'self'`; scripts `self` + `unsafe-inline` + `plausible.io`; estilos `unsafe-inline`; `connect-src` `self` + `plausible.io`; `frame-ancestors 'none'`; `object-src 'none'`). `unsafe-inline` es necesario porque Next incrusta scripts en línea y GSAP/React escriben estilos en línea; no se usan nonces para mantener las páginas estáticas. Si se añade un servicio externo (fuentes, vídeo, analítica), ampliar la CSP y ejecutar `npm run test:e2e` (hay un test de violaciones). En previews de Vercel la barra de Vercel (`vercel.live`) queda bloqueada por la CSP: es esperable.
+- 404 propia en español (`app/not-found.tsx`, `noindex`, botón a inicio con `ButtonLink`).
+
+## Métricas en Supabase
+
+`supabase/metrics.sql` (ejecutar tras `schema.sql`): vistas `metrics_by_variant`, `metrics_by_next_tender`, `metrics_by_utm` y `metrics_by_day`, con `security_invoker` y sin acceso para `anon`/`authenticated`. Visitas y clics salen de Plausible. Ver README.
 
 ## Analítica (Plausible)
 
