@@ -30,6 +30,7 @@ export async function POST(request: Request) {
     await alertFailure(
       'Fallo al guardar un lead',
       'Faltan SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY',
+      lead,
     )
     return NextResponse.json({ error: 'server' }, { status: 503 })
   }
@@ -59,6 +60,7 @@ export async function POST(request: Request) {
     await alertFailure(
       'Fallo al guardar un lead',
       `Sin respuesta de Supabase (${error instanceof Error ? error.name : 'error'}), variante ${lead.variant}`,
+      lead,
     )
     return NextResponse.json({ error: 'server' }, { status: 502 })
   }
@@ -70,6 +72,7 @@ export async function POST(request: Request) {
   await alertFailure(
     'Fallo al guardar un lead',
     `Supabase respondió ${res.status}, variante ${lead.variant}`,
+    lead,
   )
   return NextResponse.json({ error: 'server' }, { status: 502 })
 }
