@@ -163,8 +163,8 @@ export function HeroEnvelopes({ scope }: { scope: Scope }) {
   const single = hero.envelopes.length === 1
 
   return (
-    <figure aria-hidden="true">
-      <ParallaxStage className="@container relative aspect-[1/0.95] w-[46%] max-w-[520px] sm:mx-auto sm:w-full">
+    <figure aria-hidden="true" className="max-sm:contents">
+      <ParallaxStage className="@container pointer-events-none relative aspect-[1/0.95] w-[27%] max-w-[140px] max-sm:absolute max-sm:top-[4.9rem] max-sm:right-4 sm:pointer-events-auto sm:mx-auto sm:w-full sm:max-w-[520px]">
         {hero.envelopes.map((id) => (
           <Envelope
             key={id}
