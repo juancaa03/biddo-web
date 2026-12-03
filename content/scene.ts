@@ -8,11 +8,16 @@ import type { Headline, Scope } from './types'
  * tamaño fijo que se escala) y admiten ==rotulador== en la memoria.
  */
 
-export type SceneAct = { kicker: string; headline: Headline }
+export type SceneAct = {
+  /** Nombre corto del paso (indicador fijo y resumen). */
+  step: string
+  headline: Headline
+}
 
 export type SceneData = {
   scope: Scope
   eyebrow: string
+  summaryEyebrow: string
   caption: string
   acts: SceneAct[]
   pliego: {
@@ -42,12 +47,13 @@ export type SceneData = {
     field: { label: string; value: string }
     cursorTag: string
   }
-  /** Estado inicial de los sobres en el hero. */
-  heroStatus: string
+  /** Sobres del hero (sin contenido detallado: eso lo cuenta la escena). */
+  hero: { envelopes: ('A' | 'B' | 'C')[]; stamp: string; envelopeLabel: string }
 }
 
 const common = {
   eyebrow: 'Cómo funciona',
+  summaryEyebrow: 'En resumen',
   caption: 'Ejemplo ilustrativo.',
   pliego: {
     header: 'Expediente 2026/041 · Contrato de servicios',
@@ -114,34 +120,38 @@ const common = {
     pending: 'Pendiente de tu cifra',
     cursorTag: 'Tu toque final',
   },
-  heroStatus: 'Preparando…',
+  hero: { stamp: 'Revisado', envelopeLabel: 'Sobre' },
 } as const
 
-const kickers = [
-  '01 / 04 · Pliego',
-  '02 / 04 · Redacción',
-  '03 / 04 · Revisión',
-  '04 / 04 · Toque final',
-]
-
-/** Titulares de los actos (propuesta; pendientes de tu aprobación). */
+/** Titulares de los actos (aprobados por Juanca, 3/12). */
 function acts(scope: Scope): SceneAct[] {
-  const writing = scope === 'memoria' ? 'Se escribe la memoria.' : 'Se escribe la oferta.'
-  const done = scope === 'memoria' ? 'Tu memoria, preparada.' : 'Tres sobres, preparados.'
+  const memoria = scope === 'memoria'
   return [
     {
-      kicker: kickers[0],
+      step: 'Pliego',
       headline: { lead: 'Llega el pliego.', accent: 'Detectamos lo que ==puntúa==.' },
     },
     {
-      kicker: kickers[1],
-      headline: { lead: writing, accent: 'A medida de ==cada criterio==.' },
+      step: memoria ? 'Memoria' : 'Oferta',
+      headline: {
+        lead: memoria ? 'Escribimos tu memoria.' : 'Escribimos tu oferta.',
+        accent: 'A medida de ==cada criterio==.',
+      },
     },
     {
-      kicker: kickers[2],
-      headline: { lead: 'Una persona la revisa.', accent: 'Nada sale ==sin revisión==.' },
+      step: 'Revisión',
+      headline: {
+        lead: 'Una persona la revisa.',
+        accent: 'Antes de que ==llegue a ti==.',
+      },
     },
-    { kicker: kickers[3], headline: { lead: done, accent: 'Tú, el ==toque final==.' } },
+    {
+      step: 'Toque final',
+      headline: {
+        lead: memoria ? 'Tu memoria, preparada.' : 'Tres sobres, preparados.',
+        accent: 'Tú, el ==toque final==.',
+      },
+    },
   ]
 }
 
@@ -151,6 +161,7 @@ export function getScene(scope: Scope): SceneData {
   return {
     scope,
     eyebrow: common.eyebrow,
+    summaryEyebrow: common.summaryEyebrow,
     caption: common.caption,
     acts: acts(scope),
     pliego: {
@@ -186,9 +197,9 @@ export function getScene(scope: Scope): SceneData {
         : { label: 'Oferta económica · tu cifra', value: '186.400,00 €' },
       cursorTag: e.cursorTag,
     },
-    heroStatus: common.heroStatus,
+    hero: {
+      envelopes: memoriaOnly ? ['B'] : ['A', 'B', 'C'],
+      ...common.hero,
+    },
   }
 }
-
-/** Quita el marcado ==rotulador== (para texto plano, p. ej. el mockup del hero). */
-export const plain = (text: string) => text.replaceAll('==', '')

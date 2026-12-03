@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SceneData } from '@/content/scene'
 import { Headline } from '../Headline'
-import { ART_H, ART_W, Envelopes, MemoriaDoc, PliegoDoc } from './artifacts'
+import { ART_H, ART_W, Check, Envelopes, MemoriaDoc, PliegoDoc } from './artifacts'
 import { FitArtboard } from './FitArtboard'
 
 type Gsap = typeof import('gsap').gsap
@@ -30,7 +30,10 @@ function buildTimeline(gsap: Gsap, section: HTMLElement) {
   const prefixed = (prefix: string) => q(`[data-g^="${prefix}"]`) as HTMLElement[]
 
   const acts = all('act')
-  const ticks = all('tick')
+  const stepNums = all('step-n')
+  const stepChecks = all('step-c')
+  const stepLabels = all('step-l')
+  const stepUnders = all('step-u')
   const bar = one('bar')
   const pliego = one('pliego')
   const memoria = one('memoria')
@@ -54,7 +57,12 @@ function buildTimeline(gsap: Gsap, section: HTMLElement) {
 
   /* Estados iniciales (el natural en CSS es el final; aquí se "rebobina"). */
   gsap.set(acts.slice(1), { opacity: 0, y: 28 })
-  gsap.set(ticks.slice(1), { opacity: 0.3 })
+  /* Indicador de pasos: natural en CSS = todos completados (✓). */
+  gsap.set(stepNums, { opacity: 1 })
+  gsap.set(stepLabels, { opacity: 0.4 })
+  gsap.set(stepLabels[0], { opacity: 1 })
+  gsap.set(stepUnders[0], { opacity: 1 })
+  gsap.set(stepChecks, { opacity: 0, scale: 0.4 })
   gsap.set(bar, { scaleX: 0, transformOrigin: '0% 50%' })
   gsap.set(pliego, { opacity: 0, x: 80, y: 140, rotation: 8 })
   gsap.set(scan, { opacity: 0, y: 8 })
@@ -90,8 +98,23 @@ function buildTimeline(gsap: Gsap, section: HTMLElement) {
   const swap = (i: number, at: number) => {
     tl.to(acts[i], { opacity: 0, y: -28, duration: 3, ease: 'power2.in' }, at - 3.2)
     tl.to(acts[i + 1], { opacity: 1, y: 0, duration: 3, ease: 'power2.out' }, at)
-    tl.to(ticks[i + 1], { opacity: 1, duration: 1 }, at)
   }
+  /* Pasos: el que arranca se marca activo; el que termina pasa a ✓. */
+  stepLabels.forEach((label, i) => {
+    if (i > 0) {
+      tl.to(label, { opacity: 1, duration: 1.2 }, i * 25)
+      tl.to(stepUnders[i], { opacity: 1, duration: 1.2 }, i * 25)
+    }
+    const end = i === 3 ? 98.5 : (i + 1) * 25
+    tl.to(stepUnders[i], { opacity: 0, duration: 1 }, end)
+    tl.to(stepNums[i], { opacity: 0, duration: 0.8 }, end)
+    tl.to(
+      stepChecks[i],
+      { opacity: 1, scale: 1, duration: 1.4, ease: 'back.out(2.4)' },
+      end,
+    )
+    tl.to(label, { opacity: 0.7, duration: 1 }, end)
+  })
   swap(0, 25)
   swap(1, 50)
   swap(2, 75)
@@ -247,22 +270,52 @@ export function ScrubScene({ data }: { data: SceneData }) {
       <div
         className={`sticky top-0 h-svh overflow-hidden bg-white transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}
       >
-        <div className="mx-auto grid h-full w-full max-w-6xl grid-rows-[auto_minmax(0,1fr)] gap-2 px-4 pt-5 pb-4 md:px-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-1 lg:items-center lg:gap-10 lg:py-10">
-          <div className="flex flex-col lg:justify-center">
+        <div className="mx-auto flex h-full w-full max-w-6xl flex-col px-4 pt-5 pb-4 md:px-8 lg:pt-8 lg:pb-8">
+          <div>
             <p className="text-muted font-mono text-[11px] tracking-[.08em] uppercase">
               {data.eyebrow}
             </p>
-            <div className="relative mt-3 h-[8.5rem] lg:mt-6 lg:h-[19rem]">
+            <ol
+              aria-label={data.eyebrow}
+              className="mt-3 flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[.04em] uppercase sm:justify-start sm:gap-10 sm:text-[11px]"
+            >
+              {data.acts.map((act, i) => (
+                <li key={act.step} className="text-ink flex items-center gap-1.5">
+                  <span className="relative grid size-4 shrink-0 place-items-center rounded-full border border-current">
+                    <span data-g="step-n" className="text-[9px] leading-none opacity-0">
+                      {i + 1}
+                    </span>
+                    <span
+                      data-g="step-c"
+                      className="absolute inset-0 grid place-items-center"
+                    >
+                      <Check className="size-2.5" />
+                    </span>
+                  </span>
+                  <span data-g="step-l" className="relative">
+                    {act.step}
+                    <i
+                      data-g="step-u"
+                      className="bg-ink absolute -bottom-1 left-0 h-px w-full opacity-0"
+                    />
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <span className="bg-line relative mt-3 block h-px">
+              <i data-g="bar" className="bg-ink absolute inset-0" />
+            </span>
+          </div>
+
+          <div className="mt-3 grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-2 lg:mt-0 lg:grid-cols-[5fr_7fr] lg:grid-rows-1 lg:items-center lg:gap-10">
+            <div className="relative h-[5.75rem] lg:h-[19rem]">
               {data.acts.map((act, i) => (
                 <div
-                  key={act.kicker}
+                  key={act.step}
                   data-g="act"
                   className="absolute inset-0 flex flex-col justify-start will-change-transform lg:justify-center"
                   style={i > 0 ? { opacity: 0 } : undefined}
                 >
-                  <p className="text-ink mb-2 font-mono text-[11px] tracking-[.08em] uppercase lg:mb-4">
-                    {act.kicker}
-                  </p>
                   <Headline
                     value={act.headline}
                     stacked
@@ -271,33 +324,23 @@ export function ScrubScene({ data }: { data: SceneData }) {
                 </div>
               ))}
             </div>
-            <div className="text-ink mt-3 flex items-center gap-3 font-mono text-[11px]">
-              {data.acts.map((act, i) => (
-                <span key={act.kicker} data-g="tick">
-                  {`0${i + 1}`}
-                </span>
-              ))}
-              <span className="bg-line relative h-px flex-1">
-                <i data-g="bar" className="bg-ink absolute inset-0" />
-              </span>
-            </div>
-          </div>
 
-          <div className="relative min-h-0 lg:h-[min(100%,700px)]">
-            <FitArtboard
-              width={ART_W}
-              height={ART_H}
-              fitHeight
-              maxScale={1.4}
-              className="absolute inset-x-0 top-0 bottom-5"
-            >
-              <PliegoDoc data={data.pliego} animated />
-              <MemoriaDoc data={data.memoria} animated />
-              <Envelopes data={data.envelopes} animated />
-            </FitArtboard>
-            <p className="text-muted absolute bottom-0 left-0 font-mono text-[11px]">
-              {data.caption}
-            </p>
+            <div className="relative min-h-0 lg:h-[min(100%,700px)]">
+              <FitArtboard
+                width={ART_W}
+                height={ART_H}
+                fitHeight
+                maxScale={1.4}
+                className="absolute inset-x-0 top-0 bottom-5"
+              >
+                <PliegoDoc data={data.pliego} animated />
+                <MemoriaDoc data={data.memoria} animated />
+                <Envelopes data={data.envelopes} animated />
+              </FitArtboard>
+              <p className="text-muted absolute bottom-0 left-0 font-mono text-[11px]">
+                {data.caption}
+              </p>
+            </div>
           </div>
         </div>
       </div>

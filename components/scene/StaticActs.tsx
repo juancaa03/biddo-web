@@ -1,6 +1,7 @@
 import type { SceneData } from '@/content/scene'
 import { Headline } from '../Headline'
-import { ART_H, ART_W, Envelopes, MemoriaDoc, PliegoDoc } from './artifacts'
+import { actArtifacts } from './acts'
+import { ART_H, ART_W } from './artifacts'
 import { FitArtboard } from './FitArtboard'
 
 /**
@@ -8,18 +9,7 @@ import { FitArtboard } from './FitArtboard'
  * en vertical, cada uno con su pieza en estado final. Sin animación.
  */
 export function StaticActs({ data }: { data: SceneData }) {
-  const artifacts = [
-    <PliegoDoc key="pliego" data={data.pliego} animated={false} />,
-    <MemoriaDoc
-      key="redaccion"
-      data={data.memoria}
-      animated={false}
-      marks={false}
-      note={false}
-    />,
-    <MemoriaDoc key="revision" data={data.memoria} animated={false} />,
-    <Envelopes key="sobres" data={data.envelopes} animated={false} />,
-  ]
+  const artifacts = actArtifacts(data)
 
   return (
     <section
@@ -33,12 +23,12 @@ export function StaticActs({ data }: { data: SceneData }) {
         <div className="mt-10 space-y-20 md:space-y-28">
           {data.acts.map((act, i) => (
             <article
-              key={act.kicker}
+              key={act.step}
               className="grid items-center gap-8 lg:grid-cols-[5fr_7fr] lg:gap-10"
             >
               <div>
                 <p className="text-ink mb-3 font-mono text-[11px] tracking-[.08em] uppercase">
-                  {act.kicker}
+                  {`0${i + 1} / 04 · ${act.step}`}
                 </p>
                 <Headline
                   value={act.headline}
