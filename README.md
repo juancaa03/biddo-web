@@ -16,53 +16,73 @@ npm run dev                  # http://localhost:3000
 
 Antes de commitear: `npm run format && npm run lint && npm run typecheck`. Build de producción: `npm run build`.
 
+## Tests e2e
+
+Prueban el formulario (validaciones, alta, duplicado, error, campo trampa, variantes, eventos `cta_click` y `lead_submit`), la ruta `/api/leads`, el cron `/api/keepalive` y los avisos por email. Corren contra un build local y **servicios simulados** (Supabase y SMTP): no tocan nada real.
+
+```bash
+npx playwright install webkit      # solo la primera vez
+npm run test:e2e                   # WebKit, móvil 375×812
+E2E_BROWSERS=webkit,firefox,chromium npm run test:e2e   # otros navegadores (instálalos antes)
+```
+
+Usan los puertos 3300 (web), 4010 (Supabase simulado) y 4025 (SMTP simulado).
+
 ## Variables de entorno
 
-| Variable                       | Dónde               | Para qué                                                        |
-| ------------------------------ | ------------------- | --------------------------------------------------------------- |
-| `SUPABASE_URL`                 | Vercel (Production) | URL del proyecto de Supabase. Solo servidor.                    |
-| `SUPABASE_SERVICE_ROLE_KEY`    | Vercel (Production) | Clave **secret** de Supabase. Solo servidor. Nunca en el repo.  |
-| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Vercel (Production) | `biddo.es`. Si falta, Plausible no se carga (local y previews). |
-| `NEXT_PUBLIC_SITE_URL`         | Opcional            | `https://biddo.es`. En producción ya es el valor por defecto.   |
+Todas en Vercel → Settings → Environment Variables, **solo Production**.
+
+| Variable                    | Para qué                                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`              | URL del proyecto de Supabase. Solo servidor.                                                    |
+| `SUPABASE_SERVICE_ROLE_KEY` | Clave **secret** de Supabase. Solo servidor. Nunca en el repo.                                  |
+| `CRON_SECRET`               | Cadena aleatoria larga. Protege `/api/keepalive`: solo Vercel (que la envía sola) puede llamar. |
+| `ALERT_SMTP_HOST`           | Servidor SMTP de tu buzón (Hostinger: `smtp.hostinger.com`).                                    |
+| `ALERT_SMTP_PORT`           | `465` (TLS).                                                                                    |
+| `ALERT_SMTP_USER`           | Buzón desde el que se envía el aviso (p. ej. `alertas@biddo.es`).                               |
+| `ALERT_SMTP_PASS`           | Contraseña de ese buzón. Márcala **Sensitive**.                                                 |
+| `NEXT_PUBLIC_SITE_URL`      | Opcional. En producción ya es `https://biddo.es`.                                               |
+
+Opcionales: `ALERT_SMTP_FROM` (por defecto, el usuario SMTP) y `ALERT_EMAIL_TO` (por defecto, `contacto@biddo.es`).
+Plausible **no** necesita variable: el script va en `content/site.ts` y solo se carga en producción de Vercel.
 
 ## Puesta en marcha (lo que tienes que hacer tú)
 
-Orden: Supabase → Plausible → variables en Vercel → redeploy → verificar.
-
 ### 1. Supabase (leads)
 
-1. Entra en [supabase.com](https://supabase.com) → **New project**. Nombre `biddo`, una contraseña de base de datos fuerte (guárdala en tu gestor de contraseñas) y región de la **UE** (Frankfurt o Irlanda). Plan Free.
-2. Cuando termine de crearse: **SQL Editor → New query**. Pega **todo** el contenido de [`supabase/schema.sql`](./supabase/schema.sql) y pulsa **Run**. Debe salir "Success". En **Table Editor** aparece la tabla `leads` (vacía).
-3. **Project Settings → API Keys**:
-   - Copia la **Project URL** (`https://xxxx.supabase.co`) → será `SUPABASE_URL`.
-   - Copia la clave **secret** (`sb_secret_…`; pulsa "Reveal") → será `SUPABASE_SERVICE_ROLE_KEY`. Si tu panel aún muestra las claves antiguas, vale la `service_role`.
-   - **No** uses la clave `anon`/publishable: la tabla está cerrada a propósito (RLS activado y sin políticas); solo el servidor, con la secret, puede escribir.
-4. Aviso: los proyectos Free de Supabase se **pausan tras unos días sin actividad**. Mientras haya tráfico y altas no pasa, pero si la web queda parada, entra en el panel y reactiva el proyecto (o pasa a un plan de pago antes de campañas).
+1. En [supabase.com](https://supabase.com) → **New project** `biddo`, con contraseña fuerte y plan Free. (Nuestro proyecto está en Londres, `eu-west-2`, y la política de privacidad lo refleja; si cambias de región, actualízala.)
+2. **SQL Editor → New query**: pega **todo** [`supabase/schema.sql`](./supabase/schema.sql) → **Run** ("Success"). Aparece la tabla `leads`.
+3. **Project Settings → API Keys**: copia la **Project URL** (→ `SUPABASE_URL`) y la clave **secret** `sb_secret_…` (→ `SUPABASE_SERVICE_ROLE_KEY`). No uses la `anon`/publishable: la tabla está cerrada a propósito (RLS sin políticas).
 
-### 2. Plausible (analítica sin cookies)
+### 2. Mantener Supabase activo (cron diario)
 
-1. Entra en [plausible.io](https://plausible.io) y crea la cuenta (hay prueba gratuita; comprueba la oferta vigente).
-2. **Add a site**: dominio `biddo.es`, zona horaria `Europe/Madrid`. No hace falta instalar el script: ya está en la web.
-3. **Site Settings → Goals → Add goal → Custom event**: crea `cta_click` y otro `lead_submit` (exactamente así, en minúsculas).
-4. No uses propiedades personalizadas (son del plan Business): la variante se ve filtrando por página (`/`, `/memoria`, `/oferta`) y las UTMs por la pestaña de campañas.
+Los proyectos Free se pausan tras unos días sin actividad. [`vercel.json`](./vercel.json) registra un cron diario (07:00 UTC; en el plan Hobby puede ejecutarse en cualquier momento de esa hora) que llama a `/api/keepalive`, que hace una consulta mínima a Supabase.
 
-### 3. Variables en Vercel y redeploy
+1. Genera un secreto: `openssl rand -hex 32`.
+2. Vercel → Environment Variables → `CRON_SECRET` = ese valor (Production) → redeploy.
+3. Vercel → proyecto → **Settings → Cron Jobs**: debe verse `/api/keepalive`. Pulsa **Run** para probarlo: debe terminar con 200 (con 401, falta o no coincide `CRON_SECRET`).
 
-1. Vercel → proyecto → **Settings → Environment Variables**.
-2. Añade las 3 variables de la tabla (más `NEXT_PUBLIC_SITE_URL` si quieres), marcando **solo "Production"** (desmarca Preview y Development). Marca `SUPABASE_SERVICE_ROLE_KEY` como **Sensitive**.
-3. **Deployments → último despliegue → ⋯ → Redeploy.** Es obligatorio: las variables `NEXT_PUBLIC_*` se incrustan al hacer el build.
+### 3. Aviso por email si algo falla
 
-### 4. Cómo verificar que todo funciona
+Si `/api/leads` no puede guardar un lead (o falla el keep-alive), la web envía un email a `contacto@biddo.es` con qué ha fallado y cuándo, **sin datos personales** (máximo un aviso cada 10 minutos por instancia). Sin configurarlo solo queda el log de Vercel.
 
-Prueba en producción, con una ventana normal (sin bloqueador de anuncios, que bloquea Plausible):
+1. En Hostinger (hPanel → Emails) crea un buzón dedicado, p. ej. `alertas@biddo.es`, para no poner en Vercel la contraseña del buzón de contacto. Apunta su servidor SMTP y puerto (suele ser `smtp.hostinger.com`, puerto `465`; confírmalo en hPanel).
+2. En Vercel añade `ALERT_SMTP_HOST`, `ALERT_SMTP_PORT`, `ALERT_SMTP_USER` y `ALERT_SMTP_PASS` (esta, Sensitive) → redeploy.
+3. Prueba opcional: cambia temporalmente `SUPABASE_SERVICE_ROLE_KEY` por un valor falso, redespliega, pulsa **Run** en el cron y comprueba que llega el email; restaura la clave y redespliega.
 
-1. Abre `https://biddo.es/oferta?utm_source=prueba&utm_medium=prueba&utm_campaign=prueba`, pulsa **Pedir mi oferta**, comprueba que pone "Aún no hemos abierto…" y envía un email tuyo con una opción de "próxima licitación" y la privacidad marcada. Debe salir "¡Apuntado!".
-2. Supabase → **Table Editor → leads**: debe haber una fila con tu email en minúsculas, `variant = oferta`, `utm_*` = `prueba`, `next_tender`, `exclusivity`, `privacy_accepted_at` y `privacy_version`.
-3. Repite con el **mismo email**: sigue saliendo "¡Apuntado!" pero **no** aparece otra fila (duplicado ignorado).
-4. Plausible → dashboard de `biddo.es`: en pocos minutos verás la visita a `/oferta`; en **Goal conversions**, `cta_click` y `lead_submit`.
-5. Comprueba que no se filtra la clave: `curl -s https://biddo.es | grep -c sb_secret` debe devolver `0`.
-6. **Borra la fila de prueba** en Table Editor (selecciónala → Delete) para no contaminar los datos.
-7. Si el formulario muestra "Algo ha fallado…": revisa Vercel → **Logs** del despliegue (busca `[leads]`) y que las dos variables de Supabase estén en Production y se haya redesplegado.
+### 4. Plausible (analítica sin cookies)
+
+El script del sitio (`pa-….js`) ya está integrado en [`content/site.ts`](./content/site.ts) y [`components/Analytics.tsx`](./components/Analytics.tsx), y solo se carga en producción. Eventos: `cta_click` y `lead_submit` (objetivos ya creados en Plausible). Sin propiedades personalizadas: la variante se ve filtrando por página (`/`, `/memoria`, `/oferta`).
+
+### 5. Cómo verificar que todo funciona
+
+En producción, con una ventana normal (un bloqueador de anuncios bloquea Plausible):
+
+1. Abre `https://biddo.es/oferta?utm_source=prueba&utm_medium=prueba&utm_campaign=prueba`, pulsa **Pedir mi oferta**, comprueba "Aún no hemos abierto…" y envía un email tuyo con una opción de licitación y la privacidad marcada → "¡Apuntado!".
+2. Supabase → **Table Editor → leads**: fila con `variant = oferta`, `utm_* = prueba`, `next_tender`, `privacy_accepted_at` y `privacy_version`. Repite con el mismo email: sigue saliendo "¡Apuntado!" y no hay fila nueva. **Borra la fila de prueba.**
+3. Plausible: en pocos minutos, visita a `/oferta` y los objetivos `cta_click` y `lead_submit`.
+4. `curl -s https://biddo.es | grep -c sb_secret` debe dar `0`.
+5. Cron: **Settings → Cron Jobs → Run** → 200.
 
 ## Antes de lanzar
 

@@ -103,10 +103,13 @@ public/         estáticos (pendiente: llms.txt)
 - Tabla `leads`: `supabase/schema.sql` (RLS activado y sin políticas: nada es accesible con la clave pública).
 - Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (nunca `NEXT_PUBLIC_`). Si faltan, la API responde error y el formulario muestra el mensaje con el email de contacto.
 - Pendiente: sin _rate limiting_ en `/api/leads` (solo honeypot); aceptable para el test, revisar si hay abuso.
+- **Avisos de fallo** (`lib/alerts.ts`): si guardar un lead o el keep-alive fallan, email a `contacto@biddo.es` por SMTP (`ALERT_SMTP_*`), sin datos personales y como mucho uno cada 10 min por instancia; sin configurar, solo log.
+- **Keep-alive de Supabase** (el plan Free se pausa por inactividad): `vercel.json` programa `GET /api/keepalive` cada día (07:00 UTC); exige `Authorization: Bearer $CRON_SECRET` (sin la variable, 401). Consulta mínima `leads?select=id&limit=1`.
+- **Tests e2e** (`e2e/`, `playwright.config.ts`, `npm run test:e2e`): formulario, API, cron y avisos contra Supabase y SMTP simulados (`e2e/mock-services.mjs`). Ver README.
 
 ## Analítica (Plausible)
 
-- `components/Analytics.tsx` carga `https://plausible.io/js/script.js` solo si existe `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` (definirla **solo en Production**; así no se contaminan datos con local/previews). Sin cookies, sin banner.
+- `components/Analytics.tsx` carga el script específico del sitio (`site.plausibleScript`, formato `pa-….js` con snippet de inicialización) **solo en producción de Vercel** (`VERCEL_ENV=production`); no hay variable de entorno. Local y previews no ensucian datos. Sin cookies, sin banner.
 - Eventos (`lib/analytics.ts`): `cta_click` y `lead_submit`. **Sin propiedades personalizadas** (son del plan Business): la variante se obtiene de la URL (`/`, `/memoria`, `/oferta`) y las UTMs, con filtros de página en Plausible. Objetivos a crear en Plausible: `cta_click`, `lead_submit`.
 
 ## Identidad de marca provisional (favicon y OG)
@@ -141,7 +144,7 @@ Cada lead guarda: email, próxima licitación, exclusividad, aceptación de priv
 - Precio: **350 € + IVA** por licitación.
 - `/` = versión B indexable; variante `organico`.
 - Analítica: **Plausible** (cloud, UE, sin cookies; prueba gratuita cubre el test). Sin props personalizadas.
-- Leads: **Supabase** (región UE). Cada lead guarda variante, UTMs, próxima licitación, exclusividad, fecha, consentimiento.
+- Leads: **Supabase** (proyecto en `eu-west-2`, Londres: Reino Unido, con decisión de adecuación de la Comisión Europea; reflejado en la política de privacidad, y si cambia, actualizarla). Cada lead guarda variante, UTMs, próxima licitación, exclusividad, fecha, consentimiento.
 - Repo remoto: `github.com/juancaa03/biddo-web` (privado). Commits con el email noreply de GitHub (configurado en el repo local).
 - Dominio: `biddo.es` (DNS en Hostinger; solo A `@` y CNAME `www`, sin tocar MX/TXT/_domainkey/autodiscover/autoconfig/nameservers). Email público de contacto: `contacto@biddo.es`.
 - Titulares de la escena aprobados (3/12): "Llega el pliego. / Detectamos lo que puntúa."; "Escribimos tu oferta (A: memoria). / A medida de cada criterio."; "Una persona la revisa. / Antes de que llegue a ti."; "Tres sobres, preparados (A: Tu memoria, preparada). / Tú, el toque final."
@@ -156,4 +159,5 @@ npm run lint          # ESLint
 npm run typecheck     # tsc --noEmit
 npm run format        # Prettier (escribe)
 npm run format:check  # Prettier (solo comprueba)
+npm run test:e2e      # pruebas e2e (Playwright; ver README)
 ```
