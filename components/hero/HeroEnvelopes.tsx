@@ -16,6 +16,8 @@ type Slot = {
   delay: number
   /** Altura de la etiqueta en el sobre (%): evita que otro sobre la tape. */
   label: number
+  /** Posición horizontal de la etiqueta (%); en B se desplaza para dejar sitio al sello. */
+  labelX?: number
 }
 
 /** Posición de cada sobre (en % del lienzo). B va delante; en variante A solo hay B. */
@@ -41,6 +43,7 @@ const SLOTS: Record<'A' | 'B' | 'C', Slot> = {
     z: 30,
     delay: 90,
     label: 72,
+    labelX: 33,
   },
   C: {
     left: 36,
@@ -131,8 +134,8 @@ function Envelope({
             />
           </svg>
           <span
-            style={{ top: `${slot.label}%` }}
-            className="border-ink/25 text-ink absolute left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-md border bg-white px-2.5 py-1 font-mono text-[10px] tracking-[.08em] uppercase"
+            style={{ top: `${slot.label}%`, left: `${slot.labelX ?? 50}%` }}
+            className="border-ink/25 text-ink absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-md border bg-white px-2.5 py-1 font-mono text-[10px] tracking-[.08em] uppercase"
           >
             <span className="text-muted">{label}</span>
             <b className="text-[15px] leading-none font-semibold">{id}</b>
