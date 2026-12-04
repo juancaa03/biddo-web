@@ -10,7 +10,7 @@ Web pública de biddo. Repo propio: `github.com/juancaa03/biddo-web` (clonado en
 - Datos legales no conocidos: nunca inventados; se dejan sin definir en `content/site.ts` y las páginas legales no muestran esa línea (sin `[PENDIENTE]` visibles).
 - El servicio no está disponible aún: la web es una lista de espera honesta ("fake door"). La transparencia vive en el **formulario**, que dice "Aún no hemos abierto…" **antes** de enviar (no hay etiqueta "En desarrollo" en el hero). No cambiar ese texto sin avisar.
 - Mockups y ejemplos: **genéricos**, nunca un organismo, ayuntamiento o expediente real (expediente "000/2026"). No se rotulan "Ejemplo ilustrativo".
-- No publicar datos de la encuesta interna salvo los ya autorizados (ver `../CLAUDE.md`, "Datos publicados"). El pie de los datos (gancho y Problema) es "Más de 50 conversaciones con empresas del sector, noviembre 2026." (`content/common.ts`, `dataSource`; lo comprueba `e2e/content.spec.ts`).
+- No publicar datos de la encuesta interna salvo los ya autorizados (ver `../CLAUDE.md`, "Datos publicados"). El pie de los datos aparece **una sola vez**, al final de Problema (la franja del gancho no lleva pie), y es "Más de 50 conversaciones con empresas del sector, noviembre 2026." (`content/common.ts`, `dataSource`; lo comprueba `e2e/content.spec.ts`).
 
 ## Stack
 
@@ -67,7 +67,7 @@ public/         estáticos (pendiente: llms.txt)
 ## Diseño
 
 - Móvil primero; hero legible en un pantallazo (H1 + sub + botón + precio). **Navbar siempre visible** (`SiteHeader`, sticky, translúcida con `backdrop-blur`): logo + CTA ("Pedir mi oferta" / "Pedir mi memoria") en móvil y escritorio. **No hay barra fija inferior** (decisión: nunca dos CTAs fijos).
-- Orden de secciones (`components/Landing.tsx`, dentro de `LeadFormProvider`): Hero → Dato gancho → Problema → Propuesta → Comparativa → **Escena "Cómo funciona"** (+ resumen) → Precio → FAQ → CTA final → Footer (Aviso legal · Privacidad · Contacto `contacto@biddo.es`). Secciones con `Section.tsx`; los textos salen de `content/`.
+- Orden de secciones (`components/Landing.tsx`, dentro de `LeadFormProvider`): Hero → Dato gancho → Problema → Propuesta → Comparativa → **Escena "Cómo funciona"** → Precio → FAQ → CTA final → Footer (Aviso legal · Privacidad · Contacto `contacto@biddo.es`). Secciones con `Section.tsx`; los textos salen de `content/`.
 - Problema: titular "Preparar una oferta. / ==Una semana perdida==." y 4 dolores (titular + una línea) con datos de la encuesta autorizados por Juanca (ver `../CLAUDE.md`, "Datos publicados"); pie con la fuente.
 - Precio: "350 € + IVA" en una línea (`clamp` + `nowrap`), checklist, botón y tarjeta de exclusividad. Comparativa: tabla en escritorio, tarjetas apiladas en móvil.
 - `/aviso-legal` y `/privacidad` (`LegalPage`): titular **Juan Carlos Medinilla Alonso** (persona física), contacto@biddo.es y LinkedIn. ⚠️ **PENDIENTE (decisión de Juanca, 4/12): DNI/NIE y domicilio** (`site.legal.taxId` y `site.legal.address`); cuando se rellenen aparecen solos en ambas páginas. Son datos obligatorios (LSSI art. 10; RGPD art. 13): completarlos cuanto antes. **Requieren revisión legal**.
@@ -81,7 +81,6 @@ public/         estáticos (pendiente: llms.txt)
 - Dato gancho (`Hook`): cifra gigante "7 de cada 10" + frase.
 - **Animación estrella: escena "Cómo funciona"** (`components/scene/`), tipo vídeo corto: `ScenePlayer` se **reproduce sola** (≈4 s por acto, 16 s en total) cuando ≥50 % de la sección está a la vista; sin pinned ni scrub. Una timeline GSAP (unidades 0–100, `timeScale` 100/16) se controla por reloj, no por scroll. Solo `transform`/`opacity`. 4 actos: 1 llega el pliego y se resaltan los criterios; 2 se escribe la memoria; 3 revisión humana (rotulador + nota "Revisado ✓"); 4 sobres cerrados y cursor que edita un campo ("Tu toque final").
   - Pasos clicables tipo _stories_ (1 Pliego · 2 Oferta/Memoria · 3 Revisión · 4 Toque final) con barra de progreso que se llena en el activo (`data-g="fill"`, `scaleX` escrito directo en `onUpdate`) y ✓ en los completados. Clic en un paso: salta a ese acto, lo reproduce y **pausa el avance automático** (se detiene al acabar el acto, `actEnd(i)`, antes de la transición al siguiente). Botón Pausa / Reproducir / Ver de nuevo (accesibilidad: contenido que se mueve >5 s debe poder pausarse). Fuera de pantalla la timeline se pausa.
-  - `SceneSummary` (debajo): los 4 pasos a la vez (mini-ilustración + titular). Cada paso es un botón que lleva a la escena y reproduce ese acto (evento `biddo:play-act`). Se oculta con reduced-motion.
   - Textos y datos en `content/scene.ts` (`getScene(scope)`); los componentes no llevan copy.
   - GSAP se importa de forma perezosa (`import('gsap')`, sin ScrollTrigger) cuando la escena se acerca al viewport.
   - "Artboard": lienzo fijo de 400×500 escalado por `FitArtboard` (`scale`/`translate` CSS), para que los saltos de línea del texto sean idénticos en móvil y escritorio. Regla: el estado CSS natural = estado final; GSAP fija el inicial (`gsap.set`) y anima hacia el natural. No mezclar `scale`/`translate` CSS con transforms de GSAP en el mismo elemento.

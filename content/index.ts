@@ -51,6 +51,8 @@ export function getLanding(variant: VariantId): LandingContent {
     faq: {
       title: c.faq.title,
       items: [
+        c.faq.onTime,
+        c.faq.whatToSend,
         v.faqWhatYouGet,
         c.faq.why,
         ...v.faqExtra,

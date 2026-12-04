@@ -32,7 +32,7 @@ export type LandingContent = {
   meta: VariantContent['meta']
   eyebrow: { audience: string }
   hero: VariantContent['hero'] & { priceNote: string }
-  hook: { figure: string; text: string; source: string }
+  hook: { figure: string; text: string }
   problem: {
     headline: Headline
     items: { title: string; text: string }[]
@@ -56,7 +56,7 @@ export type LandingContent = {
     cta: string
   }
   faq: { title: string; items: FaqItem[] }
-  finalCta: { headline: Headline; text: string; cta: string }
+  finalCta: { headline: Headline; text: string; note: string; cta: string }
   form: {
     title: string
     text: string
@@ -68,6 +68,7 @@ export type LandingContent = {
     exclusivity: string
     privacy: { before: string; link: string; after: string }
     submit: string
+    note: string
     sending: string
     close: string
     invalidEmail: string

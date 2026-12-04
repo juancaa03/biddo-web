@@ -15,6 +15,9 @@ export function FinalCta({ content }: { content: LandingContent['finalCta'] }) {
         <p className="text-muted mt-6 max-w-[40ch] text-lg leading-relaxed sm:text-xl">
           {content.text}
         </p>
+        <p className="text-muted mt-2 max-w-[40ch] text-base leading-relaxed">
+          {content.note}
+        </p>
         <div className="mt-8">
           <CtaButton variant="marker" className="px-8 py-4 text-base">
             {content.cta}

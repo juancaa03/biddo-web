@@ -271,6 +271,7 @@ export function LeadFormProvider({
               >
                 {status === 'sending' ? form.sending : form.submit}
               </Button>
+              <p className="text-muted mt-3 text-center text-sm">{form.note}</p>
             </form>
           )}
         </div>

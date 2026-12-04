@@ -18,9 +18,8 @@ export type SceneAct = {
 export type SceneData = {
   scope: Scope
   eyebrow: string
-  summaryEyebrow: string
   /** Control de reproducción y acceso desde el resumen. */
-  controls: { pause: string; play: string; replay: string; watch: string }
+  controls: { pause: string; play: string; replay: string }
   acts: SceneAct[]
   pliego: {
     header: string
@@ -55,12 +54,10 @@ export type SceneData = {
 
 const common = {
   eyebrow: 'Cómo funciona',
-  summaryEyebrow: 'En resumen',
   controls: {
     pause: 'Pausa',
     play: 'Reproducir',
     replay: 'Ver de nuevo',
-    watch: 'Ver paso',
   },
   pliego: {
     header: 'Expediente 000/2026 · Contrato de servicios',
@@ -168,7 +165,6 @@ export function getScene(scope: Scope): SceneData {
   return {
     scope,
     eyebrow: common.eyebrow,
-    summaryEyebrow: common.summaryEyebrow,
     controls: common.controls,
     acts: acts(scope),
     pliego: {

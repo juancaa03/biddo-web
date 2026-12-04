@@ -12,9 +12,6 @@ export function Hook({ hook }: { hook: LandingContent['hook'] }) {
         <p className="text-ink mx-auto mt-6 max-w-[26ch] text-xl leading-snug text-balance md:mt-8 md:text-3xl">
           <RichText text={hook.text} />
         </p>
-        <p className="text-muted mt-6 font-mono text-[11px] tracking-wide">
-          {hook.source}
-        </p>
       </div>
     </section>
   )

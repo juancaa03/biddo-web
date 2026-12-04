@@ -1,4 +1,4 @@
-/** Pie de los datos publicados (gancho y Problema). Texto de Juanca (4/12). */
+/** Pie de los datos publicados (una sola vez, al final de Problema). Texto de Juanca (4/12). */
 const dataSource = 'Más de 50 conversaciones con empresas del sector, noviembre 2026.'
 
 /** Bloques idénticos en A y B. Editar aquí cambia las dos variantes. */
@@ -8,14 +8,13 @@ export const common = {
   hook: {
     figure: '7 de cada 10',
     text: 'pymes que encuestamos dedican ==más de 30 horas== a cada oferta.',
-    source: dataSource,
   },
   problem: {
     headline: { lead: 'Preparar una oferta.', accent: '==Una semana perdida==.' },
     items: [
       {
         title: '30 horas por oferta.',
-        text: '7 de cada 10 pymes encuestadas. Y la memoria técnica se lleva la mayor parte.',
+        text: 'Y la memoria técnica se lleva la mayor parte.',
       },
       {
         title: 'Un error y fuera.',
@@ -23,7 +22,7 @@ export const common = {
       },
       {
         title: 'Consultoras caras y ocupadas.',
-        text: 'Y en cada licitación solo trabajan para uno.',
+        text: 'Y si ya trabajan para tu competidor, para ti no.',
       },
       {
         title: 'ChatGPT no conoce tu pliego.',
@@ -42,7 +41,12 @@ export const common = {
       },
       {
         label: 'Precio',
-        cells: ['Tus horas', 'A presupuesto', 'Barato', '350 € + IVA cerrado'],
+        cells: [
+          'Tus horas',
+          'Desde 700 €, a presupuesto',
+          'Barato',
+          '350 € + IVA cerrado',
+        ],
       },
       { label: 'Conoce el pliego', cells: ['Sí', 'Sí', 'No', 'Sí'] },
       { label: 'Revisión humana', cells: ['Tú', 'Sí', 'No', 'Sí'] },
@@ -59,11 +63,21 @@ export const common = {
     step3: { title: 'Das el toque final.', text: 'Ajustas y presentas.' },
   },
   priceOptional: {
-    title: 'Exclusividad.',
+    title: 'Exclusividad (opcional).',
     text: 'No preparamos esa licitación para tus competidores.',
   },
   faq: {
     title: 'Preguntas frecuentes',
+    onTime: {
+      question: '¿Llegáis a tiempo?',
+      answer:
+        'Nos dices cuándo cierra la licitación y trabajamos con ese plazo, dejándote margen para revisarla antes de presentarla.',
+    },
+    whatToSend: {
+      question: '¿Qué tengo que enviaros?',
+      answer:
+        'El enlace o los pliegos y la información de tu empresa que pida la licitación (solvencia, medios, referencias). Si falta algo, te lo pedimos nosotros.',
+    },
     why: {
       question: '¿Por qué tengo que revisarla yo?',
       answer:
@@ -87,6 +101,7 @@ export const common = {
   finalCta: {
     headline: { lead: 'Tu próxima licitación.', accent: 'Sin perder ==la semana==.' },
     text: 'Abriremos por tandas. Apúntate y ten acceso prioritario.',
+    note: 'Apuntarte no te compromete a nada.',
   },
   form: {
     title: 'Reserva tu acceso prioritario',
@@ -107,6 +122,7 @@ export const common = {
       after: ' y que me avisen por email cuando abra',
     },
     submit: 'Apuntarme',
+    note: 'Sin compromiso. Solo te avisamos cuando abramos.',
     sending: 'Enviando…',
     close: 'Cerrar',
     invalidEmail: 'Revisa tu email.',
