@@ -2,6 +2,8 @@ import { defineConfig } from '@playwright/test'
 
 const APP = 'http://localhost:3300'
 const MOCK = 'http://localhost:4010'
+// Segundo servidor con el reloj de outreach adelantado (licitaciones ya cerradas).
+const APP_CLOSED = 'http://localhost:3301'
 
 /**
  * Pruebas e2e del formulario y las rutas de la API, contra un build de producción local y
@@ -42,6 +44,8 @@ export default defineConfig({
       env: {
         // Como en Vercel producción: incluye el script de Plausible (los tests lo interceptan).
         VERCEL_ENV: 'production',
+        // Reloj fijo para la franja de outreach (las licitaciones reales cierran del 21 al 28/12).
+        OUTREACH_NOW: '2026-12-04T10:00:00+01:00',
         SUPABASE_URL: MOCK,
         SUPABASE_SERVICE_ROLE_KEY: 'test-secret-key',
         CRON_SECRET: 'test-cron-secret',
@@ -54,6 +58,14 @@ export default defineConfig({
         LEADS_RATE_WINDOW_MS: '3000',
         ALERT_THROTTLE_MS: '1500',
       },
+    },
+    {
+      // Mismo build, reloj posterior a todos los cierres: la franja no debe aparecer.
+      command: 'npx next start -p 3301',
+      url: APP_CLOSED,
+      timeout: 60_000,
+      reuseExistingServer: !process.env.CI,
+      env: { VERCEL_ENV: 'production', OUTREACH_NOW: '2027-01-01T00:00:00+01:00' },
     },
   ],
 })

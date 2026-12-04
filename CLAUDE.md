@@ -111,6 +111,10 @@ public/         estáticos (pendiente: llms.txt)
 - Cabeceras en `next.config.ts` (todas las rutas): `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (cámara, micro, geolocalización, pagos… desactivados), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y **CSP solo en producción** (`default-src 'self'`; scripts `self` + `unsafe-inline` + `plausible.io`; estilos `unsafe-inline`; `connect-src` `self` + `plausible.io`; `frame-ancestors 'none'`; `object-src 'none'`). `unsafe-inline` es necesario porque Next incrusta scripts en línea y GSAP/React escriben estilos en línea; no se usan nonces para mantener las páginas estáticas. Si se añade un servicio externo (fuentes, vídeo, analítica), ampliar la CSP y ejecutar `npm run test:e2e` (hay un test de violaciones). En previews de Vercel la barra de Vercel (`vercel.live`) queda bloqueada por la CSP: es esperable.
 - 404 propia en español (`app/not-found.tsx`, `noindex`, botón a inicio con `ButtonLink`).
 
+## Outreach personalizado
+
+`?c=<slug>` en `/`, `/oferta` y `/memoria`: franja sobre el hero («Para [Empresa] · [Licitación] ([Órgano]) cierra el [fecha].») si el slug existe en `content/outreach.json` y la licitación no ha cerrado. Se resuelve en servidor (`lib/outreach.ts`, `components/OutreachStrip.tsx` dentro de `Suspense`: el resto de la página sigue estático); nunca se envía el JSON completo. URLs con `?c=` → `X-Robots-Tag: noindex` (`next.config.ts`); canonical de `/` intacto. El lead guarda `outreach_slug` solo si el slug existe (`supabase/outreach_slug.sql` debe ejecutarse antes de usar enlaces). Los textos de la franja están en `content.common.outreach`. Datos de empresas y licitaciones: públicos (datos abiertos de contratación); la lista slug → empresa vive en `biddo/outreach/slugs.csv`.
+
 ## Métricas en Supabase
 
 `supabase/metrics.sql` (ejecutar tras `schema.sql`): vistas `metrics_by_variant`, `metrics_by_next_tender`, `metrics_by_utm` y `metrics_by_day`, con `security_invoker` y sin acceso para `anon`/`authenticated`. Visitas y clics salen de Plausible. Ver README.

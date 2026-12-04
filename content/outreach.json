@@ -1,0 +1,114 @@
+{
+  "tadyco-kf3f": {
+    "empresa": "Tadyco",
+    "licitacion": "Limpieza de dependencias y equipamientos municipales",
+    "organo": "Ajuntament d'Olèrdola",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "limpieza"
+  },
+  "pulit-j7t6": {
+    "empresa": "Pulit",
+    "licitacion": "Limpieza de dependencias y equipamientos municipales",
+    "organo": "Ajuntament d'Olèrdola",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "limpieza"
+  },
+  "ampans-u3us": {
+    "empresa": "Ampans Inserció",
+    "licitacion": "Limpieza de dependencias y equipamientos municipales",
+    "organo": "Ajuntament d'Olèrdola",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "limpieza"
+  },
+  "pinol-5stm": {
+    "empresa": "Rep. Fco. Javier Piñol",
+    "licitacion": "Limpieza de edificios y equipamientos municipales",
+    "organo": "Ajuntament de Castellvell del Camp",
+    "cierre": "2026-12-23T14:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "nouset-2786": {
+    "empresa": "Nou Set",
+    "licitacion": "Limpieza de edificios y equipamientos municipales",
+    "organo": "Ajuntament de Castellvell del Camp",
+    "cierre": "2026-12-23T14:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "gesman-r3um": {
+    "empresa": "Gesman",
+    "licitacion": "Limpieza de edificios y equipamientos municipales",
+    "organo": "Ajuntament de Castellvell del Camp",
+    "cierre": "2026-12-23T14:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "sernet-hkjt": {
+    "empresa": "Sernet",
+    "licitacion": "Limpieza de edificios y equipamientos municipales",
+    "organo": "Ajuntament de Castellvell del Camp",
+    "cierre": "2026-12-23T14:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "villar-x63h": {
+    "empresa": "Fulgencio Villar",
+    "licitacion": "Rehabilitación de la cubierta del Cafè de Reus",
+    "organo": "Ajuntament de Reus",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "tartana-22rr": {
+    "empresa": "La Tartana Costa Daurada",
+    "licitacion": "Rehabilitación de la cubierta del Cafè de Reus",
+    "organo": "Ajuntament de Reus",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "marimon-aejw": {
+    "empresa": "Marimon i Barrabeig",
+    "licitacion": "Rehabilitación de la cubierta del Cafè de Reus",
+    "organo": "Ajuntament de Reus",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "servimat-a6wg": {
+    "empresa": "Materials Servimat",
+    "licitacion": "Mejora de pavimentos y accesibilidad",
+    "organo": "Ajuntament de Vilafranca del Penedès",
+    "cierre": "2026-12-22T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "vicenc-bxek": {
+    "empresa": "Construcciones Vicenç",
+    "licitacion": "Mejora de pavimentos y accesibilidad",
+    "organo": "Ajuntament de Vilafranca del Penedès",
+    "cierre": "2026-12-22T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "lapalma-ey22": {
+    "empresa": "Servicios La Palma",
+    "licitacion": "Mejora de pavimentos y accesibilidad",
+    "organo": "Ajuntament de Vilafranca del Penedès",
+    "cierre": "2026-12-22T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "meya-v577": {
+    "empresa": "Transports Meya",
+    "licitacion": "Arreglo de los pavimentos de las aceras (fase 2)",
+    "organo": "Ajuntament de la Seu d'Urgell",
+    "cierre": "2026-12-21T15:00:00+01:00",
+    "sector": "obras"
+  },
+  "aridspont-aqph": {
+    "empresa": "Àrids Pont d'Espia",
+    "licitacion": "Arreglo de los pavimentos de las aceras (fase 2)",
+    "organo": "Ajuntament de la Seu d'Urgell",
+    "cierre": "2026-12-21T15:00:00+01:00",
+    "sector": "obras"
+  },
+  "asfaltats-8q5d": {
+    "empresa": "Asfaltats de l'Anoia",
+    "licitacion": "Arreglo de los pavimentos de las aceras (fase 2)",
+    "organo": "Ajuntament de la Seu d'Urgell",
+    "cierre": "2026-12-21T15:00:00+01:00",
+    "sector": "obras"
+  }
+}

@@ -11,6 +11,8 @@ export type LeadInput = {
   utm_source?: string
   utm_medium?: string
   utm_campaign?: string
+  /** Enlace personalizado de outreach (`?c=`); el servidor solo lo guarda si existe. */
+  outreach_slug?: string
   /** Honeypot: los humanos no lo ven ni lo rellenan. */
   website?: string
 }
@@ -46,6 +48,7 @@ export function parseLead(
       utm_source: clip(r.utm_source, 200),
       utm_medium: clip(r.utm_medium, 200),
       utm_campaign: clip(r.utm_campaign, 200),
+      outreach_slug: clip(r.outreach, 40)?.toLowerCase(),
       website: clip(r.website, 200),
     },
   }

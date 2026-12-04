@@ -41,6 +41,17 @@ Las visitas y los clics en el CTA están en Plausible; los leads, en Supabase. P
    - `metrics_by_day`: leads por día (hora de Madrid) y variante.
 4. Conversión por variante = leads de la variante ÷ visitas de su página en Plausible (`/`, `/memoria`, `/oferta`). Las vistas no son accesibles desde la API pública.
 
+## Outreach personalizado (`?c=<slug>`)
+
+`https://biddo.es/?c=<slug>` (también en `/oferta` y `/memoria`) muestra, si el slug existe y la licitación sigue abierta, una franja sobre el hero: «Para [Empresa] · [Licitación] ([Órgano]) cierra el [fecha].». Slug desconocido, sin parámetro o con la fecha ya pasada: web normal.
+
+- Datos: [`content/outreach.json`](./content/outreach.json) (slug → empresa, licitación, órgano, cierre, sector). Solo se lee en servidor (`lib/outreach.ts`): al navegador solo llega el texto del slug recibido. Los slugs son `nombre-xxxx` (4 caracteres aleatorios). La lista slug → empresa → URL está en `biddo/outreach/slugs.csv` (fuera del repo).
+- Las URLs con `?c=` llevan `X-Robots-Tag: noindex` y el canonical sigue siendo `/`.
+- El slug (si existe en el JSON) se guarda en la columna `leads.outreach_slug`. **Antes de enviar enlaces, ejecuta [`supabase/outreach_slug.sql`](./supabase/outreach_slug.sql)** en el SQL Editor (`alter table public.leads add column if not exists outreach_slug text;`). Los altas sin slug no dependen de esa columna.
+- Leads por enlace: `select outreach_slug, count(*) from leads where outreach_slug is not null group by 1;`
+- Plausible no guarda el parámetro `c` en la URL del pageview (solo la ruta y las UTMs); la fuente fiable es la columna del lead. Para añadir un enlace nuevo, edita el JSON y despliega.
+- Los tests fijan el reloj con `OUTREACH_NOW` (solo para pruebas).
+
 ## Variables de entorno
 
 Todas en Vercel → Settings → Environment Variables, **solo Production**.

@@ -31,6 +31,7 @@ function leadBlock(lead: LeadInput) {
     `utm_source: ${lead.utm_source ?? '-'}`,
     `utm_medium: ${lead.utm_medium ?? '-'}`,
     `utm_campaign: ${lead.utm_campaign ?? '-'}`,
+    `Enlace personalizado (c): ${lead.outreach_slug ?? '-'}`,
     `Fecha: ${new Date().toISOString()}`,
     `Consentimiento: aceptó la política de privacidad (versión ${site.privacyVersion}) y el aviso por email`,
     'Cuando lo hayas recuperado (añadirlo a Supabase o contactarle), borra este email.',

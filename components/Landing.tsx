@@ -1,6 +1,7 @@
 import { getLanding } from '@/content'
 import { site } from '@/content/site'
 import type { VariantId } from '@/content/types'
+import { Suspense } from 'react'
 import { Comparison } from './Comparison'
 import { Faq } from './Faq'
 import { FinalCta } from './FinalCta'
@@ -8,14 +9,24 @@ import { Footer } from './Footer'
 import { Hero } from './Hero'
 import { Hook } from './Hook'
 import { LeadFormProvider } from './lead/LeadForm'
+import { OutreachStrip } from './OutreachStrip'
 import { Price } from './Price'
 import { Problem } from './Problem'
 import { Proposal } from './Proposal'
 import { Scene } from './scene/Scene'
 import { SiteHeader } from './SiteHeader'
 
-/** Misma landing para las tres rutas; solo cambia el contenido (A o B) y la variante. */
-export function Landing({ variant }: { variant: VariantId }) {
+/**
+ * Misma landing para las tres rutas; solo cambia el contenido (A o B) y la variante.
+ * `searchParams` solo se lee dentro de `OutreachStrip` (Suspense): el resto sigue siendo estático.
+ */
+export function Landing({
+  variant,
+  searchParams,
+}: {
+  variant: VariantId
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const content = getLanding(variant)
 
   return (
@@ -25,6 +36,9 @@ export function Landing({ variant }: { variant: VariantId }) {
       contactEmail={site.contactEmail}
     >
       <SiteHeader cta={content.hero.cta} />
+      <Suspense fallback={null}>
+        <OutreachStrip searchParams={searchParams} />
+      </Suspense>
       <main>
         <Hero content={content} />
         <Hook hook={content.hook} />

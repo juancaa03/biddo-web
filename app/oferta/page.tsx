@@ -11,6 +11,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 }
 
-export default function Page() {
-  return <Landing variant="oferta" />
+export default function Page({ searchParams }: PageProps<'/oferta'>) {
+  return <Landing variant="oferta" searchParams={searchParams} />
 }

@@ -4,6 +4,7 @@ const dataSource = 'Más de 50 conversaciones con empresas del sector, noviembre
 /** Bloques idénticos en A y B. Editar aquí cambia las dos variantes. */
 export const common = {
   eyebrow: { audience: 'Para pymes de obras y servicios' },
+  outreach: { for: 'Para', closes: 'cierra el' },
   priceNote: '350 € + IVA por licitación',
   hook: {
     figure: '7 de cada 10',

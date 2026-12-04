@@ -93,6 +93,7 @@ export function LeadFormProvider({
           utm_source: params.get('utm_source'),
           utm_medium: params.get('utm_medium'),
           utm_campaign: params.get('utm_campaign'),
+          outreach: params.get('c'),
           website: data.get('website'),
         }),
       })

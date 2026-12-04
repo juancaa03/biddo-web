@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Page() {
   const { legal, contactEmail, privacyVersion, linkedin } = site
   return (
-    <LegalPage title="Política de privacidad" updated="3 de diciembre de 2026">
+    <LegalPage title="Política de privacidad" updated="4 de diciembre de 2026">
       <p className="text-muted font-mono text-[11px] tracking-[.08em] uppercase">
         Versión {privacyVersion}
       </p>
@@ -43,6 +43,10 @@ export default function Page() {
         <li>
           La página desde la que te apuntas y, si existen, los parámetros de campaña de la
           URL (utm_source, utm_medium, utm_campaign).
+        </li>
+        <li>
+          Si llegas desde un enlace personalizado que te hemos enviado, el identificador
+          de ese enlace (para saber desde cuál te apuntas).
         </li>
         <li>
           La fecha en que aceptas esta política y que te avisemos por email, y la versión

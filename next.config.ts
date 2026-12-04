@@ -61,6 +61,12 @@ const nextConfig: NextConfig = {
     // Ya indexable: solo `/` se indexa. Las rutas de campaña y las legales, siempre noindex.
     return [
       all,
+      // Cualquier URL con ?c= (outreach personalizado): noindex; el canonical de `/` ya apunta a `/`.
+      {
+        source: '/:path*',
+        has: [{ type: 'query' as const, key: 'c' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
+      },
       ...['/memoria', '/oferta', '/aviso-legal', '/privacidad'].map((source) => ({
         source,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],

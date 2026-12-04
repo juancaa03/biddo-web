@@ -12,11 +12,11 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
 
-export default function Page() {
+export default function Page({ searchParams }: PageProps<'/'>) {
   return (
     <>
       <JsonLd />
-      <Landing variant="organico" />
+      <Landing variant="organico" searchParams={searchParams} />
     </>
   )
 }

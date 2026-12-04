@@ -15,6 +15,8 @@ create table if not exists public.leads (
   utm_source          text,
   utm_medium          text,
   utm_campaign        text,
+  -- Enlace personalizado de outreach (?c=<slug>), si llegó por uno
+  outreach_slug       text,
 
   -- Prueba del consentimiento (RGPD)
   privacy_accepted_at timestamptz not null,

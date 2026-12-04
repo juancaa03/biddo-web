@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { alertFailure } from '@/lib/alerts'
 import { parseLead } from '@/lib/leads'
+import { findOutreach } from '@/lib/outreach'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
 import { supabaseConfig, supabaseHeaders } from '@/lib/supabase'
 import { site } from '@/content/site'
@@ -57,6 +58,8 @@ export async function POST(request: Request) {
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
   const { lead } = parsed
   if (lead.website) return NextResponse.json({ ok: true }) // bot
+  // Solo se guardan slugs que existen en content/outreach.json (aunque la licitación ya haya cerrado).
+  if (!findOutreach(lead.outreach_slug)) delete lead.outreach_slug
 
   const config = supabaseConfig()
   if (!config) {
@@ -84,6 +87,8 @@ export async function POST(request: Request) {
         utm_source: lead.utm_source ?? null,
         utm_medium: lead.utm_medium ?? null,
         utm_campaign: lead.utm_campaign ?? null,
+        // Solo si hay slug: así los altas normales no dependen de la columna nueva.
+        ...(lead.outreach_slug ? { outreach_slug: lead.outreach_slug } : {}),
         privacy_accepted_at: new Date().toISOString(),
         privacy_version: site.privacyVersion,
       }),
