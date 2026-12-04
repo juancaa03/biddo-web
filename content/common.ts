@@ -136,7 +136,7 @@ export const common = {
     error: 'Algo ha fallado. Inténtalo de nuevo o escríbenos a {email}.',
   },
   footer: {
-    tagline: 'biddo · Ofertas de licitación con IA y revisión humana',
+    tagline: 'Ofertas de licitación con IA y revisión humana',
     links: { legal: 'Aviso legal', privacy: 'Privacidad', contact: 'Contacto' },
   },
 } as const
