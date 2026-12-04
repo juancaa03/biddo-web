@@ -110,5 +110,264 @@
     "organo": "Ajuntament de la Seu d'Urgell",
     "cierre": "2026-12-21T15:00:00+01:00",
     "sector": "obras"
+  },
+  "cipo-uv64": {
+    "empresa": "CIPO",
+    "licitacion": "Limpieza y mantenimiento de edificios municipales",
+    "organo": "Ajuntament de Puig-reig",
+    "cierre": "2026-12-15T23:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "dover-bgyf": {
+    "empresa": "Dover Serveis de Neteja",
+    "licitacion": "Limpieza y mantenimiento de edificios municipales",
+    "organo": "Ajuntament de Puig-reig",
+    "cierre": "2026-12-15T23:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "plus-mf8r": {
+    "empresa": "M Plus Serveis Integrals de Neteja",
+    "licitacion": "Limpieza y mantenimiento de edificios municipales",
+    "organo": "Ajuntament de Puig-reig",
+    "cierre": "2026-12-15T23:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "versatil-25jp": {
+    "empresa": "Versatil Green",
+    "licitacion": "Mantenimiento y conservación del verde urbano",
+    "organo": "Ajuntament de Balenyà",
+    "cierre": "2026-12-18T23:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "jardipi-vbnp": {
+    "empresa": "Jardipi",
+    "licitacion": "Mantenimiento y conservación del verde urbano",
+    "organo": "Ajuntament de Balenyà",
+    "cierre": "2026-12-18T23:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "jarditec-z527": {
+    "empresa": "Jarditec Serveis Enginyeria del Paisatge",
+    "licitacion": "Mantenimiento y conservación del verde urbano",
+    "organo": "Ajuntament de Balenyà",
+    "cierre": "2026-12-18T23:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "atysa-kfd2": {
+    "empresa": "Atysa Facility Services",
+    "licitacion": "Limpieza de equipamientos municipales",
+    "organo": "Ajuntament de Moià",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "limpieza"
+  },
+  "ibetek-spxx": {
+    "empresa": "Ibetek Serveis",
+    "licitacion": "Mantenimiento integral del alumbrado público exterior",
+    "organo": "Ajuntament de Pals",
+    "cierre": "2026-12-15T15:00:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "covan-xmp3": {
+    "empresa": "Covan Obres Públiques",
+    "licitacion": "Renovación del pavimento de un tramo de la calle Major (fase 2)",
+    "organo": "Ajuntament de Santa Bàrbara",
+    "cierre": "2026-12-21T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "padrisa-g95d": {
+    "empresa": "Excavacions Padrisa",
+    "licitacion": "Renovación del pavimento de un tramo de la calle Major (fase 2)",
+    "organo": "Ajuntament de Santa Bàrbara",
+    "cierre": "2026-12-21T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "givasa-5xgn": {
+    "empresa": "Givasa",
+    "licitacion": "Renovación del pavimento de un tramo de la calle Major (fase 2)",
+    "organo": "Ajuntament de Santa Bàrbara",
+    "cierre": "2026-12-21T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "pere-ryrm": {
+    "empresa": "Pere Boada Comas",
+    "licitacion": "Ampliación del camino del Pedró",
+    "organo": "Ajuntament de Bordils",
+    "cierre": "2026-12-23T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "eco-7qvg": {
+    "empresa": "Eco Terra Alta",
+    "licitacion": "Ampliación del camino del Pedró",
+    "organo": "Ajuntament de Bordils",
+    "cierre": "2026-12-23T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "casas-s737": {
+    "empresa": "Excavacions Casas d'Olius",
+    "licitacion": "Ampliación del camino del Pedró",
+    "organo": "Ajuntament de Bordils",
+    "cierre": "2026-12-23T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "tecnocober-cpjd": {
+    "empresa": "Tecnocober 1968",
+    "licitacion": "Sustitución de la cubierta de fibrocemento del almacén municipal",
+    "organo": "Ajuntament del Catllar",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "gilteulade-fxg4": {
+    "empresa": "Gilteulades",
+    "licitacion": "Sustitución de la cubierta de fibrocemento del almacén municipal",
+    "organo": "Ajuntament del Catllar",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "maperglas-n2hm": {
+    "empresa": "Maperglas",
+    "licitacion": "Sustitución de la cubierta de fibrocemento del almacén municipal",
+    "organo": "Ajuntament del Catllar",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "barnasfalt-tf6f": {
+    "empresa": "Barnasfalt",
+    "licitacion": "Urbanización de un tramo de la calle Narcís Monturiol",
+    "organo": "Ajuntament de l'Escala",
+    "cierre": "2026-12-24T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "bermudez-kr8s": {
+    "empresa": "Excavacions Bermudez",
+    "licitacion": "Urbanización de un tramo de la calle Narcís Monturiol",
+    "organo": "Ajuntament de l'Escala",
+    "cierre": "2026-12-24T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "broker-99qy": {
+    "empresa": "Broker Kirol",
+    "licitacion": "Sustitución del pavimento deportivo del pabellón municipal",
+    "organo": "Ajuntament de Llagostera",
+    "cierre": "2026-12-23T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "akanto-gpaa": {
+    "empresa": "Akanto Inside",
+    "licitacion": "Sustitución del pavimento deportivo del pabellón municipal",
+    "organo": "Ajuntament de Llagostera",
+    "cierre": "2026-12-23T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "wondergras-dwny": {
+    "empresa": "Wondergrass",
+    "licitacion": "Sustitución del pavimento deportivo del pabellón municipal",
+    "organo": "Ajuntament de Llagostera",
+    "cierre": "2026-12-23T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "oziona-by69": {
+    "empresa": "Oziona Soluciones de Entretenimiento",
+    "licitacion": "Sustitución del césped artificial del campo deportivo municipal",
+    "organo": "Ajuntament d'Argentona",
+    "cierre": "2026-12-21T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "realturf-ccty": {
+    "empresa": "Realturf Systems",
+    "licitacion": "Sustitución del césped artificial del campo deportivo municipal",
+    "organo": "Ajuntament d'Argentona",
+    "cierre": "2026-12-21T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "arima-na35": {
+    "empresa": "Limpiezas Arima",
+    "licitacion": "Limpieza de instalaciones municipales (escuela infantil y Pinell)",
+    "organo": "Ajuntament de Tremp",
+    "cierre": "2026-12-18T23:59:00+01:00",
+    "sector": "limpieza"
+  },
+  "rehatec-7ru7": {
+    "empresa": "Rehatec Obres i Restauracions",
+    "licitacion": "Impermeabilización de la cubierta de la piscina del polideportivo La Parellada",
+    "organo": "Ajuntament de Sant Boi de Llobregat",
+    "cierre": "2026-12-17T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "vela-chbz": {
+    "empresa": "Vela Cardier Construcciones",
+    "licitacion": "Impermeabilización de la cubierta de la piscina del polideportivo La Parellada",
+    "organo": "Ajuntament de Sant Boi de Llobregat",
+    "cierre": "2026-12-17T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "new-wtty": {
+    "empresa": "New Dry Impermeabilizaciones",
+    "licitacion": "Impermeabilización de la cubierta de la piscina del polideportivo La Parellada",
+    "organo": "Ajuntament de Sant Boi de Llobregat",
+    "cierre": "2026-12-17T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "cristaleri-z8mx": {
+    "empresa": "Cristalerias Tordera",
+    "licitacion": "Sustitución de ventanas y puerta principal del edificio municipal Can Nada",
+    "organo": "Ajuntament de Cassà de la Selva",
+    "cierre": "2026-12-16T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "vidres-ggas": {
+    "empresa": "Vidres Fermin",
+    "licitacion": "Sustitución de ventanas y puerta principal del edificio municipal Can Nada",
+    "organo": "Ajuntament de Cassà de la Selva",
+    "cierre": "2026-12-16T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "gravis-dq82": {
+    "empresa": "Gravis 1980",
+    "licitacion": "Pintura de las escuelas Cèsar August, Mediterrani y Saavedra",
+    "organo": "Ajuntament de Tarragona",
+    "cierre": "2026-12-24T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "asfaltats-jmpe": {
+    "empresa": "Asfaltats Riba",
+    "licitacion": "Reposición de aglomerado asfáltico",
+    "organo": "Ajuntament de Santa Coloma de Cervelló",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "aneum-a5d3": {
+    "empresa": "Aneum LED",
+    "licitacion": "Renovación del alumbrado público (fase 2)",
+    "organo": "Ajuntament de Sant Jaume d'Enveja",
+    "cierre": "2026-12-14T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "icart-3qr3": {
+    "empresa": "Icart Obra Pública",
+    "licitacion": "Renovación del alumbrado público (fase 2)",
+    "organo": "Ajuntament de Sant Jaume d'Enveja",
+    "cierre": "2026-12-14T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "wattia-x6ss": {
+    "empresa": "Wattia Innova",
+    "licitacion": "Renovación del alumbrado público (fase 2)",
+    "organo": "Ajuntament de Sant Jaume d'Enveja",
+    "cierre": "2026-12-14T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "ribalta-td8x": {
+    "empresa": "Ribalta i Fills",
+    "licitacion": "Construcción de 27 nichos en el cementerio",
+    "organo": "Ajuntament de Corbins",
+    "cierre": "2026-12-16T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "torrents-z2t8": {
+    "empresa": "Torrents Cervello Construccions",
+    "licitacion": "Construcción de 27 nichos en el cementerio",
+    "organo": "Ajuntament de Corbins",
+    "cierre": "2026-12-16T23:59:00+01:00",
+    "sector": "obras"
   }
 }

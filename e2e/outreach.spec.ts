@@ -12,10 +12,10 @@ const [slug] = slugs
 const entry = data[slug]
 const STRIP = `Para ${entry.empresa} · ${entry.licitacion} (${entry.organo}) cierra el 28 de diciembre.`
 
-test('hay 16 slugs con sufijo aleatorio y sin duplicados', () => {
-  expect(slugs).toHaveLength(16)
+test('los slugs tienen sufijo aleatorio y no hay duplicados', () => {
+  expect(slugs.length).toBeGreaterThanOrEqual(16)
   for (const s of slugs) expect(s).toMatch(/^[a-z]+-[a-z0-9]{4}$/)
-  expect(new Set(slugs).size).toBe(16)
+  expect(new Set(slugs).size).toBe(slugs.length)
 })
 
 for (const path of ['/', '/oferta', '/memoria']) {
