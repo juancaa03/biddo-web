@@ -38,16 +38,18 @@ export function BrandMark({ size }: { size: number }) {
   )
 }
 
-/** Imagen Open Graph 1200×630: wordmark + titular del hero de la variante. */
+/** Imagen Open Graph 1200×630: logo + titular del hero de la variante. */
 export async function ogImage(variant: VariantId) {
   const { hero } = getLanding(variant)
   const lead = hero.headline.lead
   /* La parte marcada (==Resuelta.==) va en tinta con rotulador; el resto, si lo hay, en tinta. */
   const marked = hero.headline.accent.match(/==(.+?)==/)?.[1] ?? hero.headline.accent
-  const [medium, semi] = await Promise.all([
+  const [medium, semi, svg] = await Promise.all([
     font('Geist-Medium.ttf'),
     font('Geist-SemiBold.ttf'),
+    readFile(join(process.cwd(), 'public/brand/logo-dark.svg')),
   ])
+  const logo = `data:image/svg+xml;base64,${svg.toString('base64')}`
 
   return new ImageResponse(
     <div
@@ -62,11 +64,9 @@ export async function ogImage(variant: VariantId) {
         fontFamily: 'Geist',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-        <BrandMark size={64} />
-        <div style={{ fontSize: 44, fontWeight: 600, color: INK, letterSpacing: -2 }}>
-          biddo
-        </div>
+      <div style={{ display: 'flex' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse (satori) */}
+        <img src={logo} alt="biddo" width={Math.round((72 * 2801) / 820)} height={72} />
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column' }}>
