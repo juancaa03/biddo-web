@@ -149,10 +149,18 @@ mark.marker-anim::before {
   transform: rotate(-10deg);
 }
 
-/* Parallax del ratón (lo activa un componente cliente solo con puntero fino). */
-.par {
-  translate: calc(var(--px, 0) * var(--depth, 1) * 14px)
-    calc(var(--py, 0) * var(--depth, 1) * 9px);
+/* Al terminar la entrada se retira la animación (la transformación estática ya es la final):
+   así no queda una capa animada rasterizada. Lo marca ParallaxStage. */
+.env.anim-done,
+.stamp.anim-done {
+  animation: none;
+}
+
+/* Parallax del ratón (lo activa un componente cliente solo con puntero fino).
+   Desplazamientos a píxeles enteros para que bordes y texto no caigan entre píxeles. */
+[data-par] .par {
+  translate: round(calc(var(--px, 0) * var(--depth, 1) * 14px), 1px)
+    round(calc(var(--py, 0) * var(--depth, 1) * 9px), 1px);
   transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
