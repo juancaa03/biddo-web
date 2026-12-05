@@ -22,7 +22,7 @@ Web pública de biddo. Repo propio: `github.com/juancaa03/biddo-web` (clonado en
 
 ## Lanzamiento y tareas pendientes
 
-**Estado (4/12): publicado e indexable.** `site.indexable = true` en `content/site.ts` (flag único). Con él, `/` es indexable y canónica; `robots.txt` abierto a buscadores y bots de IA con `sitemap.xml` (solo `/`); `/llms.txt`; JSON-LD de `/`. **`/memoria`, `/oferta`, `/aviso-legal` y `/privacidad` son SIEMPRE `noindex`** (metadata + cabecera `X-Robots-Tag`, ver `next.config.ts`): no tocar. Con el flag en `false` todo el sitio vuelve a `noindex` (modo pre-lanzamiento).
+**Estado (5/12): en producción** (`main` → Vercel, despliegue en ~1 min; último commit `aef513c`: slug en Plausible, evento `form_open` y 228 slugs en `content/outreach.json`; verificado en `https://biddo.es`: franja con slugs de las tandas 1–3, `X-Robots-Tag: noindex` con `?c=` y snippet con `customProperties`). **Publicado e indexable (desde 4/12).** `site.indexable = true` en `content/site.ts` (flag único). Con él, `/` es indexable y canónica; `robots.txt` abierto a buscadores y bots de IA con `sitemap.xml` (solo `/`); `/llms.txt`; JSON-LD de `/`. **`/memoria`, `/oferta`, `/aviso-legal` y `/privacidad` son SIEMPRE `noindex`** (metadata + cabecera `X-Robots-Tag`, ver `next.config.ts`): no tocar. Con el flag en `false` todo el sitio vuelve a `noindex` (modo pre-lanzamiento).
 
 Pendiente (en este orden de importancia):
 
@@ -30,9 +30,11 @@ Pendiente (en este orden de importancia):
 2. Search Console: registrar `https://biddo.es` y enviar el sitemap; comprobar la imagen OG con el depurador de LinkedIn y en WhatsApp.
 3. Probar a mano: **Firefox** (el de Playwright no arranca en la máquina de desarrollo: escena GSAP, `<dialog>`, `backdrop-blur`) y Safari en iPhone real.
 4. Verificar con tráfico real: eventos de Plausible (`cta_click`, `form_open`, `lead_submit`, con la propiedad `slug` si la URL lleva `?c=`; el script ignora navegadores automatizados, así que no se puede probar con Playwright) y el cron de Vercel (**Settings → Cron Jobs → Run** → 200, requiere `CRON_SECRET`).
-5. Sustituir el favicon/OG provisionales cuando haya logo (ver "Identidad de marca provisional").
-6. Cuando se cobre: alta de autónomo, condiciones de contratación y facturación. Registro de actividades de tratamiento, DPA con Supabase/Vercel/Plausible/correo, procedimiento de derechos y brechas.
-7. Mejoras opcionales: regla de rate limit en Vercel Firewall si llegan ataques; una CSP con nonces si se quiere quitar `unsafe-inline` (implica páginas dinámicas).
+5. ~~Confirmar `supabase/outreach_slug.sql` en producción~~ **Hecho (5/12): Juanca comprobó en el Supabase de producción que la columna `outreach_slug` existe** (los leads con `?c=` se guardan con su slug).
+5b. Primera visita real con `?c=<slug>` (CTA → formulario → envío de prueba): comprobar en Plausible que pageview, `cta_click`, `form_open` y `lead_submit` llevan la propiedad `slug` (goal `form_open` y prop `slug` ya creados en el panel, 5/12).
+6. Sustituir el favicon/OG provisionales cuando haya logo (ver "Identidad de marca provisional").
+7. Cuando se cobre: alta de autónomo, condiciones de contratación y facturación. Registro de actividades de tratamiento, DPA con Supabase/Vercel/Plausible/correo, procedimiento de derechos y brechas.
+8. Mejoras opcionales: regla de rate limit en Vercel Firewall si llegan ataques; una CSP con nonces si se quiere quitar `unsafe-inline` (implica páginas dinámicas).
 
 Hecho (4/12): Lighthouse móvil con `indexable = true`: Performance 98, Accesibilidad 100, Buenas prácticas 96, SEO 100 (aviso: ~22 % del texto a 11,5 px en etiquetas mono y mockups de la escena; no afecta a la nota). Tests e2e (`npm run test:e2e`) pasan.
 
@@ -92,7 +94,7 @@ public/         estáticos (pendiente: llms.txt)
 
 - Los textos viven en `content/`, no en los componentes.
 - Variables de entorno en `.env.local`; `.env.example` versionado y documentado. **Nunca secretos en el repo.**
-- Commits pequeños y descriptivos (imperativo, una idea por commit).
+- Commits pequeños y descriptivos (imperativo, una idea por commit). **Commit y push solo con el OK de Juanca** (se le enseña el diff antes). Los commits terminan con la línea `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 - Antes de commitear: `npm run lint`, `npm run typecheck`, `npm run format`.
 
 ## Formulario y leads
@@ -104,16 +106,23 @@ public/         estáticos (pendiente: llms.txt)
 - **Antiabuso de `/api/leads`**: honeypot, solo mismo origen (`Origin` = host; 403), cuerpo ≤ 4 kB y límite por IP en memoria (`lib/rate-limit.ts`; `LEADS_RATE_LIMIT` por `LEADS_RATE_WINDOW_MS`, 10 cada 10 min por defecto; 429 con `Retry-After`). Límite honesto: en serverless cada instancia tiene su memoria, así que el límite real puede multiplicarse; si llega un ataque serio, añadir una regla de rate limit en Vercel Firewall (según plan).
 - **Avisos de fallo** (`lib/alerts.ts`): si guardar un lead o el keep-alive fallan, email a `contacto@biddo.es` por SMTP (`ALERT_SMTP_*`). Si falla un lead, el email lleva sus datos (copia de seguridad en el buzón del responsable; prometido en la política de privacidad, que obliga a borrarla al recuperarlo), uno por lead y sin límite; datos nunca en el asunto ni en los logs. El resto de avisos (keep-alive) no llevan datos y se limitan a uno cada 10 min por instancia. Sin configurar SMTP, solo log y el lead fallido se pierde.
 - **Keep-alive de Supabase** (el plan Free se pausa por inactividad): `vercel.json` programa `GET /api/keepalive` cada día (07:00 UTC); exige `Authorization: Bearer $CRON_SECRET` (sin la variable, 401). Consulta mínima `leads?select=id&limit=1`.
-- **Tests e2e** (`e2e/`, `playwright.config.ts`, `npm run test:e2e`): formulario, API, cron y avisos contra Supabase y SMTP simulados (`e2e/mock-services.mjs`). Ver README.
+- **Tests e2e** (`e2e/`, `playwright.config.ts`, `npm run test:e2e`): WebKit móvil 375×812 por defecto (51 tests). Cubren formulario (alta correcta, validaciones, móvil: se ve entero y se envía con slug), API, cron, avisos, CSP y outreach, contra Supabase y SMTP simulados (`e2e/mock-services.mjs`). Un solo fichero: `npx playwright test e2e/outreach.spec.ts`. Ver README.
 
 ## Seguridad y errores
 
 - Cabeceras en `next.config.ts` (todas las rutas): `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (cámara, micro, geolocalización, pagos… desactivados), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y **CSP solo en producción** (`default-src 'self'`; scripts `self` + `unsafe-inline` + `plausible.io`; estilos `unsafe-inline`; `connect-src` `self` + `plausible.io`; `frame-ancestors 'none'`; `object-src 'none'`). `unsafe-inline` es necesario porque Next incrusta scripts en línea y GSAP/React escriben estilos en línea; no se usan nonces para mantener las páginas estáticas. Si se añade un servicio externo (fuentes, vídeo, analítica), ampliar la CSP y ejecutar `npm run test:e2e` (hay un test de violaciones). En previews de Vercel la barra de Vercel (`vercel.live`) queda bloqueada por la CSP: es esperable.
 - 404 propia en español (`app/not-found.tsx`, `noindex`, botón a inicio con `ButtonLink`).
 
-## Outreach personalizado
+## Personalización por enlace (`?c=<slug>`)
 
-`?c=<slug>` en `/`, `/oferta` y `/memoria`: franja sobre el hero («Para [Empresa] · [Licitación] ([Órgano]) cierra el [fecha].») si el slug existe en `content/outreach.json` y la licitación no ha cerrado. Se resuelve en servidor (`lib/outreach.ts`, `components/OutreachStrip.tsx` dentro de `Suspense`: el resto de la página sigue estático); nunca se envía el JSON completo. URLs con `?c=` → `X-Robots-Tag: noindex` (`next.config.ts`); canonical de `/` intacto. El lead guarda `outreach_slug` solo si el slug existe (`supabase/outreach_slug.sql` debe ejecutarse antes de usar enlaces). Los textos de la franja están en `content.common.outreach`. Datos de empresas y licitaciones: públicos (datos abiertos de contratación); la lista slug → empresa vive en `biddo/outreach/slugs.csv`.
+`?c=<slug>` en `/`, `/oferta` y `/memoria`: franja sobre el hero («Para [Empresa] · [Licitación] ([Órgano]) cierra el [fecha].») si el slug existe en `content/outreach.json` y la licitación no ha cerrado (pasado el `cierre`, web normal sin franja). Se resuelve en servidor (`lib/outreach.ts`, `components/OutreachStrip.tsx` dentro de `Suspense`: el resto de la página sigue estático); nunca se envía el JSON completo al navegador. URLs con `?c=` → cabecera `X-Robots-Tag: noindex, follow` (`next.config.ts`; no hay `<meta robots>` en el HTML); canonical de `/` intacto. El lead guarda `outreach_slug` solo si el slug existe (`supabase/outreach_slug.sql`; columna ya presente en producción, 5/12). Textos de la franja en `content.common.outreach`. Datos de empresas y licitaciones: públicos (datos abiertos de contratación).
+
+- **Contrato de `content/outreach.json`**: `{ "<slug>": { empresa, licitacion (español corto), organo, cierre (ISO con +01:00), sector: "obras"|"limpieza"|"mantenimiento" } }`. Slug `^[a-z]+-[a-z0-9]{4}$` y único (lo exige `e2e/outreach.spec.ts`, que además pide ≥ 16 slugs). Hoy: 228.
+- **Solo se añade; nunca se borra ni se renombra un slug que ya figure en un email enviado** (el enlace dejaría de mostrar la franja). Renombrar solo antes de enviar (pasó con `l2s-wvku` → `elesdos-wvku`). Un slug de más no hace daño.
+- El test de la franja usa **la primera entrada** del JSON (`tadyco-kf3f`, cierra el 28/12): no la borres ni la reordenes. Relojes de test: `OUTREACH_NOW=2026-12-04` (servidor :3300) y `2027-01-01` (servidor «cerrado» :3301, `playwright.config.ts`); hay cierres posteriores a esa fecha (hasta 22/01/2027), pero ese test solo mira la primera entrada.
+- Cada cambio en `outreach.json` necesita **commit + push para surtir efecto** (Vercel despliega); eso lo decide Juanca. Tras el despliegue, comprobar `curl -s https://biddo.es/?c=<slug>` (texto «Para …»).
+
+El outreach se lleva desde outreach/CLAUDE.md; los slugs viven en content/outreach.json y requieren commit + push para funcionar.
 
 ## Métricas en Supabase
 
@@ -123,7 +132,8 @@ public/         estáticos (pendiente: llms.txt)
 
 - `components/Analytics.tsx` carga el script específico del sitio (`site.plausibleScript`, formato `pa-….js` con snippet de inicialización) **solo en producción de Vercel** (`VERCEL_ENV=production`); no hay variable de entorno. Local y previews no ensucian datos. Sin cookies, sin banner.
 - Eventos (`lib/analytics.ts`): `cta_click` (clic en un CTA), `form_open` (se abre el formulario) y `lead_submit`. La variante se obtiene de la URL (`/`, `/memoria`, `/oferta`) y las UTMs, con filtros de página en Plausible. Objetivos en Plausible: `cta_click`, `form_open`, `lead_submit`.
-- **Propiedad personalizada `slug`** (outreach): si la URL lleva `?c=<slug>` con formato válido (`^[a-z0-9-]{3,40}$`, en minúsculas), el pageview la recibe por `customProperties` en el `plausible.init` de `components/Analytics.tsx` y los eventos la llevan también explícita (`track`, `{props:{slug}}`). Sin slug no se envía ninguna propiedad. El cliente no sabe si el slug existe en `outreach.json`: un slug inventado también llegaría a Plausible (el servidor sí lo descarta al guardar el lead). Tests en `e2e/outreach.spec.ts`.
+- **Propiedad personalizada `slug`** (outreach): si la URL lleva `?c=<slug>` con formato válido (`^[a-z0-9-]{3,40}$`, en minúsculas), el pageview la recibe por `customProperties` en el `plausible.init` de `components/Analytics.tsx` y los eventos la llevan también explícita (`track`, `{props:{slug}}`). Sin slug no se envía ninguna propiedad. El cliente no sabe si el slug existe en `outreach.json`: un slug inventado también llegaría a Plausible (el servidor sí lo descarta al guardar el lead). Tests en `e2e/outreach.spec.ts`. `form_open` se emite cada vez que se abre el formulario (también al reabrirlo), justo después de `cta_click`.
+- Plausible (docs): `plausible.init({customProperties})` acepta objeto o `function(eventName)` y se aplica a todos los eventos; límites: 30 props por evento, 2000 caracteres por valor; las propiedades personalizadas son del plan Business/prueba. El script **ignora navegadores automatizados**: en e2e `window.plausible` se sustituye por un espía (`e2e/helpers.ts`: `openPage()` devuelve `events()`, `calls()` con las opciones y `initOptions()` con lo que el snippet pasó a `init`).
 
 ## Identidad de marca provisional (favicon y OG)
 
