@@ -1,6 +1,6 @@
 # biddo-web
 
-Web pública de [biddo](https://biddo.es): servicio de IA con revisión humana que prepara ofertas de licitación pública para pymes españolas. Ahora mismo es un test "fake door" A/B con lista de espera (el servicio aún no está abierto).
+Web pública de [biddo](https://biddo.es): servicio de IA con revisión humana que prepara ofertas de licitación pública para pymes españolas. Desde el 5/12 acepta pedidos: el formulario recoge la solicitud y biddo llama en menos de 24 h laborables para revisar el pliego y confirmar plazo y precio (sin pago online). Test A/B de dos variantes (`/memoria` y `/oferta`).
 
 - Rutas: `/` y `/oferta` (versión B, oferta completa), `/memoria` (versión A, solo memoria técnica), `/aviso-legal`, `/privacidad`.
 - Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · GSAP. Hospedaje en Vercel.
@@ -18,7 +18,7 @@ Antes de commitear: `npm run format && npm run lint && npm run typecheck`. Build
 
 ## Tests e2e
 
-Prueban el formulario (validaciones, alta, duplicado, error, campo trampa, variantes, eventos `cta_click` y `lead_submit`), la ruta `/api/leads` (con su límite de peticiones y la comprobación de origen), el cron `/api/keepalive`, los avisos por email, la 404, los textos legales, la indexación (`robots.txt`, sitemap, `llms.txt`, JSON-LD), las cabeceras de seguridad y que la CSP no bloquee nada (Plausible se intercepta: no se envía nada real). Corren contra un build local y **servicios simulados** (Supabase y SMTP): no tocan nada real.
+Prueban el formulario (validaciones, alta, teléfono y enlace opcionales, error, campo trampa, variantes, eventos `cta_click` y `lead_submit`), la ruta `/api/leads` (con su límite de peticiones y la comprobación de origen), el cron `/api/keepalive`, los avisos por email, la 404, los textos legales, la indexación (`robots.txt`, sitemap, `llms.txt`, JSON-LD), las cabeceras de seguridad y que la CSP no bloquee nada (Plausible se intercepta: no se envía nada real). Corren contra un build local y **servicios simulados** (Supabase y SMTP): no tocan nada real.
 
 ```bash
 npx playwright install webkit      # solo la primera vez
@@ -107,8 +107,9 @@ El script del sitio (`pa-….js`) ya está integrado en [`content/site.ts`](./co
 
 En producción, con una ventana normal (un bloqueador de anuncios bloquea Plausible):
 
-1. Abre `https://biddo.es/oferta?utm_source=prueba&utm_medium=prueba&utm_campaign=prueba`, pulsa **Pedir mi oferta**, comprueba "Aún no hemos abierto…" y envía un email tuyo con una opción de licitación y la privacidad marcada → "¡Apuntado!".
-2. Supabase → **Table Editor → leads**: fila con `variant = oferta`, `utm_* = prueba`, `next_tender`, `privacy_accepted_at` y `privacy_version`. Repite con el mismo email: sigue saliendo "¡Apuntado!" y no hay fila nueva. **Borra la fila de prueba.**
+1. Abre `https://biddo.es/oferta?utm_source=prueba&utm_medium=prueba&utm_campaign=prueba`, pulsa **Pide tu oferta**, comprueba que el formulario promete la llamada en menos de 24 h laborables y no habla de lista de espera, y envía un email tuyo con una opción de licitación, un enlace de prueba y la privacidad marcada → "Recibido.".
+   - **Antes de desplegar este cambio**, ejecuta [`supabase/2026-12-05_pedidos.sql`](./supabase/2026-12-05_pedidos.sql) en el SQL Editor de Supabase (añade `phone` y `tender_url` y quita el índice único email + variante). Es segura con el código antiguo y el nuevo. Si se despliega antes, las solicitudes se guardan igualmente, pero sin teléfono ni enlace (llegan en el email de aviso).
+2. Supabase → **Table Editor → leads**: fila con `variant = oferta`, `utm_* = prueba`, `next_tender`, `privacy_accepted_at` y `privacy_version`. Comprueba también `phone` y `tender_url`. Repite con el mismo email: sale una fila nueva (una misma empresa puede pedir varias licitaciones). Llega un email «Nueva solicitud biddo: …» a contacto@biddo.es por cada solicitud (necesita `ALERT_SMTP_*`). **Borra la fila de prueba.**
 3. Plausible: en pocos minutos, visita a `/oferta` y los objetivos `cta_click` y `lead_submit`.
 4. `curl -s https://biddo.es | grep -c sb_secret` debe dar `0`.
 5. Cron: **Settings → Cron Jobs → Run** → 200.

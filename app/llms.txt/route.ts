@@ -10,7 +10,7 @@ export function GET() {
 
 > Servicio de IA con revisión experta que prepara ofertas de licitación pública para pymes españolas de obras y servicios que no tienen departamento de licitaciones.
 
-Estado: el servicio aún no está abierto. Hay una lista de espera para acceso prioritario.
+Estado: se aceptan pedidos. Tras enviar la solicitud en la web, biddo contacta en menos de 24 h laborables para revisar el pliego y confirmar plazo y precio. No hay pago online.
 
 ## Qué hace
 

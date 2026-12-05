@@ -23,51 +23,96 @@ let lastSent = 0
 function leadBlock(lead: LeadInput) {
   return [
     '',
-    'DATOS DEL LEAD (copia de seguridad: no se pudo guardar en Supabase)',
+    'DATOS DE LA SOLICITUD (copia de seguridad: no se pudo guardar en Supabase)',
     `Email: ${lead.email}`,
     `Próxima licitación: ${lead.next_tender}`,
     `Exclusividad: ${lead.exclusivity ? 'sí' : 'no'}`,
+    `Teléfono: ${lead.phone ?? '-'}`,
+    `Enlace a la licitación: ${lead.tender_url ?? '-'}`,
     `Variante: ${lead.variant}`,
     `utm_source: ${lead.utm_source ?? '-'}`,
     `utm_medium: ${lead.utm_medium ?? '-'}`,
     `utm_campaign: ${lead.utm_campaign ?? '-'}`,
     `Enlace personalizado (c): ${lead.outreach_slug ?? '-'}`,
     `Fecha: ${new Date().toISOString()}`,
-    `Consentimiento: aceptó la política de privacidad (versión ${site.privacyVersion}) y el aviso por email`,
+    `Consentimiento: aceptó la política de privacidad (versión ${site.privacyVersion}) y que le contactemos por esta solicitud`,
     'Cuando lo hayas recuperado (añadirlo a Supabase o contactarle), borra este email.',
   ]
 }
 
-export async function alertFailure(kind: string, detail: string, lead?: LeadInput) {
-  // Nunca datos personales en el log.
-  console.error(`[alert] ${kind}: ${detail}`)
-
+/** Transporte SMTP y direcciones, o null si no hay SMTP configurado. */
+function mailer() {
   const host = process.env.ALERT_SMTP_HOST
-  if (!host) return
-  // Evita inundar el buzón si algo cae durante un rato (por instancia), salvo si lleva un lead.
-  if (!lead) {
-    if (Date.now() - lastSent < THROTTLE_MS) return
-    lastSent = Date.now()
-  }
-
+  if (!host) return null
   const port = Number(process.env.ALERT_SMTP_PORT ?? 465)
   const user = process.env.ALERT_SMTP_USER
   const pass = process.env.ALERT_SMTP_PASS
-  const from = process.env.ALERT_SMTP_FROM ?? user ?? site.contactEmail
-  const to = process.env.ALERT_EMAIL_TO ?? site.contactEmail
-
-  try {
-    const transport = nodemailer.createTransport({
+  return {
+    transport: nodemailer.createTransport({
       host,
       port,
       secure: port === 465,
       auth: user && pass ? { user, pass } : undefined,
       connectionTimeout: SEND_TIMEOUT_MS,
       socketTimeout: SEND_TIMEOUT_MS,
+    }),
+    from: `biddo web <${process.env.ALERT_SMTP_FROM ?? user ?? site.contactEmail}>`,
+    to: process.env.ALERT_EMAIL_TO ?? site.contactEmail,
+  }
+}
+
+/**
+ * Aviso por email de CADA solicitud recibida (no solo de los fallos). Nunca lanza: si el aviso
+ * falla, la solicitud ya está guardada. Sin SMTP configurado no hace nada. Los datos personales
+ * solo van en el email al buzón del responsable, nunca en el log.
+ */
+export async function notifyNewLead(lead: LeadInput) {
+  const m = mailer()
+  if (!m) return
+  try {
+    await m.transport.sendMail({
+      from: m.from,
+      to: m.to,
+      subject: `Nueva solicitud biddo: ${lead.email}`,
+      text: [
+        'Nueva solicitud desde la web.',
+        '',
+        `Email: ${lead.email}`,
+        `Teléfono: ${lead.phone ?? '-'}`,
+        `Próxima licitación: ${lead.next_tender}`,
+        `Enlace a la licitación: ${lead.tender_url ?? '-'}`,
+        `Exclusividad: ${lead.exclusivity ? 'sí' : 'no'}`,
+        `Variante: ${lead.variant}`,
+        `Enlace personalizado (c): ${lead.outreach_slug ?? '-'}`,
+        `utm_source: ${lead.utm_source ?? '-'}`,
+        `utm_medium: ${lead.utm_medium ?? '-'}`,
+        `utm_campaign: ${lead.utm_campaign ?? '-'}`,
+        `Fecha: ${new Date().toISOString()}`,
+        '',
+        'Compromiso: contactar en menos de 24 h laborables para revisar el pliego y confirmar plazo y precio.',
+      ].join('\n'),
     })
-    await transport.sendMail({
-      from: `biddo web <${from}>`,
-      to,
+  } catch (error) {
+    console.error('[alert] no se pudo enviar el aviso de solicitud nueva', error)
+  }
+}
+
+export async function alertFailure(kind: string, detail: string, lead?: LeadInput) {
+  // Nunca datos personales en el log.
+  console.error(`[alert] ${kind}: ${detail}`)
+
+  const m = mailer()
+  if (!m) return
+  // Evita inundar el buzón si algo cae durante un rato (por instancia), salvo si lleva un lead.
+  if (!lead) {
+    if (Date.now() - lastSent < THROTTLE_MS) return
+    lastSent = Date.now()
+  }
+
+  try {
+    await m.transport.sendMail({
+      from: m.from,
+      to: m.to,
       subject: `[biddo] ${kind}`,
       text: [
         `Ha fallado algo en ${site.domain}.`,

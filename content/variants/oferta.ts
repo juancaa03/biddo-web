@@ -9,7 +9,7 @@ export const oferta: VariantContent = {
   },
   hero: {
     headline: { lead: 'Tu oferta de licitación.', accent: '==Resuelta.==' },
-    cta: 'Pedir mi oferta',
+    cta: 'Pide tu oferta',
     sub: 'Preparamos los tres sobres con IA y los revisa una persona. Tú solo das el toque final.',
   },
   proposalItems: [

@@ -5,7 +5,7 @@ import { track } from '@/lib/analytics'
 import { Button } from '../Button'
 import { useLeadForm } from './LeadForm'
 
-/** Botón principal ("Pedir mi oferta" / "Pedir mi memoria"): registra el clic (cta_click) y abre el formulario de lista de espera. */
+/** Botón principal ("Pide tu oferta" / "Pide tu memoria"): registra el clic (cta_click) y abre el formulario de solicitud. */
 export function CtaButton(props: ComponentProps<typeof Button>) {
   const { open } = useLeadForm()
   return (

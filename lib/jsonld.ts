@@ -44,8 +44,7 @@ export function landingJsonLd() {
             valueAddedTaxIncluded: false,
             unitText: 'licitación',
           },
-          // Honestidad: el servicio aún no está abierto (lista de espera).
-          availability: 'https://schema.org/PreOrder',
+          availability: 'https://schema.org/InStock',
           url: site.url,
         },
       },

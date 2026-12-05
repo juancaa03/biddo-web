@@ -41,6 +41,11 @@ http
         res.statusCode = 500
         return res.end('boom')
       }
+      // Simula que falta la columna tender_url (migración sin ejecutar).
+      if (email.startsWith('nocol') && (json?.tender_url || json?.phone)) {
+        res.statusCode = 400
+        return res.end('{"code":"PGRST204"}')
+      }
       if (email.startsWith('dup')) {
         res.statusCode = 409
         return res.end('{"code":"23505"}')
@@ -61,6 +66,11 @@ net
         message += chunk.toString()
         if (message.endsWith('\r\n.\r\n')) {
           inData = false
+          // Un aviso de "Nueva solicitud" para smtpfail@… es rechazado (prueba: la solicitud se guarda igual).
+          if (/Subject: Nueva solicitud biddo: smtpfail@/.test(message)) {
+            sock.write('554 rejected\r\n')
+            return
+          }
           mails.push(message)
           sock.write('250 OK\r\n')
         }

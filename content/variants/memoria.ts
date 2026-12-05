@@ -9,7 +9,7 @@ export const memoria: VariantContent = {
   },
   hero: {
     headline: { lead: 'Tu memoria técnica.', accent: '==Resuelta.==' },
-    cta: 'Pedir mi memoria',
+    cta: 'Pide tu memoria',
     sub: 'La redactamos con IA a partir del pliego y la revisa una persona. Tú solo das el toque final.',
   },
   proposalItems: [

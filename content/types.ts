@@ -65,6 +65,8 @@ export type LandingContent = {
       label: string
       options: { value: 'este-mes' | '1-3-meses' | 'sin-fecha'; label: string }[]
     }
+    phone: { label: string; placeholder: string; invalid: string }
+    tenderUrl: { label: string; placeholder: string; invalid: string }
     exclusivity: string
     privacy: { before: string; link: string; after: string }
     submit: string

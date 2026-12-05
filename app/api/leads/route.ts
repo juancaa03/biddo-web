@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server'
-import { alertFailure } from '@/lib/alerts'
+import { after, NextResponse } from 'next/server'
+import { alertFailure, notifyNewLead } from '@/lib/alerts'
 import { parseLead } from '@/lib/leads'
 import { findOutreach } from '@/lib/outreach'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
@@ -7,9 +7,9 @@ import { supabaseConfig, supabaseHeaders } from '@/lib/supabase'
 import { site } from '@/content/site'
 
 /**
- * Alta en la lista de espera. Inserta en Supabase (tabla `leads`) vía REST con la clave
- * secreta, que solo existe en el servidor. Duplicados (mismo email + variante) = éxito
- * silencioso. Honeypot relleno = éxito falso (no se guarda).
+ * Solicitud de oferta. Inserta en Supabase (tabla `leads`) vía REST con la clave
+ * secreta, que solo existe en el servidor, y avisa por email a contacto@biddo.es de cada
+ * solicitud. Un mismo email puede pedir varias licitaciones. Honeypot relleno = éxito falso (no se guarda).
  *
  * Antiabuso: solo mismo origen (los navegadores envían `Origin` en los POST), límite de peticiones
  * por IP en memoria (LEADS_RATE_LIMIT por LEADS_RATE_WINDOW_MS; 10 cada 10 min por defecto) y
@@ -71,9 +71,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'server' }, { status: 503 })
   }
 
-  let res: Response
-  try {
-    res = await fetch(`${config.url}/rest/v1/leads`, {
+  const insert = (withOptional: boolean) =>
+    fetch(`${config.url}/rest/v1/leads`, {
       method: 'POST',
       headers: supabaseHeaders(config.key, {
         'Content-Type': 'application/json',
@@ -87,13 +86,30 @@ export async function POST(request: Request) {
         utm_source: lead.utm_source ?? null,
         utm_medium: lead.utm_medium ?? null,
         utm_campaign: lead.utm_campaign ?? null,
-        // Solo si hay slug: así los altas normales no dependen de la columna nueva.
+        // Solo si hay valor: así las solicitudes normales no dependen de las columnas nuevas.
         ...(lead.outreach_slug ? { outreach_slug: lead.outreach_slug } : {}),
+        ...(withOptional && lead.phone ? { phone: lead.phone } : {}),
+        ...(withOptional && lead.tender_url ? { tender_url: lead.tender_url } : {}),
         privacy_accepted_at: new Date().toISOString(),
         privacy_version: site.privacyVersion,
       }),
       signal: AbortSignal.timeout(10_000),
     })
+
+  let res: Response
+  try {
+    res = await insert(true)
+    // 400 con teléfono/enlace: casi seguro faltan las columnas `phone`/`tender_url`
+    // (supabase/2026-12-05_pedidos.sql). No se pierde la solicitud: se guarda sin ellos y el
+    // aviso por email lleva el teléfono y el enlace.
+    if (res.status === 400 && (lead.phone || lead.tender_url)) {
+      await alertFailure(
+        'Solicitud guardada SIN teléfono/enlace',
+        'Supabase rechazó las columnas phone/tender_url: ejecuta supabase/2026-12-05_pedidos.sql',
+        lead,
+      )
+      res = await insert(false)
+    }
   } catch (error) {
     await alertFailure(
       'Fallo al guardar un lead',
@@ -103,8 +119,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'server' }, { status: 502 })
   }
 
-  // 409 = ya estaba apuntado con esa variante (índice único): lo tratamos como éxito.
-  if (res.ok || res.status === 409) return NextResponse.json({ ok: true })
+  // 409 solo ocurre si aún existe el índice único antiguo (email + variante): éxito silencioso.
+  if (res.status === 409) return NextResponse.json({ ok: true })
+  if (res.ok) {
+    // Aviso por email de cada solicitud, tras responder: si falla, la solicitud ya está guardada.
+    after(() => notifyNewLead(lead))
+    return NextResponse.json({ ok: true })
+  }
 
   // Solo el código HTTP: el cuerpo de la respuesta podría incluir datos del lead.
   await alertFailure(

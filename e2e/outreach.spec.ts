@@ -100,7 +100,7 @@ test('Plausible: con ?c=<slug> el pageview y los eventos llevan la propiedad slu
     custom: { slug },
   })
   await page
-    .getByRole('button', { name: /Pedir mi oferta/ })
+    .getByRole('button', { name: /Pide tu oferta/ })
     .first()
     .click()
   await expect(page.locator('dialog')).toBeVisible()
@@ -123,7 +123,7 @@ test('Plausible: sin slug (o con formato inválido) no se envía ninguna propied
     const p = await openPage(page, `/oferta${q}`)
     expect(await p.initOptions()).toEqual({ pageview: {}, custom: {} })
     await page
-      .getByRole('button', { name: /Pedir mi oferta/ })
+      .getByRole('button', { name: /Pide tu oferta/ })
       .first()
       .click()
     await expect(page.locator('dialog')).toBeVisible()

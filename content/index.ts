@@ -58,12 +58,14 @@ export function getLanding(variant: VariantId): LandingContent {
         ...v.faqExtra,
         c.faq.exclusivity,
         c.faq.confidential,
-        c.faq.when,
+        c.faq.how,
       ],
     },
     finalCta: { ...c.finalCta, cta: v.hero.cta },
     form: {
       ...c.form,
+      phone: { ...c.form.phone },
+      tenderUrl: { ...c.form.tenderUrl },
       nextTender: {
         label: c.form.nextTender.label,
         options: c.form.nextTender.options.map((o) => ({ ...o })),

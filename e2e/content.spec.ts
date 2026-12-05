@@ -31,16 +31,14 @@ for (const path of ['/', '/oferta', '/memoria']) {
       '¿Llegáis a tiempo?',
       '¿Qué tengo que enviaros?',
     ])
-    await expect(page.locator('#apuntate')).toContainText(
-      'Apuntarte no te compromete a nada.',
-    )
+    await expect(page.locator('#apuntate')).toContainText('Sin pago online.')
+    await expect(body).not.toContainText(/lista de espera|aún no hemos abierto|abramos/i)
   })
 }
 
-test('el formulario avisa de que no hay compromiso', async ({ page }) => {
+test('el formulario promete la llamada y no pide pago', async ({ page }) => {
   await page.goto('/oferta')
-  await page.getByRole('button', { name: 'Pedir mi oferta' }).first().click()
-  await expect(page.locator('dialog')).toContainText(
-    'Sin compromiso. Solo te avisamos cuando abramos.',
-  )
+  await page.getByRole('button', { name: 'Pide tu oferta' }).first().click()
+  await expect(page.locator('dialog')).toContainText('Sin pago online.')
+  await expect(page.locator('dialog')).toContainText('menos de 24 h laborables')
 })

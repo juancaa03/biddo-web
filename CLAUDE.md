@@ -8,7 +8,7 @@ Web pública de biddo. Repo propio: `github.com/juancaa03/biddo-web` (clonado en
 - Prohibido inventar testimonios, logos, cifras de clientes, % de éxito o plazos. No nombrar competidores.
 - Los textos vienen escritos por el fundador: se usan **tal cual** en `content/`. No reescribir ni alargar; si no encajan en el diseño, preguntar.
 - Datos legales no conocidos: nunca inventados; se dejan sin definir en `content/site.ts` y las páginas legales no muestran esa línea (sin `[PENDIENTE]` visibles).
-- El servicio no está disponible aún: la web es una lista de espera honesta ("fake door"). La transparencia vive en el **formulario**, que dice "Aún no hemos abierto…" **antes** de enviar (no hay etiqueta "En desarrollo" en el hero). No cambiar ese texto sin avisar.
+- **Desde el 5/12 biddo acepta pedidos** (decisión de Juanca; sustituye al "fake door"/lista de espera). La web no dice "aún no hemos abierto", "te avisamos" ni nada de lista de espera. Flujo: CTA "Pide tu oferta" (A: "Pide tu memoria") → formulario → confirmación "Recibido. Te contactamos en menos de 24 h laborables para revisar el pliego y confirmarte plazo y precio." **Ningún pago online.** No inventar plazos ni promesas distintas de esas.
 - Mockups y ejemplos: **genéricos**, nunca un organismo, ayuntamiento o expediente real (expediente "000/2026"). No se rotulan "Ejemplo ilustrativo".
 - No publicar datos de la encuesta interna salvo los ya autorizados (ver `../CLAUDE.md`, "Datos publicados"). El pie de los datos aparece **una sola vez**, al final de Problema (la franja del gancho no lleva pie), y es "Más de 50 conversaciones con empresas del sector, noviembre 2026." (`content/common.ts`, `dataSource`; lo comprueba `e2e/content.spec.ts`).
 
@@ -68,7 +68,7 @@ public/         estáticos (pendiente: llms.txt)
 
 ## Diseño
 
-- Móvil primero; hero legible en un pantallazo (H1 + sub + botón + precio). **Navbar siempre visible** (`SiteHeader`, sticky, translúcida con `backdrop-blur`): logo + CTA ("Pedir mi oferta" / "Pedir mi memoria") en móvil y escritorio. **No hay barra fija inferior** (decisión: nunca dos CTAs fijos).
+- Móvil primero; hero legible en un pantallazo (H1 + sub + botón + precio). **Navbar siempre visible** (`SiteHeader`, sticky, translúcida con `backdrop-blur`): logo + CTA ("Pide tu oferta" / "Pide tu memoria") en móvil y escritorio. **No hay barra fija inferior** (decisión: nunca dos CTAs fijos).
 - Orden de secciones (`components/Landing.tsx`, dentro de `LeadFormProvider`): Hero → Dato gancho → Problema → Propuesta → Comparativa → **Escena "Cómo funciona"** → Precio → FAQ → CTA final → Footer (Aviso legal · Privacidad · Contacto `contacto@biddo.es`). Secciones con `Section.tsx`; los textos salen de `content/`.
 - Problema: titular "Preparar una oferta. / ==Una semana perdida==." y 4 dolores (titular + una línea) con datos de la encuesta autorizados por Juanca (ver `../CLAUDE.md`, "Datos publicados"); pie con la fuente.
 - Precio: "350 € + IVA" en una línea (`clamp` + `nowrap`), checklist, botón y tarjeta de exclusividad. Comparativa: tabla en escritorio, tarjetas apiladas en móvil.
@@ -99,14 +99,14 @@ public/         estáticos (pendiente: llms.txt)
 
 ## Formulario y leads
 
-- `components/lead/`: `LeadFormProvider` + `<dialog>` nativo (`LeadForm`) y `CtaButton` (todos los CTA abren el formulario y emiten `cta_click`). Campos: email*, "¿Cuándo es tu próxima licitación?"* (este-mes / 1-3-meses / sin-fecha), exclusividad (opcional), privacidad*. Sin empresa ni sector. Texto previo al envío: "Aún no hemos abierto…".
-- `POST /api/leads` (`app/api/leads/route.ts`, `lib/leads.ts`): valida, descarta bots con honeypot y guarda en Supabase por REST (`POST /rest/v1/leads`) con la clave secreta **solo en servidor**. Email duplicado en la misma variante (409) se trata como éxito. Registra fecha y versión de la política (`site.privacyVersion`).
+- `components/lead/`: `LeadFormProvider` + `<dialog>` nativo (`LeadForm`) y `CtaButton` (todos los CTA abren el formulario y emiten `cta_click`). Campos: email*, "¿Cuándo es tu próxima licitación?"* (este-mes / 1-3-meses / sin-fecha), teléfono (opcional, justo bajo el email; `phone`: solo dígitos, espacios y `+` inicial, 9–15 dígitos; error "Revisa el teléfono."), enlace a la licitación (opcional; `tender_url`, se normaliza a http(s)), exclusividad (opcional), privacidad* ("…y que me contacten por esta solicitud"). Sin empresa ni sector. Teléfono y enlace inválidos en servidor se ignoran sin perder la solicitud. Texto del formulario y de la confirmación: "Te contactamos en menos de 24 h laborables…" y "Sin pago online." **Migración única `supabase/2026-12-05_pedidos.sql`** (columnas `phone` y `tender_url`; quita el índice único `(lower(email), variant)`): ejecutarla en Supabase ANTES de desplegar. Si faltan las columnas, la API guarda la solicitud sin ellos y avisa por email con ambos.
+- `POST /api/leads` (`app/api/leads/route.ts`, `lib/leads.ts`): valida, descarta bots con honeypot y guarda en Supabase por REST (`POST /rest/v1/leads`) con la clave secreta **solo en servidor**. Ya no hay índice único: una misma empresa puede pedir varias licitaciones (un 409, solo posible con el índice antiguo, se trata como éxito). Cada solicitud guardada dispara un email a `contacto@biddo.es` (asunto «Nueva solicitud biddo: <email>», con teléfono, enlace, variante, slug y UTMs) con `after()`: si el aviso falla, la solicitud ya está guardada. Registra fecha y versión de la política (`site.privacyVersion`).
 - Tabla `leads`: `supabase/schema.sql` (RLS activado y sin políticas: nada es accesible con la clave pública).
 - Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (nunca `NEXT_PUBLIC_`). Si faltan, la API responde error y el formulario muestra el mensaje con el email de contacto.
 - **Antiabuso de `/api/leads`**: honeypot, solo mismo origen (`Origin` = host; 403), cuerpo ≤ 4 kB y límite por IP en memoria (`lib/rate-limit.ts`; `LEADS_RATE_LIMIT` por `LEADS_RATE_WINDOW_MS`, 10 cada 10 min por defecto; 429 con `Retry-After`). Límite honesto: en serverless cada instancia tiene su memoria, así que el límite real puede multiplicarse; si llega un ataque serio, añadir una regla de rate limit en Vercel Firewall (según plan).
-- **Avisos de fallo** (`lib/alerts.ts`): si guardar un lead o el keep-alive fallan, email a `contacto@biddo.es` por SMTP (`ALERT_SMTP_*`). Si falla un lead, el email lleva sus datos (copia de seguridad en el buzón del responsable; prometido en la política de privacidad, que obliga a borrarla al recuperarlo), uno por lead y sin límite; datos nunca en el asunto ni en los logs. El resto de avisos (keep-alive) no llevan datos y se limitan a uno cada 10 min por instancia. Sin configurar SMTP, solo log y el lead fallido se pierde.
+- **Avisos** (`lib/alerts.ts`): `notifyNewLead` (cada solicitud, nunca lanza) y avisos de fallo. Sin `ALERT_SMTP_*` no hay ningún email. Fallo: si guardar un lead o el keep-alive fallan, email a `contacto@biddo.es` por SMTP (`ALERT_SMTP_*`). Si falla un lead, el email lleva sus datos (copia de seguridad en el buzón del responsable; prometido en la política de privacidad, que obliga a borrarla al recuperarlo), uno por lead y sin límite; datos nunca en el asunto ni en los logs. El resto de avisos (keep-alive) no llevan datos y se limitan a uno cada 10 min por instancia. Sin configurar SMTP, solo log y el lead fallido se pierde.
 - **Keep-alive de Supabase** (el plan Free se pausa por inactividad): `vercel.json` programa `GET /api/keepalive` cada día (07:00 UTC); exige `Authorization: Bearer $CRON_SECRET` (sin la variable, 401). Consulta mínima `leads?select=id&limit=1`.
-- **Tests e2e** (`e2e/`, `playwright.config.ts`, `npm run test:e2e`): WebKit móvil 375×812 por defecto (51 tests). Cubren formulario (alta correcta, validaciones, móvil: se ve entero y se envía con slug), API, cron, avisos, CSP y outreach, contra Supabase y SMTP simulados (`e2e/mock-services.mjs`). Un solo fichero: `npx playwright test e2e/outreach.spec.ts`. Ver README.
+- **Tests e2e** (`e2e/`, `playwright.config.ts`, `npm run test:e2e`): WebKit móvil 375×812 por defecto (60 tests). Cubren formulario (alta correcta, validaciones, móvil: se ve entero y se envía con slug), API, cron, avisos, CSP y outreach, contra Supabase y SMTP simulados (`e2e/mock-services.mjs`). Un solo fichero: `npx playwright test e2e/outreach.spec.ts`. Ver README.
 
 ## Seguridad y errores
 
@@ -153,14 +153,15 @@ Por variante (`organico` / `memoria` / `oferta`):
 | % exclusividad       | campo del lead                                    |
 | Próxima licitación   | campo del lead (este mes / 1–3 meses / sin fecha) |
 
-Cada lead guarda: email, próxima licitación, exclusividad, aceptación de privacidad (fecha y versión), variante, `utm_source`, `utm_medium`, `utm_campaign`, fecha. Analítica **sin cookies** (sin banner).
+Cada lead guarda: email, teléfono (opcional), próxima licitación, enlace a la licitación (opcional), exclusividad, aceptación de privacidad (fecha y versión), variante, `utm_source`, `utm_medium`, `utm_campaign`, fecha. Analítica **sin cookies** (sin banner).
 
 ## Decisiones pendientes
 
 - Datos legales del titular (aviso legal / privacidad) y revisión legal de los borradores.
 - Logo: no hay; el wordmark "biddo" y el favicon son provisionales.
 - Lighthouse móvil, Safari y Firefox: sin comprobar todavía (hacerlo antes de difundir).
-- `../CLAUDE.md` dice que mientras el servicio no esté disponible se muestra "En desarrollo"; en la práctica esa honestidad pasó al formulario. Conviene actualizar esa frase en el CLAUDE.md raíz (fuera de este repo).
+- ~~Actualizar `../CLAUDE.md` (raíz) al nuevo posicionamiento~~ Hecho (5/12).
+- Pedidos reales: cada solicitud llega por email a contacto@biddo.es (requiere `ALERT_SMTP_*` en Vercel) y se guarda en Supabase → `leads`. Confirmar en producción que `ALERT_SMTP_*` está configurado.
 
 ## Decididas
 

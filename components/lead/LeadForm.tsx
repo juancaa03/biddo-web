@@ -11,7 +11,7 @@ import {
 import type { FormEvent, ReactNode } from 'react'
 import type { LandingContent, VariantId } from '@/content/types'
 import { track } from '@/lib/analytics'
-import { isEmail } from '@/lib/leads'
+import { isEmail, normalizePhone, normalizeTenderUrl } from '@/lib/leads'
 import { Button } from '../Button'
 
 type Ctx = { open: () => void }
@@ -29,8 +29,8 @@ const input =
   'border-line focus:border-ink w-full rounded-lg border bg-white px-3.5 py-3 text-base outline-none transition-colors placeholder:text-muted/60'
 
 /**
- * Formulario de lista de espera en un <dialog> modal (foco atrapado y Esc nativos).
- * Antes de enviar dice con claridad que el servicio aún no ha abierto.
+ * Formulario de solicitud de oferta en un <dialog> modal (foco atrapado y Esc nativos).
+ * Sin pago online: solo pide los datos para que biddo llame y confirme plazo y precio.
  */
 export function LeadFormProvider({
   form,
@@ -45,9 +45,9 @@ export function LeadFormProvider({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [status, setStatus] = useState<Status>('idle')
-  const [fieldError, setFieldError] = useState<'email' | 'tender' | 'privacy' | null>(
-    null,
-  )
+  const [fieldError, setFieldError] = useState<
+    'email' | 'tender' | 'phone' | 'url' | 'privacy' | null
+  >(null)
 
   const open = useCallback(() => {
     setStatus((s) => (s === 'done' ? 'done' : 'idle'))
@@ -74,8 +74,12 @@ export function LeadFormProvider({
     const data = new FormData(e.currentTarget)
     const email = String(data.get('email') ?? '').trim()
     if (!isEmail(email)) return setFieldError('email')
+    const phone = String(data.get('phone') ?? '').trim()
+    if (phone && !normalizePhone(phone)) return setFieldError('phone')
     const nextTender = String(data.get('next_tender') ?? '')
     if (!nextTender) return setFieldError('tender')
+    const tenderUrl = String(data.get('tender_url') ?? '').trim()
+    if (tenderUrl && !normalizeTenderUrl(tenderUrl)) return setFieldError('url')
     if (data.get('privacy') !== 'on') return setFieldError('privacy')
     setFieldError(null)
     setStatus('sending')
@@ -87,7 +91,9 @@ export function LeadFormProvider({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email,
+          phone: phone || undefined,
           next_tender: nextTender,
+          tender_url: tenderUrl || undefined,
           exclusivity: data.get('exclusivity') === 'on',
           privacy: true,
           variant,
@@ -181,6 +187,26 @@ export function LeadFormProvider({
                   )}
                 </label>
 
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-medium">
+                    {form.phone.label}
+                  </span>
+                  <input
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder={form.phone.placeholder}
+                    aria-invalid={fieldError === 'phone'}
+                    className={input}
+                  />
+                  {fieldError === 'phone' && (
+                    <span role="alert" className="mt-1.5 block text-sm">
+                      {form.phone.invalid}
+                    </span>
+                  )}
+                </label>
+
                 <fieldset>
                   <legend className="mb-1.5 text-sm font-medium">
                     {form.nextTender.label}
@@ -207,6 +233,28 @@ export function LeadFormProvider({
                     </span>
                   )}
                 </fieldset>
+
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-medium">
+                    {form.tenderUrl.label}
+                  </span>
+                  <input
+                    name="tender_url"
+                    type="text"
+                    inputMode="url"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    placeholder={form.tenderUrl.placeholder}
+                    aria-invalid={fieldError === 'url'}
+                    className={input}
+                  />
+                  {fieldError === 'url' && (
+                    <span role="alert" className="mt-1.5 block text-sm">
+                      {form.tenderUrl.invalid}
+                    </span>
+                  )}
+                </label>
 
                 <label className="flex cursor-pointer items-start gap-3 text-sm">
                   <input

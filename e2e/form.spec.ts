@@ -5,17 +5,31 @@ test.beforeEach(async () => {
   await mockReset()
 })
 
-test('el formulario es transparente y solo pide 3 campos + privacidad', async ({
+test('el formulario no habla de lista de espera, no pide pago y tiene enlace opcional', async ({
   page,
 }) => {
   await openPage(page)
   await page.locator('header button').click()
   const dialog = page.locator('dialog')
   await expect(dialog).toBeVisible()
-  await expect(dialog).toContainText('Aún no hemos abierto')
   await expect(dialog).toContainText(
-    'Acepto la política de privacidad y que me avisen por email cuando abra',
+    'Te contactamos en menos de 24 h laborables para revisar el pliego y confirmarte plazo y precio.',
   )
+  await expect(dialog).toContainText('Sin pago online.')
+  await expect(dialog).not.toContainText(/abierto|abra|abramos|lista de espera|avis/i)
+  await expect(dialog).toContainText(
+    'Acepto la política de privacidad y que me contacten por esta solicitud',
+  )
+  await expect(dialog.getByText('Enlace a la licitación (opcional)')).toBeVisible()
+  await expect(dialog.getByText('Teléfono (opcional)')).toBeVisible()
+  await expect(dialog.locator('input[name=phone]')).not.toHaveAttribute('required')
+  // El teléfono va justo debajo del email.
+  const names = await dialog
+    .locator('input[name=email], input[name=phone], input[name=next_tender]')
+    .evaluateAll((els) => els.map((e) => (e as HTMLInputElement).name))
+  expect(names.slice(0, 2)).toEqual(['email', 'phone'])
+  await expect(dialog.locator('input[name=tender_url]')).not.toHaveAttribute('required')
+  await expect(dialog.locator('input[type=password], input[name*=card]')).toHaveCount(0)
   await expect(dialog.locator('input[name=company], input[name=sector]')).toHaveCount(0)
   await expect(dialog.locator('input[name=next_tender]')).toHaveCount(3)
 })
@@ -84,6 +98,66 @@ test('alta correcta: guarda el lead con UTMs y consentimiento y emite lead_submi
   expect(p.errors).toEqual([])
 })
 
+test('enlace a la licitación: se normaliza, se guarda y un enlace roto avisa sin enviar', async ({
+  page,
+}) => {
+  await openPage(page)
+  await page.locator('header button').click()
+  const dialog = page.locator('dialog')
+
+  await fillForm(page, { email: 'enlace@x.es', tenderUrl: 'esto no es un enlace' })
+  await submit(page)
+  await expect(dialog.getByText('Revisa el enlace.')).toBeVisible()
+  expect(await mockLog()).toHaveLength(0)
+
+  await dialog
+    .locator('input[name=tender_url]')
+    .fill('contrataciondelestado.es/licitacion/123')
+  await submit(page)
+  await expectSuccess(page)
+  const [req] = await mockLog()
+  expect(req.body?.tender_url).toBe('https://contrataciondelestado.es/licitacion/123')
+})
+
+test('teléfono: se valida suave, se normaliza y se guarda; opcional', async ({
+  page,
+}) => {
+  await openPage(page)
+  await page.locator('header button').click()
+  const dialog = page.locator('dialog')
+  for (const bad of ['abc', '12345678', '600-123-456', '1'.repeat(16), '6+00123456']) {
+    await fillForm(page, { email: 'tel@x.es', phone: bad })
+    await submit(page)
+    await expect(dialog.getByText('Revisa el teléfono.')).toBeVisible()
+  }
+  expect(await mockLog()).toHaveLength(0)
+
+  await dialog.locator('input[name=phone]').fill('  +34   600 123 456 ')
+  await submit(page)
+  await expectSuccess(page)
+  expect((await mockLog())[0].body?.phone).toBe('+34 600 123 456')
+})
+
+test('sin teléfono ni enlace no se envían phone ni tender_url', async ({ page }) => {
+  await openPage(page)
+  await page.locator('header button').click()
+  await fillForm(page, { email: 'solo@x.es' })
+  await submit(page)
+  await expectSuccess(page)
+  const body = (await mockLog())[0].body
+  expect(body).not.toHaveProperty('phone')
+  expect(body).not.toHaveProperty('tender_url')
+})
+
+test('sin enlace no se envía tender_url', async ({ page }) => {
+  await openPage(page)
+  await page.locator('header button').click()
+  await fillForm(page, { email: 'sinenlace@x.es' })
+  await submit(page)
+  await expectSuccess(page)
+  expect((await mockLog())[0].body).not.toHaveProperty('tender_url')
+})
+
 for (const [path, variant] of [
   ['/', 'organico'],
   ['/oferta', 'oferta'],
@@ -99,7 +173,7 @@ for (const [path, variant] of [
   })
 }
 
-test('un duplicado (409) se trata como éxito', async ({ page }) => {
+test('un 409 (índice único antiguo) se trata como éxito', async ({ page }) => {
   const p = await openPage(page)
   await page.locator('header button').click()
   await fillForm(page, { email: 'dup@x.es' })
@@ -150,9 +224,9 @@ test('todos los CTA abren el formulario y emiten cta_click', async ({ page }) =>
 
 test('el botón cambia según la variante', async ({ page }) => {
   await openPage(page, '/memoria')
-  await expect(page.locator('header button')).toHaveText('Pedir mi memoria')
+  await expect(page.locator('header button')).toHaveText('Pide tu memoria')
   await openPage(page, '/oferta')
-  await expect(page.locator('header button')).toHaveText('Pedir mi oferta')
+  await expect(page.locator('header button')).toHaveText('Pide tu oferta')
 })
 
 test('móvil: sin desbordamiento horizontal y la escena arranca', async ({ page }) => {

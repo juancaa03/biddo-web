@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Page() {
   const { legal, contactEmail, privacyVersion, linkedin } = site
   return (
-    <LegalPage title="Política de privacidad" updated="4 de diciembre de 2026">
+    <LegalPage title="Política de privacidad" updated="5 de diciembre de 2026">
       <p className="text-muted font-mono text-[11px] tracking-[.08em] uppercase">
         Versión {privacyVersion}
       </p>
@@ -32,33 +32,36 @@ export default function Page() {
       </ul>
 
       <h2>2. Qué datos tratamos</h2>
-      <p>Cuando te apuntas a la lista de espera, guardamos:</p>
+      <p>Cuando nos pides una oferta, guardamos:</p>
       <ul>
         <li>Tu email (obligatorio).</li>
         <li>
           Cuándo es tu próxima licitación, a elegir entre «este mes», «en 1–3 meses» o
           «sin fecha» (obligatorio).
         </li>
+        <li>Tu teléfono, si decides indicarlo (opcional).</li>
+        <li>El enlace a la licitación, si decides indicarlo (opcional).</li>
         <li>Si te interesa la opción de exclusividad.</li>
         <li>
-          La página desde la que te apuntas y, si existen, los parámetros de campaña de la
-          URL (utm_source, utm_medium, utm_campaign).
+          La página desde la que nos escribes y, si existen, los parámetros de campaña de
+          la URL (utm_source, utm_medium, utm_campaign).
         </li>
         <li>
           Si llegas desde un enlace personalizado que te hemos enviado, el identificador
-          de ese enlace (para saber desde cuál te apuntas).
+          de ese enlace (para saber desde cuál nos escribes).
         </li>
         <li>
-          La fecha en que aceptas esta política y que te avisemos por email, y la versión
-          del texto que aceptas.
+          La fecha en que aceptas esta política y que te contactemos por esta solicitud, y
+          la versión del texto que aceptas.
         </li>
       </ul>
       <p>
-        Si un fallo técnico impide guardar tu alta en la base de datos, enviamos una copia
-        de los datos que has rellenado (y de la fecha en que aceptaste esta política) al
-        buzón del responsable, contacto@biddo.es, para poder atenderte igualmente. Esa
-        copia se elimina en cuanto tu alta queda registrada en la base de datos o te hemos
-        contactado, y en todo caso dentro del plazo de conservación indicado más abajo.
+        Cada solicitud nos llega además por email al buzón del responsable,
+        contacto@biddo.es, con los datos que has rellenado (y la fecha en que aceptaste
+        esta política), para poder contactarte en el plazo indicado. Ese email se conserva
+        solo mientras atendemos tu solicitud y, en todo caso, dentro del plazo de
+        conservación indicado más abajo. Si un fallo técnico impide guardar tu solicitud
+        en la base de datos, ese aviso es la copia que nos permite atenderte igualmente.
       </p>
       <p>
         Al servir la web, el proveedor de alojamiento puede registrar tu dirección IP y
@@ -72,25 +75,28 @@ export default function Page() {
       <h2>3. Para qué los usamos</h2>
       <ul>
         <li>
-          Avisarte por email cuando abramos el servicio, antes que al resto. Solo te
-          escribiremos para eso.
+          Contactarte para atender tu solicitud: revisar el pliego y confirmarte plazo y
+          precio. Solo te contactaremos para eso.
         </li>
         <li>
           Entender el interés que despierta el servicio (por plazo de tu próxima
-          licitación, página de origen y exclusividad) para decidir cómo lanzarlo.
+          licitación, página de origen y exclusividad) para decidir cómo mejorarlo.
         </li>
       </ul>
       <p>
-        Apuntarte no supone contratar nada ni genera compromiso. No tomamos decisiones
-        automatizadas sobre ti ni cedemos tus datos a otras empresas para sus fines.
+        Enviar la solicitud no supone contratar nada ni genera compromiso: el plazo y el
+        precio se confirman contigo antes de empezar. No hay pago online. No tomamos
+        decisiones automatizadas sobre ti ni cedemos tus datos a otras empresas para sus
+        fines.
       </p>
 
       <h2>4. Base jurídica</h2>
       <p>
-        Tu consentimiento (artículo 6.1.a del RGPD) al tratamiento de tus datos y a
-        recibir ese aviso por email (artículo 21 de la LSSI-CE), que das marcando la
-        casilla del formulario. Puedes retirarlo en cualquier momento escribiéndonos; la
-        retirada no afecta a lo hecho antes.
+        La aplicación de medidas precontractuales a petición tuya (artículo 6.1.b del
+        RGPD), porque nos pides una oferta, y tu consentimiento (artículo 6.1.a) a que te
+        contactemos por esta solicitud, que das marcando la casilla del formulario. Puedes
+        retirarlo en cualquier momento escribiéndonos; la retirada no afecta a lo hecho
+        antes.
       </p>
 
       <h2>5. Con quién compartimos los datos</h2>
@@ -100,7 +106,7 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          Supabase (Supabase, Inc.): base de datos donde se guarda la lista de espera. Los
+          Supabase (Supabase, Inc.): base de datos donde se guardan las solicitudes. Los
           datos se alojan en el Reino Unido (Londres), país con decisión de adecuación de
           la Comisión Europea.
         </li>
@@ -114,11 +120,11 @@ export default function Page() {
         </li>
         <li>
           Proveedor de correo de contacto@biddo.es, cuando nos escribes o te escribimos y
-          para guardar la copia de tu alta si falla el guardado (ver el apartado 2).
+          para recibir el aviso de cada solicitud (ver el apartado 2).
         </li>
       </ul>
       <p>
-        Los datos de la lista de espera se guardan en el Reino Unido, que cuenta con una
+        Los datos de las solicitudes se guardan en el Reino Unido, que cuenta con una
         decisión de adecuación de la Comisión Europea: no necesitan garantías adicionales.
         Vercel y Supabase son empresas estadounidenses, por lo que puede haber
         transferencias internacionales de datos a EE. UU. (por ejemplo, al servir la web o
@@ -130,9 +136,9 @@ export default function Page() {
 
       <h2>6. Cuánto tiempo los conservamos</h2>
       <p>
-        Un máximo de 24 meses desde que te apuntas, o hasta que retires tu consentimiento
-        o nos pidas la supresión, lo que ocurra antes. Después los eliminamos; solo los
-        mantendremos bloqueados si una obligación legal lo exige.
+        Un máximo de 24 meses desde que nos escribes, o hasta que retires tu
+        consentimiento o nos pidas la supresión, lo que ocurra antes. Después los
+        eliminamos; solo los mantendremos bloqueados si una obligación legal lo exige.
       </p>
 
       <h2>7. Tus derechos</h2>

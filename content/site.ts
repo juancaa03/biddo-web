@@ -21,7 +21,7 @@ export const site = {
   /** Script de Plausible específico del sitio (no es secreto). Solo se carga en producción. */
   plausibleScript: 'https://plausible.io/js/pa-PaEUUaPrvB6_thQdY-Ncb.js',
   /** Versión del texto de privacidad que acepta cada lead (se guarda con el consentimiento). */
-  privacyVersion: '2026-12-04.1',
+  privacyVersion: '2026-12-05.1',
   /** Datos del titular: NUNCA inventarlos. Rellenar cuando existan. */
   legal: {
     holder: 'Juan Carlos Medinilla Alonso',

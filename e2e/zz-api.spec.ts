@@ -73,6 +73,125 @@ test.describe('POST /api/leads', () => {
     expect(mail).toContain('Consentimiento: aceptó la política de privacidad')
   })
 
+  test('tender_url: se normaliza, y si no es un enlace válido se ignora sin perder la solicitud', async ({
+    request,
+  }) => {
+    // El límite de peticiones por IP es de 10 cada 3 s en las pruebas: empieza con ventana limpia.
+    await new Promise((r) => setTimeout(r, 3100))
+    const ok = await request.post('/api/leads', {
+      data: { ...lead, email: 'u1@x.es', tender_url: ' www.ayto.es/pliego ' },
+    })
+    expect(ok.status()).toBe(200)
+    for (const [i, bad] of [
+      'javascript:alert(1)',
+      'no es',
+      'http://',
+      'x'.repeat(600),
+    ].entries()) {
+      const res = await request.post('/api/leads', {
+        data: { ...lead, email: `u${i + 2}@x.es`, tender_url: bad },
+      })
+      expect(res.status()).toBe(200)
+    }
+    const log = await mockLog()
+    expect(log[0].body?.tender_url).toBe('https://www.ayto.es/pliego')
+    for (const r of log.slice(1)) expect(r.body).not.toHaveProperty('tender_url')
+  })
+
+  test('si falta la columna tender_url: se guarda sin enlace y llega un aviso con el enlace', async ({
+    request,
+  }) => {
+    const res = await request.post('/api/leads', {
+      data: { ...lead, email: 'nocol@x.es', tender_url: 'https://ayto.es/p' },
+    })
+    expect(res.status()).toBe(200)
+    const log = await mockLog()
+    expect(log).toHaveLength(2)
+    expect(log[0].body).toHaveProperty('tender_url')
+    expect(log[1].body).not.toHaveProperty('tender_url')
+    // Dos emails: el aviso de la columna que falta y el de solicitud nueva (ambos con el enlace).
+    await expect.poll(async () => (await mockMail()).length).toBe(2)
+    const mails = (await mockMail()).map(decode)
+    expect(
+      mails.filter((m) => m.includes('Enlace a la licitación: https://ayto.es/p')),
+    ).toHaveLength(2)
+    expect(mails.some((m) => m.includes('ejecuta supabase/2026-12-05_pedidos.sql'))).toBe(
+      true,
+    )
+  })
+
+  test('cada solicitud avisa por email a contacto@biddo.es con todos sus datos', async ({
+    request,
+  }) => {
+    await new Promise((r) => setTimeout(r, 3100))
+    const data = {
+      ...lead,
+      email: 'Ana@Empresa.es',
+      phone: '600 123 456',
+      tender_url: 'https://ayto.es/pliego',
+      exclusivity: true,
+      utm_source: 'linkedin',
+      utm_medium: 'social',
+      utm_campaign: 'dic',
+      outreach: 'tadyco-kf3f',
+    }
+    // La misma empresa puede pedir varias licitaciones: dos solicitudes, dos filas, dos avisos.
+    expect((await request.post('/api/leads', { data })).status()).toBe(200)
+    expect(
+      (
+        await request.post('/api/leads', {
+          data: { ...data, tender_url: 'https://ayto.es/otra' },
+        })
+      ).status(),
+    ).toBe(200)
+    expect(await mockLog()).toHaveLength(2)
+    await expect.poll(async () => (await mockMail()).length).toBe(2)
+    const [raw] = await mockMail()
+    expect(raw).toContain('To: contacto@biddo.es')
+    expect(raw).toContain('Subject: Nueva solicitud biddo: ana@empresa.es')
+    const mail = decode(raw)
+    for (const line of [
+      'Email: ana@empresa.es',
+      'Teléfono: 600 123 456',
+      'Próxima licitación: este-mes',
+      'Enlace a la licitación: https://ayto.es/pliego',
+      'Variante: oferta',
+      'Enlace personalizado (c): tadyco-kf3f',
+      'utm_source: linkedin',
+      'utm_medium: social',
+      'utm_campaign: dic',
+    ])
+      expect(mail).toContain(line)
+  })
+
+  test('si el aviso de solicitud nueva falla, la solicitud se guarda igual', async ({
+    request,
+  }) => {
+    const res = await request.post('/api/leads', {
+      data: { ...lead, email: 'smtpfail@x.es' },
+    })
+    expect(res.status()).toBe(200)
+    expect(await mockLog()).toHaveLength(1)
+    await new Promise((r) => setTimeout(r, 1000))
+    expect(await mockMail()).toHaveLength(0)
+  })
+
+  test('teléfono: se normaliza y, si no es válido, se ignora sin perder la solicitud', async ({
+    request,
+  }) => {
+    await new Promise((r) => setTimeout(r, 3100))
+    const phones = ['  +34  600 123 456 ', 'abc', '12345678', '600-123-456']
+    for (const [i, phone] of phones.entries()) {
+      const res = await request.post('/api/leads', {
+        data: { ...lead, email: `p${i}@x.es`, phone },
+      })
+      expect(res.status()).toBe(200)
+    }
+    const log = await mockLog()
+    expect(log[0].body?.phone).toBe('+34 600 123 456')
+    for (const r of log.slice(1)) expect(r.body).not.toHaveProperty('phone')
+  })
+
   test('cada lead fallido genera su propio aviso (no se limitan)', async ({
     request,
   }) => {
@@ -102,7 +221,7 @@ test.describe('avisos con datos de lead vs. avisos del cron', () => {
     }
     await expect.poll(async () => (await mockMail()).length).toBe(3)
     const mails = (await mockMail()).map(decode)
-    expect(mails.filter((m) => m.includes('DATOS DEL LEAD'))).toHaveLength(2)
+    expect(mails.filter((m) => m.includes('DATOS DE LA SOLICITUD'))).toHaveLength(2)
     expect(mails.join('\n')).toContain('dentro1@x.es')
     expect(mails.join('\n')).toContain('dentro2@x.es')
   })
@@ -146,7 +265,7 @@ test.describe('GET /api/keepalive (cron de Vercel)', () => {
     await expect.poll(async () => (await mockMail()).length).toBe(1)
     const [raw] = await mockMail()
     expect(raw).toContain('Subject: [biddo] Keep-alive de Supabase fallido')
-    expect(decode(raw)).not.toContain('DATOS DEL LEAD')
+    expect(decode(raw)).not.toContain('DATOS DE LA SOLICITUD')
   })
 
   test('los avisos sin datos se limitan: varios fallos seguidos, un solo email', async ({

@@ -85,7 +85,7 @@ test.describe('indexación', () => {
       expect(sitemap.match(/<loc>/g)).toHaveLength(1)
       expect(sitemap).not.toMatch(/memoria|oferta|privacidad|aviso-legal/)
       expect(llms.status()).toBe(200)
-      expect(await llms.text()).toContain('el servicio aún no está abierto')
+      expect(await llms.text()).toContain('se aceptan pedidos')
     } else {
       expect(robots).toContain('Disallow: /')
       expect(sitemap).not.toContain('<loc>')

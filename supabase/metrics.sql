@@ -1,4 +1,4 @@
--- Métricas de la lista de espera por variante (test fake door A/B).
+-- Métricas de las solicitudes por variante (test fake door A/B).
 -- Ejecutar DESPUÉS de schema.sql: Supabase → SQL Editor → New query → pegar → Run.
 -- Se puede volver a ejecutar sin problema (create or replace).
 --
