@@ -1048,5 +1048,551 @@
     "organo": "Ajuntament de Piera",
     "cierre": "2027-01-14T23:59:00+01:00",
     "sector": "obras"
+  },
+  "grup-mm3n": {
+    "empresa": "Grup Distrinet XXI",
+    "licitacion": "Limpieza del Institut Santa Eugènia",
+    "organo": "Departament d'Educació i Formació Professional",
+    "cierre": "2026-12-21T12:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "clanser-g4vg": {
+    "empresa": "Clanser",
+    "licitacion": "Limpieza del Institut Santa Eugènia",
+    "organo": "Departament d'Educació i Formació Professional",
+    "cierre": "2026-12-21T12:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "mit-cvcg": {
+    "empresa": "MIT10 Instalaciones",
+    "licitacion": "Mantenimiento de los equipos de climatización del material móvil",
+    "organo": "Ferrocarrils de la Generalitat de Catalunya",
+    "cierre": "2026-12-21T12:00:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "wisat-unp8": {
+    "empresa": "Wisat Solucions Energetiques",
+    "licitacion": "Mantenimiento de los equipos de climatización del material móvil",
+    "organo": "Ferrocarrils de la Generalitat de Catalunya",
+    "cierre": "2026-12-21T12:00:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "orlocat-8644": {
+    "empresa": "Orlocat",
+    "licitacion": "Mantenimiento de la climatización de la sede del Síndic de Greuges",
+    "organo": "Síndic de Greuges de Catalunya",
+    "cierre": "2026-12-21T13:00:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "kreum-3sef": {
+    "empresa": "Kreum",
+    "licitacion": "Mantenimiento de la climatización de la sede del Síndic de Greuges",
+    "organo": "Síndic de Greuges de Catalunya",
+    "cierre": "2026-12-21T13:00:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "gran-k2g9": {
+    "empresa": "Gran Calidad Contrastada",
+    "licitacion": "Limpieza del Institut Sant Elm",
+    "organo": "Departament d'Educació i Formació Professional",
+    "cierre": "2026-12-21T14:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "emis-5s3f": {
+    "empresa": "Emis Manteniments i Serveis",
+    "licitacion": "Mantenimiento de jardinería de los centros IRTA Monells y Mas Badia",
+    "organo": "Institut de Recerca i Tecnologia Agroalimentàries (IRTA)",
+    "cierre": "2026-12-21T14:00:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "centroplag-xcz3": {
+    "empresa": "Centroplag",
+    "licitacion": "Mantenimiento de jardinería de los centros IRTA Monells y Mas Badia",
+    "organo": "Institut de Recerca i Tecnologia Agroalimentàries (IRTA)",
+    "cierre": "2026-12-21T14:00:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "jardineria-jb23": {
+    "empresa": "Jardineria Rosanes",
+    "licitacion": "Mantenimiento de jardinería de los centros IRTA Monells y Mas Badia",
+    "organo": "Institut de Recerca i Tecnologia Agroalimentàries (IRTA)",
+    "cierre": "2026-12-21T14:00:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "jardineria-cj72": {
+    "empresa": "Jardineria Bordera",
+    "licitacion": "Conservación de zonas verdes y espacios libres",
+    "organo": "Ajuntament del Vendrell",
+    "cierre": "2026-12-21T14:00:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "munne-jnmm": {
+    "empresa": "Construccions F. Munné",
+    "licitacion": "Arreglo de los pavimentos de las aceras (fase 2)",
+    "organo": "Ajuntament de la Seu d'Urgell",
+    "cierre": "2026-12-21T15:00:00+01:00",
+    "sector": "obras"
+  },
+  "incomansa-sb5j": {
+    "empresa": "Incomansa",
+    "licitacion": "Sustitución de la cubierta de fibrocemento del almacén municipal",
+    "organo": "Ajuntament del Catllar",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "altair-n37r": {
+    "empresa": "Altair Servi",
+    "licitacion": "Sustitución de la cubierta de fibrocemento del almacén municipal",
+    "organo": "Ajuntament del Catllar",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "codeco-hbts": {
+    "empresa": "Codeco Obres",
+    "licitacion": "Sustitución de la cubierta de fibrocemento del almacén municipal",
+    "organo": "Ajuntament del Catllar",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "prisma-h5u6": {
+    "empresa": "Prisma Llobregat",
+    "licitacion": "Sustitución de la cubierta de fibrocemento del almacén municipal",
+    "organo": "Ajuntament del Catllar",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "atrian-3jp4": {
+    "empresa": "Atrian Technical Services",
+    "licitacion": "Mantenimiento integral del alumbrado público y las instalaciones municipales",
+    "organo": "Ajuntament de Sant Joan Despí",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "instavi-v85k": {
+    "empresa": "Instavi Pallejà",
+    "licitacion": "Mantenimiento integral del alumbrado público y las instalaciones municipales",
+    "organo": "Ajuntament de Sant Joan Despí",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "cruceni-nkzr": {
+    "empresa": "Cruceni",
+    "licitacion": "Rehabilitación de la cubierta del Cafè de Reus",
+    "organo": "Ajuntament de Reus",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "iberica-zjuc": {
+    "empresa": "Ibérica de Desamiantados",
+    "licitacion": "Rehabilitación de la cubierta del Cafè de Reus",
+    "organo": "Ajuntament de Reus",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "pinturas-gmdd": {
+    "empresa": "Pinturas Gines Pastor",
+    "licitacion": "Rehabilitación de la cubierta del Cafè de Reus",
+    "organo": "Ajuntament de Reus",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "protec-j8kt": {
+    "empresa": "Protec Seguretat Integral",
+    "licitacion": "Mantenimiento de los sistemas de seguridad de edificios municipales",
+    "organo": "Ajuntament d'Anglès",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "recepcion-38jf": {
+    "empresa": "Recepcion y Control de Alarmas",
+    "licitacion": "Mantenimiento de los sistemas de seguridad de edificios municipales",
+    "organo": "Ajuntament d'Anglès",
+    "cierre": "2026-12-21T23:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "biotermes-udka": {
+    "empresa": "Biotermes 2022",
+    "licitacion": "Control de plagas urbanas",
+    "organo": "Ajuntament d'Amer",
+    "cierre": "2026-12-22T13:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "adda-pqwr": {
+    "empresa": "ADDA OPS",
+    "licitacion": "Control de plagas urbanas",
+    "organo": "Ajuntament d'Amer",
+    "cierre": "2026-12-22T13:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "ezsa-38bn": {
+    "empresa": "EZSA Sanidad Ambiental",
+    "licitacion": "Control de plagas urbanas",
+    "organo": "Ajuntament d'Amer",
+    "cierre": "2026-12-22T13:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "biblion-bxx3": {
+    "empresa": "Biblion Iberica",
+    "licitacion": "Control de plagas urbanas",
+    "organo": "Ajuntament d'Amer",
+    "cierre": "2026-12-22T13:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "zooethics-uz2p": {
+    "empresa": "Zooethics",
+    "licitacion": "Control de plagas urbanas",
+    "organo": "Ajuntament d'Amer",
+    "cierre": "2026-12-22T13:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "veterberga-wbmz": {
+    "empresa": "Veterberga",
+    "licitacion": "Control de plagas urbanas",
+    "organo": "Ajuntament d'Amer",
+    "cierre": "2026-12-22T13:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "serlimka-4vjv": {
+    "empresa": "Serlimka",
+    "licitacion": "Limpieza del Institut Torras i Bages",
+    "organo": "Centres educatius - Serveis Territorials al Barcelonès",
+    "cierre": "2026-12-22T23:59:00+01:00",
+    "sector": "limpieza"
+  },
+  "multianau-f4y2": {
+    "empresa": "Multianau",
+    "licitacion": "Limpieza del Institut Torras i Bages",
+    "organo": "Centres educatius - Serveis Territorials al Barcelonès",
+    "cierre": "2026-12-22T23:59:00+01:00",
+    "sector": "limpieza"
+  },
+  "biosca-um4b": {
+    "empresa": "B. Biosca",
+    "licitacion": "Urbanización del entorno del Centro Cívico de Les Pedreres",
+    "organo": "Ajuntament de Santa Oliva",
+    "cierre": "2026-12-22T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "miralles-x5nr": {
+    "empresa": "Excavacions Miralles",
+    "licitacion": "Mejora de pavimentos y accesibilidad 2026",
+    "organo": "Ajuntament de Vilafranca del Penedès",
+    "cierre": "2026-12-23T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "asfaltos-ka4b": {
+    "empresa": "Asfaltos del Vallès",
+    "licitacion": "Mejora de pavimentos y accesibilidad 2026",
+    "organo": "Ajuntament de Vilafranca del Penedès",
+    "cierre": "2026-12-23T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "tuateam-njqh": {
+    "empresa": "Tuateam",
+    "licitacion": "Mejora de pavimentos y accesibilidad 2026",
+    "organo": "Ajuntament de Vilafranca del Penedès",
+    "cierre": "2026-12-23T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "voltes-xawu": {
+    "empresa": "Voltes",
+    "licitacion": "Mejora de pavimentos y accesibilidad 2026",
+    "organo": "Ajuntament de Vilafranca del Penedès",
+    "cierre": "2026-12-23T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "solartrade-fcmh": {
+    "empresa": "Solartradex",
+    "licitacion": "Sustitución de la climatización de las Aulas 100 de Física y Química",
+    "organo": "Universitat de Barcelona",
+    "cierre": "2026-12-24T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "termotur-9pe6": {
+    "empresa": "Termotur",
+    "licitacion": "Sustitución de la climatización de las Aulas 100 de Física y Química",
+    "organo": "Universitat de Barcelona",
+    "cierre": "2026-12-24T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "icart-5yga": {
+    "empresa": "Construccions Icart",
+    "licitacion": "Reurbanización del aparcamiento delante del cementerio",
+    "organo": "Ajuntament de Santa Coloma de Cervelló",
+    "cierre": "2026-12-24T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "integrals-wzhy": {
+    "empresa": "2S4 Obres Integrals",
+    "licitacion": "Reurbanización del aparcamiento delante del cementerio",
+    "organo": "Ajuntament de Santa Coloma de Cervelló",
+    "cierre": "2026-12-24T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "flotats-3cs8": {
+    "empresa": "Flotats",
+    "licitacion": "Reurbanización del aparcamiento delante del cementerio",
+    "organo": "Ajuntament de Santa Coloma de Cervelló",
+    "cierre": "2026-12-24T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "dimecsa-cnxh": {
+    "empresa": "Dimecsa 95",
+    "licitacion": "Rehabilitación del Casal d'Alguaire",
+    "organo": "Ajuntament d'Alguaire",
+    "cierre": "2026-12-24T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "ges-j7z5": {
+    "empresa": "Ges Torelló de Construccions",
+    "licitacion": "Rehabilitación del Casal d'Alguaire",
+    "organo": "Ajuntament d'Alguaire",
+    "cierre": "2026-12-24T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "prexta-4vqg": {
+    "empresa": "Prexta HDS",
+    "licitacion": "Mejora de la red de saneamiento de la calle Mn. Constans",
+    "organo": "Ajuntament de Banyoles",
+    "cierre": "2026-12-24T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "aqlara-8trx": {
+    "empresa": "AQLARA Ciclo Integral del Agua",
+    "licitacion": "Mejora de la red de saneamiento de la calle Mn. Constans",
+    "organo": "Ajuntament de Banyoles",
+    "cierre": "2026-12-24T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "agrovial-g8nm": {
+    "empresa": "Agrovial",
+    "licitacion": "Mejora de la red de saneamiento de la calle Mn. Constans",
+    "organo": "Ajuntament de Banyoles",
+    "cierre": "2026-12-24T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "calaf-akpr": {
+    "empresa": "Calaf Tot Net",
+    "licitacion": "Limpieza de dependencias municipales y organismos autónomos",
+    "organo": "Ajuntament de Sant Cugat del Vallès",
+    "cierre": "2026-12-28T12:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "demolexar-hbdw": {
+    "empresa": "Demolexar",
+    "licitacion": "Derribo de tres edificaciones en la calle la Roca",
+    "organo": "Ajuntament d'Artés",
+    "cierre": "2026-12-28T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "deltapunt-bwad": {
+    "empresa": "Deltapunt 3000",
+    "licitacion": "Derribo de tres edificaciones en la calle la Roca",
+    "organo": "Ajuntament d'Artés",
+    "cierre": "2026-12-28T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "enllumenat-uk69": {
+    "empresa": "Enllumenats Costa Brava",
+    "licitacion": "Sustitución de luminarias en la avenida Joan Pericot i Garcia",
+    "organo": "Ajuntament de Palafrugell",
+    "cierre": "2026-12-28T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "nitlux-ywdv": {
+    "empresa": "Nitlux",
+    "licitacion": "Sustitución de luminarias en la avenida Joan Pericot i Garcia",
+    "organo": "Ajuntament de Palafrugell",
+    "cierre": "2026-12-28T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "isidre-etyy": {
+    "empresa": "T.P. Isidre Sayós",
+    "licitacion": "Sustitución de luminarias en la avenida Joan Pericot i Garcia",
+    "organo": "Ajuntament de Palafrugell",
+    "cierre": "2026-12-28T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "bosir-3j8e": {
+    "empresa": "Bosir",
+    "licitacion": "Sustitución de luminarias en la avenida Joan Pericot i Garcia",
+    "organo": "Ajuntament de Palafrugell",
+    "cierre": "2026-12-28T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "new-fdgb": {
+    "empresa": "New Energy Concept 2020",
+    "licitacion": "Sustitución de luminarias en la avenida Joan Pericot i Garcia",
+    "organo": "Ajuntament de Palafrugell",
+    "cierre": "2026-12-28T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "drim-mmd4": {
+    "empresa": "Drim Medi Ambient",
+    "licitacion": "Obras de mantenimiento y reparación de redes de abastecimiento",
+    "organo": "CALAFELL EMPRESA MUNICIPAL DE SERVEIS, SA",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "baicor-z38m": {
+    "empresa": "Baicor Solutions",
+    "licitacion": "Rehabilitación de la fachada suroeste de la Escola del Bosc",
+    "organo": "Ajuntament de Barberà del Vallès",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "duocastell-dxa8": {
+    "empresa": "Excavacions Duocastella",
+    "licitacion": "Ampliación del aparcamiento del sector plaça Verda",
+    "organo": "Ajuntament de Setcases",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "solverd-ugnj": {
+    "empresa": "Solverd Energies Renovables",
+    "licitacion": "Instalación de dos pérgolas fotovoltaicas en aparcamientos",
+    "organo": "Ajuntament d'Artés",
+    "cierre": "2026-12-29T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "plasfoc-sqvs": {
+    "empresa": "Plasfoc",
+    "licitacion": "Instalación de dos pérgolas fotovoltaicas en aparcamientos",
+    "organo": "Ajuntament d'Artés",
+    "cierre": "2026-12-29T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "prot-epsn": {
+    "empresa": "Prot Energia Instalaciones",
+    "licitacion": "Instalación de dos pérgolas fotovoltaicas en aparcamientos",
+    "organo": "Ajuntament d'Artés",
+    "cierre": "2026-12-29T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "solcam-v2q4": {
+    "empresa": "Solcam Energia",
+    "licitacion": "Instalación de dos pérgolas fotovoltaicas en aparcamientos",
+    "organo": "Ajuntament d'Artés",
+    "cierre": "2026-12-29T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "optimal-yebz": {
+    "empresa": "Optimal Sun",
+    "licitacion": "Instalación de dos pérgolas fotovoltaicas en aparcamientos",
+    "organo": "Ajuntament d'Artés",
+    "cierre": "2026-12-29T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "soluxions-5ka9": {
+    "empresa": "Soluxions Efficient Energy",
+    "licitacion": "Instalación de dos pérgolas fotovoltaicas en aparcamientos",
+    "organo": "Ajuntament d'Artés",
+    "cierre": "2026-12-29T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "fridecal-g6j3": {
+    "empresa": "Fridecal",
+    "licitacion": "Instalación de ventiladores HVLS – Jet Fan (fase 2)",
+    "organo": "Ferrocarril Metropolità de Barcelona, SA",
+    "cierre": "2026-12-30T09:00:00+01:00",
+    "sector": "obras"
+  },
+  "hidrotec-yw3g": {
+    "empresa": "Hidrotec Sanejament",
+    "licitacion": "Mantenimiento y limpieza de instalaciones del subsuelo de edificios municipales",
+    "organo": "Ajuntament de Badalona",
+    "cierre": "2026-12-30T23:59:00+01:00",
+    "sector": "limpieza"
+  },
+  "cros-bftr": {
+    "empresa": "Construccions Cros Tres",
+    "licitacion": "Condicionamiento de un local junto al pabellón (Les Bassotes)",
+    "organo": "Ajuntament de Garrigoles",
+    "cierre": "2026-12-30T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "construmat-a9xx": {
+    "empresa": "Construmat Pinalba",
+    "licitacion": "Condicionamiento de un local junto al pabellón (Les Bassotes)",
+    "organo": "Ajuntament de Garrigoles",
+    "cierre": "2026-12-30T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "sefocat-83p7": {
+    "empresa": "Sefocat",
+    "licitacion": "Prevención de incendios y accesos en los montes de Mas Pluja, El Pujol y Colldejou (fase 1)",
+    "organo": "Forestal Catalana, SA",
+    "cierre": "2026-12-31T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "grup-aykr": {
+    "empresa": "Grup Nogués 03",
+    "licitacion": "Prevención de incendios y mejora del hábitat de la perdiz pardilla",
+    "organo": "Forestal Catalana, SA",
+    "cierre": "2026-12-31T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "ordenacio-ykwv": {
+    "empresa": "Ordenació Forestal",
+    "licitacion": "Prevención de incendios y mejora del hábitat de la perdiz pardilla",
+    "organo": "Forestal Catalana, SA",
+    "cierre": "2026-12-31T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "gonzalez-kncq": {
+    "empresa": "Limpiezas González",
+    "licitacion": "Limpieza de los edificios y equipamientos de SIRUSA",
+    "organo": "Servei d'Incineració de Residus Urbans, SA",
+    "cierre": "2027-01-04T23:59:00+01:00",
+    "sector": "limpieza"
+  },
+  "lerodia-x7c8": {
+    "empresa": "Lerodia",
+    "licitacion": "Limpieza de los edificios y equipamientos de SIRUSA",
+    "organo": "Servei d'Incineració de Residus Urbans, SA",
+    "cierre": "2027-01-04T23:59:00+01:00",
+    "sector": "limpieza"
+  },
+  "xavier-24m4": {
+    "empresa": "Xavier Alsina",
+    "licitacion": "Sustitución de transformadores en subestaciones y CT",
+    "organo": "Ferrocarrils de la Generalitat de Catalunya",
+    "cierre": "2027-01-05T12:00:00+01:00",
+    "sector": "obras"
+  },
+  "fuste-dbxc": {
+    "empresa": "Construccions Fusté",
+    "licitacion": "Condicionamiento de la GI-643 entre Serra de Daró y Parlavà",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2027-01-13T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "hiercons-n4qv": {
+    "empresa": "Hiercons Empordà",
+    "licitacion": "Mejoras en el polígono industrial AI-45",
+    "organo": "Ajuntament de Piera",
+    "cierre": "2027-01-14T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "multitecni-mhw6": {
+    "empresa": "MH Multitecnia",
+    "licitacion": "Mantenimiento básico de equipamientos educativos municipales",
+    "organo": "Ajuntament de Piera",
+    "cierre": "2027-01-14T23:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "inster-gzaj": {
+    "empresa": "Inster Manteniments",
+    "licitacion": "Reforma de la climatización del restaurante de la Plaça Cívica de la UAB",
+    "organo": "Vila Universitària, SL",
+    "cierre": "2027-01-15T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "agefred-vzjw": {
+    "empresa": "Agefred",
+    "licitacion": "Mantenimiento multitécnico del Hospital Clínic Veterinari",
+    "organo": "Fundació Hospital Clínic Veterinari MP",
+    "cierre": "2027-01-22T14:00:00+01:00",
+    "sector": "mantenimiento"
   }
 }

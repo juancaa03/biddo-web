@@ -54,6 +54,7 @@ export function LeadFormProvider({
     setFieldError(null)
     dialogRef.current?.showModal()
     document.body.style.overflow = 'hidden'
+    track('form_open')
   }, [])
 
   const close = useCallback(() => dialogRef.current?.close(), [])

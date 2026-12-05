@@ -26,15 +26,43 @@ export async function openPage(page: Page, path = '/oferta') {
     route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }),
   )
   await page.addInitScript(() => {
-    const w = window as unknown as { __events: string[]; plausible: (e: string) => void }
+    const w = window as unknown as {
+      __events: string[]
+      __calls: [string, unknown][]
+      plausible: (e: string, o?: unknown) => void
+    }
     w.__events = []
-    w.plausible = (e) => w.__events.push(e)
+    w.__calls = []
+    w.plausible = (e, o) => {
+      w.__events.push(e)
+      w.__calls.push([e, o])
+    }
   })
   await page.goto(path, { waitUntil: 'networkidle' })
   return {
     errors,
     events: () =>
       page.evaluate(() => (window as unknown as { __events: string[] }).__events),
+    /** Cada llamada a `plausible(evento, opciones)`. */
+    calls: () =>
+      page.evaluate(
+        () => (window as unknown as { __calls: [string, unknown][] }).__calls,
+      ),
+    /** Opciones pasadas a `plausible.init(...)` por el snippet de `Analytics`. */
+    initOptions: () =>
+      page.evaluate(() => {
+        const o = (
+          window as unknown as {
+            plausible: {
+              o?: { customProperties?: (e: string) => Record<string, string> }
+            }
+          }
+        ).plausible.o
+        return {
+          pageview: o?.customProperties?.('pageview') ?? null,
+          custom: o?.customProperties?.('cta_click') ?? null,
+        }
+      }),
   }
 }
 

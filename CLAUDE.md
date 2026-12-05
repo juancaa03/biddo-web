@@ -29,7 +29,7 @@ Pendiente (en este orden de importancia):
 1. ⚠️ **Legales**: rellenar `site.legal.taxId` (DNI/NIE) y `site.legal.address` (domicilio) en `content/site.ts`; aparecen solos en `/aviso-legal` y `/privacidad`. Decisión de Juanca (4/12): se completan más adelante, pero son datos obligatorios (LSSI art. 10; RGPD art. 13) y la web ya está publicada sin ellos. Después, revisión legal de ambos textos. Si cambia el texto de privacidad, subir `site.privacyVersion`.
 2. Search Console: registrar `https://biddo.es` y enviar el sitemap; comprobar la imagen OG con el depurador de LinkedIn y en WhatsApp.
 3. Probar a mano: **Firefox** (el de Playwright no arranca en la máquina de desarrollo: escena GSAP, `<dialog>`, `backdrop-blur`) y Safari en iPhone real.
-4. Verificar con tráfico real: eventos de Plausible (`cta_click`, `lead_submit`; el script ignora navegadores automatizados, así que no se puede probar con Playwright) y el cron de Vercel (**Settings → Cron Jobs → Run** → 200, requiere `CRON_SECRET`).
+4. Verificar con tráfico real: eventos de Plausible (`cta_click`, `form_open`, `lead_submit`, con la propiedad `slug` si la URL lleva `?c=`; el script ignora navegadores automatizados, así que no se puede probar con Playwright) y el cron de Vercel (**Settings → Cron Jobs → Run** → 200, requiere `CRON_SECRET`).
 5. Sustituir el favicon/OG provisionales cuando haya logo (ver "Identidad de marca provisional").
 6. Cuando se cobre: alta de autónomo, condiciones de contratación y facturación. Registro de actividades de tratamiento, DPA con Supabase/Vercel/Plausible/correo, procedimiento de derechos y brechas.
 7. Mejoras opcionales: regla de rate limit en Vercel Firewall si llegan ataques; una CSP con nonces si se quiere quitar `unsafe-inline` (implica páginas dinámicas).
@@ -122,7 +122,8 @@ public/         estáticos (pendiente: llms.txt)
 ## Analítica (Plausible)
 
 - `components/Analytics.tsx` carga el script específico del sitio (`site.plausibleScript`, formato `pa-….js` con snippet de inicialización) **solo en producción de Vercel** (`VERCEL_ENV=production`); no hay variable de entorno. Local y previews no ensucian datos. Sin cookies, sin banner.
-- Eventos (`lib/analytics.ts`): `cta_click` y `lead_submit`. **Sin propiedades personalizadas** (son del plan Business): la variante se obtiene de la URL (`/`, `/memoria`, `/oferta`) y las UTMs, con filtros de página en Plausible. Objetivos a crear en Plausible: `cta_click`, `lead_submit`.
+- Eventos (`lib/analytics.ts`): `cta_click` (clic en un CTA), `form_open` (se abre el formulario) y `lead_submit`. La variante se obtiene de la URL (`/`, `/memoria`, `/oferta`) y las UTMs, con filtros de página en Plausible. Objetivos en Plausible: `cta_click`, `form_open`, `lead_submit`.
+- **Propiedad personalizada `slug`** (outreach): si la URL lleva `?c=<slug>` con formato válido (`^[a-z0-9-]{3,40}$`, en minúsculas), el pageview la recibe por `customProperties` en el `plausible.init` de `components/Analytics.tsx` y los eventos la llevan también explícita (`track`, `{props:{slug}}`). Sin slug no se envía ninguna propiedad. El cliente no sabe si el slug existe en `outreach.json`: un slug inventado también llegaría a Plausible (el servidor sí lo descarta al guardar el lead). Tests en `e2e/outreach.spec.ts`.
 
 ## Identidad de marca provisional (favicon y OG)
 
@@ -155,7 +156,7 @@ Cada lead guarda: email, próxima licitación, exclusividad, aceptación de priv
 
 - Precio: **350 € + IVA** por licitación.
 - `/` = versión B indexable; variante `organico`.
-- Analítica: **Plausible** (cloud, UE, sin cookies; prueba gratuita cubre el test). Sin props personalizadas.
+- Analítica: **Plausible** (cloud, UE, sin cookies; prueba gratuita cubre el test). Una sola prop personalizada: `slug` (solo con `?c=`).
 - Leads: **Supabase** (proyecto en `eu-west-2`, Londres: Reino Unido, con decisión de adecuación de la Comisión Europea; reflejado en la política de privacidad, y si cambia, actualizarla). Cada lead guarda variante, UTMs, próxima licitación, exclusividad, fecha, consentimiento.
 - Repo remoto: `github.com/juancaa03/biddo-web` (privado). Commits con el email noreply de GitHub (configurado en el repo local).
 - Dominio: `biddo.es` (DNS en Hostinger; solo A `@` y CNAME `www`, sin tocar MX/TXT/_domainkey/autodiscover/autoconfig/nameservers). Email público de contacto: `contacto@biddo.es`.

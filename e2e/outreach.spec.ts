@@ -88,3 +88,78 @@ test('el lead guarda el slug; uno desconocido no se guarda', async ({ page }) =>
   expect(a.body?.outreach_slug).toBe(slug)
   expect(b.body).not.toHaveProperty('outreach_slug')
 })
+
+test('Plausible: con ?c=<slug> el pageview y los eventos llevan la propiedad slug', async ({
+  page,
+}) => {
+  await mockReset()
+  const p = await openPage(page, `/oferta?c=${slug}`)
+  // Pageview: lo envía el script real con `customProperties` (aquí se invoca la función del snippet).
+  expect(await p.initOptions()).toEqual({
+    pageview: { slug },
+    custom: { slug },
+  })
+  await page
+    .getByRole('button', { name: /Pedir mi oferta/ })
+    .first()
+    .click()
+  await expect(page.locator('dialog')).toBeVisible()
+  await fillForm(page, { email: 'plausible@x.es' })
+  await submit(page)
+  await expectSuccess(page)
+  const props = { props: { slug } }
+  expect(await p.calls()).toEqual([
+    ['cta_click', props],
+    ['form_open', props],
+    ['lead_submit', props],
+  ])
+})
+
+test('Plausible: sin slug (o con formato inválido) no se envía ninguna propiedad', async ({
+  page,
+}) => {
+  await mockReset()
+  for (const q of ['', '?c=', '?c=%3Cb%3E', '?c=ab', `?c=${'a'.repeat(41)}`]) {
+    const p = await openPage(page, `/oferta${q}`)
+    expect(await p.initOptions()).toEqual({ pageview: {}, custom: {} })
+    await page
+      .getByRole('button', { name: /Pedir mi oferta/ })
+      .first()
+      .click()
+    await expect(page.locator('dialog')).toBeVisible()
+    await fillForm(page, { email: 'sin@x.es' })
+    await submit(page)
+    await expectSuccess(page)
+    expect(await p.calls()).toEqual([
+      ['cta_click', undefined],
+      ['form_open', undefined],
+      ['lead_submit', undefined],
+    ])
+  }
+})
+
+test('móvil 375×812: el formulario se abre, se ve entero y se envía con slug', async ({
+  page,
+}) => {
+  await mockReset()
+  await openPage(page, `/memoria?c=${slug}`)
+  await page.locator('header button').click()
+  const dialog = page.locator('dialog')
+  await expect(dialog).toBeVisible()
+  const box = (await dialog.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(375)
+  await fillForm(page, { email: 'movil@x.es', tender: 'Este mes' })
+  const btn = page.locator('dialog button[type=submit]')
+  await btn.scrollIntoViewIfNeeded()
+  const b = (await btn.boundingBox())!
+  expect(b.y + b.height).toBeLessThanOrEqual(812)
+  await btn.click()
+  await expectSuccess(page)
+  const [lead] = await mockLog()
+  expect(lead.body).toMatchObject({
+    email: 'movil@x.es',
+    variant: 'memoria',
+    outreach_slug: slug,
+  })
+})
