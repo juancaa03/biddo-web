@@ -1594,5 +1594,229 @@
     "organo": "Fundació Hospital Clínic Veterinari MP",
     "cierre": "2027-01-22T14:00:00+01:00",
     "sector": "mantenimiento"
+  },
+  "baicor-q3aq": {
+    "empresa": "Baicor Solutions",
+    "licitacion": "Rehabilitación de dos viviendas municipales (calles Sant Daniel y Escoles)",
+    "organo": "Ajuntament de Cerdanyola del Vallès",
+    "cierre": "2026-12-22T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "catalana-amtm": {
+    "empresa": "Catalana de Treballs i Obres",
+    "licitacion": "Rehabilitación de dos viviendas municipales (calles Sant Daniel y Escoles)",
+    "organo": "Ajuntament de Cerdanyola del Vallès",
+    "cierre": "2026-12-22T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "limax-qmu7": {
+    "empresa": "Limax Facility",
+    "licitacion": "Limpieza de edificios y equipamientos municipales",
+    "organo": "Ajuntament de Castellvell del Camp",
+    "cierre": "2026-12-23T14:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "tadyco-x5w2": {
+    "empresa": "Tadyco Services",
+    "licitacion": "Limpieza de los centros municipales",
+    "organo": "Ajuntament de Roda de Ter",
+    "cierre": "2026-12-24T12:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "prexta-c3er": {
+    "empresa": "Prexta HDS",
+    "licitacion": "Mantenimiento y reparación de las redes de agua y saneamiento",
+    "organo": "CALAFELL EMPRESA MUNICIPAL DE SERVEIS, SA",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "assa-s2g4": {
+    "empresa": "ASSA Hidràulica i Electricitat",
+    "licitacion": "Mantenimiento y reparación de las redes de agua y saneamiento",
+    "organo": "CALAFELL EMPRESA MUNICIPAL DE SERVEIS, SA",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "ibergestio-3knv": {
+    "empresa": "Ibergestion",
+    "licitacion": "Remodelación del parque de la Lluna",
+    "organo": "Ajuntament de Vilanova del Camí",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "elesdos-zzqv": {
+    "empresa": "L2S 1001",
+    "licitacion": "Remodelación del parque de la Lluna",
+    "organo": "Ajuntament de Vilanova del Camí",
+    "cierre": "2026-12-28T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "urcotex-bv47": {
+    "empresa": "Urcotex",
+    "licitacion": "Condicionamiento de un local junto al pabellón (Les Bassotes)",
+    "organo": "Ajuntament de Garrigoles",
+    "cierre": "2026-12-30T23:59:00+01:00",
+    "sector": "obras"
+  },
+  "escardo-sgxt": {
+    "empresa": "Escardó Serveis Tècnics",
+    "licitacion": "Mantenimiento básico de equipamientos educativos municipales",
+    "organo": "Ajuntament de Piera",
+    "cierre": "2027-01-14T23:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "extransrec-6n28": {
+    "empresa": "Extransrec",
+    "licitacion": "Ensanche y afirmado del camino de Térmens a Bellvís",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2026-12-23T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "biosca-sjf3": {
+    "empresa": "B. Biosca",
+    "licitacion": "Ensanche y afirmado del camino de Térmens a Bellvís",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2026-12-23T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "general-2q9m": {
+    "empresa": "General Facilities",
+    "licitacion": "Reforma de la instalación de baja tensión del edificio viejo de Física y Química (UB)",
+    "organo": "Universitat de Barcelona",
+    "cierre": "2026-12-23T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "doica-vebr": {
+    "empresa": "DOICA Gestión",
+    "licitacion": "Reforma de la instalación de baja tensión del edificio viejo de Física y Química (UB)",
+    "organo": "Universitat de Barcelona",
+    "cierre": "2026-12-23T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "eupreco-4dvy": {
+    "empresa": "Eupreco",
+    "licitacion": "Reparación de deficiencias de la ITE de un edificio de la calle Tres Torres 20",
+    "organo": "Fundació Privada Hospital de la Santa Creu i Sant Pau",
+    "cierre": "2026-12-24T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "cubic-3xm2": {
+    "empresa": "Cubic Beg",
+    "licitacion": "Reparación de deficiencias de la ITE de un edificio de la calle Tres Torres 20",
+    "organo": "Fundació Privada Hospital de la Santa Creu i Sant Pau",
+    "cierre": "2026-12-24T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "inster-znqa": {
+    "empresa": "Inster Manteniments",
+    "licitacion": "Sustitución de la producción de climatización de las Aulas 100 de Física y Química (UB)",
+    "organo": "Universitat de Barcelona",
+    "cierre": "2026-12-24T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "gravisa-xuff": {
+    "empresa": "Gravisa",
+    "licitacion": "Sustitución de la producción de climatización de las Aulas 100 de Física y Química (UB)",
+    "organo": "Universitat de Barcelona",
+    "cierre": "2026-12-24T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "boscirem-ae22": {
+    "empresa": "Boscirem",
+    "licitacion": "Mejora del firme de la C-242 entre Ulldemolins y Cornudella de Montsant",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2026-12-30T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "asfaltos-xhuq": {
+    "empresa": "Asfaltos del Vallès",
+    "licitacion": "Mejora del firme de la C-242 entre Ulldemolins y Cornudella de Montsant",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2026-12-30T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "heurop-tcmp": {
+    "empresa": "Heurop",
+    "licitacion": "Rehabilitación de fachadas y cubierta del edificio DSPD de la ETSEIB (UPC)",
+    "organo": "Universitat Politècnica de Catalunya",
+    "cierre": "2027-01-11T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "somic-c796": {
+    "empresa": "Somic",
+    "licitacion": "Rehabilitación de fachadas y cubierta del edificio DSPD de la ETSEIB (UPC)",
+    "organo": "Universitat Politècnica de Catalunya",
+    "cierre": "2027-01-11T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "transmaber-aaja": {
+    "empresa": "Transmaber-Ertak",
+    "licitacion": "Ensanche y mejora de la C-26 (variante de l'Espunyola)",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2027-01-11T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "duocastell-p4be": {
+    "empresa": "Excavacions Duocastella",
+    "licitacion": "Ensanche y mejora de la C-26 (variante de l'Espunyola)",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2027-01-11T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "patran-kjx3": {
+    "empresa": "Patran Costa Daurada",
+    "licitacion": "Variante de Sarral (conexión de la TP-2311 con la C-241d)",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2027-01-11T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "excaebre-pudw": {
+    "empresa": "Excaebre",
+    "licitacion": "Variante de Sarral (conexión de la TP-2311 con la C-241d)",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2027-01-11T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "lluis-8sdf": {
+    "empresa": "Excavacions Lluís Icart",
+    "licitacion": "Acondicionamiento de la GI-643 entre Serra de Daró y Parlavà",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2027-01-13T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "geoconstru-km7k": {
+    "empresa": "Geoconstruccions Begur",
+    "licitacion": "Acondicionamiento de la GI-643 entre Serra de Daró y Parlavà",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2027-01-13T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "construeco-hbtf": {
+    "empresa": "Construeco Park",
+    "licitacion": "Mantenimiento y reparación de arquetas de la red de abastecimiento de ATL (zona norte)",
+    "organo": "Ens d'Abastament d'Aigua Ter-Llobregat (ATL)",
+    "cierre": "2027-01-21T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "curnal-tsyd": {
+    "empresa": "Curnal",
+    "licitacion": "Mantenimiento y reparación de arquetas de la red de abastecimiento de ATL (zona norte)",
+    "organo": "Ens d'Abastament d'Aigua Ter-Llobregat (ATL)",
+    "cierre": "2027-01-21T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "llonch-8jae": {
+    "empresa": "Llonch-Clima",
+    "licitacion": "Mantenimiento multitécnico del Hospital Clínic Veterinari",
+    "organo": "Fundació Hospital Clínic Veterinari MP",
+    "cierre": "2027-01-22T14:00:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "nespla-ycmq": {
+    "empresa": "Nespla Instal·lacions",
+    "licitacion": "Mantenimiento multitécnico del Hospital Clínic Veterinari",
+    "organo": "Fundació Hospital Clínic Veterinari MP",
+    "cierre": "2027-01-22T14:00:00+01:00",
+    "sector": "mantenimiento"
   }
 }
