@@ -1,4 +1,4 @@
-import type { Headline, Scope } from './types'
+import type { Headline } from './types'
 
 /**
  * Escena de 4 actos. Todo es ILUSTRATIVO y GENÉRICO: una licitación ficticia
@@ -16,7 +16,6 @@ export type SceneAct = {
 }
 
 export type SceneData = {
-  scope: Scope
   eyebrow: string
   /** Control de reproducción y acceso desde el resumen. */
   controls: { pause: string; play: string; replay: string }
@@ -127,46 +126,38 @@ const common = {
   hero: { stamp: 'Revisado', envelopeLabel: 'Sobre' },
 } as const
 
-/** Titulares de los actos (aprobados por Juanca, 3/12). */
-function acts(scope: Scope): SceneAct[] {
-  const memoria = scope === 'memoria'
-  return [
-    {
-      step: 'Pliego',
-      headline: { lead: 'Llega el pliego.', accent: 'Detectamos lo que ==puntúa==.' },
+/** Titulares de los actos (aprobados por Juanca, 3/12; acto 3 con «experto», 12/12). */
+const acts: SceneAct[] = [
+  {
+    step: 'Pliego',
+    headline: { lead: 'Llega el pliego.', accent: 'Detectamos lo que ==puntúa==.' },
+  },
+  {
+    step: 'Oferta',
+    headline: {
+      lead: 'Escribimos tu oferta.',
+      accent: 'A medida de ==cada criterio==.',
     },
-    {
-      step: memoria ? 'Memoria' : 'Oferta',
-      headline: {
-        lead: memoria ? 'Escribimos tu memoria.' : 'Escribimos tu oferta.',
-        accent: 'A medida de ==cada criterio==.',
-      },
+  },
+  {
+    step: 'Revisión',
+    headline: {
+      lead: 'Un experto la revisa.',
+      accent: 'Antes de que ==llegue a ti==.',
     },
-    {
-      step: 'Revisión',
-      headline: {
-        lead: 'Una persona la revisa.',
-        accent: 'Antes de que ==llegue a ti==.',
-      },
-    },
-    {
-      step: 'Toque final',
-      headline: {
-        lead: memoria ? 'Tu memoria, preparada.' : 'Tres sobres, preparados.',
-        accent: 'Tú, el ==toque final==.',
-      },
-    },
-  ]
-}
+  },
+  {
+    step: 'Toque final',
+    headline: { lead: 'Tres sobres, preparados.', accent: 'Tú, el ==toque final==.' },
+  },
+]
 
-export function getScene(scope: Scope): SceneData {
+export function getScene(): SceneData {
   const e = common.envelopesCommon
-  const memoriaOnly = scope === 'memoria'
   return {
-    scope,
     eyebrow: common.eyebrow,
     controls: common.controls,
-    acts: acts(scope),
+    acts,
     pliego: {
       ...common.pliego,
       criteria: common.pliego.criteria.map((c) => [...c]),
@@ -182,26 +173,22 @@ export function getScene(scope: Scope): SceneData {
       note: common.memoria.note,
     },
     envelopes: {
-      cards: memoriaOnly
-        ? [{ id: 'B', label: 'Sobre B · Memoria técnica', status: 'closed' }]
-        : [
-            {
-              id: 'A',
-              label: 'Sobre A · Documentación administrativa',
-              status: 'closed',
-            },
-            { id: 'B', label: 'Sobre B · Memoria técnica', status: 'closed' },
-            { id: 'C', label: 'Sobre C · Oferta económica', status: 'pending' },
-          ],
+      cards: [
+        {
+          id: 'A',
+          label: 'Sobre A · Documentación administrativa',
+          status: 'closed',
+        },
+        { id: 'B', label: 'Sobre B · Memoria técnica', status: 'closed' },
+        { id: 'C', label: 'Sobre C · Oferta económica', status: 'pending' },
+      ],
       closed: e.closed,
       pending: e.pending,
-      field: memoriaOnly
-        ? { label: 'Datos de tu empresa', value: 'Tus medios y referencias' }
-        : { label: 'Oferta económica · tu cifra', value: '186.400,00 €' },
+      field: { label: 'Oferta económica · tu cifra', value: '186.400,00 €' },
       cursorTag: e.cursorTag,
     },
     hero: {
-      envelopes: memoriaOnly ? ['B'] : ['A', 'B', 'C'],
+      envelopes: ['A', 'B', 'C'],
       ...common.hero,
     },
   }

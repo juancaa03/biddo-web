@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Page() {
   const { legal, contactEmail, privacyVersion, linkedin } = site
   return (
-    <LegalPage title="Política de privacidad" updated="5 de diciembre de 2026">
+    <LegalPage title="Política de privacidad" updated="12 de diciembre de 2026">
       <p className="text-muted font-mono text-[11px] tracking-[.08em] uppercase">
         Versión {privacyVersion}
       </p>
@@ -34,14 +34,15 @@ export default function Page() {
       <h2>2. Qué datos tratamos</h2>
       <p>Cuando nos pides una oferta, guardamos:</p>
       <ul>
-        <li>Tu email (obligatorio).</li>
         <li>
-          Cuándo es tu próxima licitación, a elegir entre «este mes», «en 1–3 meses» o
-          «sin fecha» (obligatorio).
+          La licitación que nos indicas: enlace o número de expediente (obligatorio).
         </li>
-        <li>Tu teléfono, si decides indicarlo (opcional).</li>
-        <li>El enlace a la licitación, si decides indicarlo (opcional).</li>
-        <li>Si te interesa la opción de exclusividad.</li>
+        <li>Un teléfono o un email, el que prefieras (obligatorio uno de los dos).</li>
+        <li>
+          Si llegas desde un enlace de una licitación que cierra pronto o ya ha cerrado y
+          nos pides que te avisemos de la siguiente, solo guardamos tu teléfono o email
+          (sin licitación).
+        </li>
         <li>
           La página desde la que nos escribes y, si existen, los parámetros de campaña de
           la URL (utm_source, utm_medium, utm_campaign).
@@ -51,17 +52,22 @@ export default function Page() {
           de ese enlace (para saber desde cuál nos escribes).
         </li>
         <li>
-          La fecha en que aceptas esta política y que te contactemos por esta solicitud, y
-          la versión del texto que aceptas.
+          La fecha en que envías la solicitud y la versión de esta política que se te
+          muestra al enviarla.
         </li>
       </ul>
       <p>
         Cada solicitud nos llega además por email al buzón del responsable,
-        contacto@biddo.es, con los datos que has rellenado (y la fecha en que aceptaste
-        esta política), para poder contactarte en el plazo indicado. Ese email se conserva
-        solo mientras atendemos tu solicitud y, en todo caso, dentro del plazo de
-        conservación indicado más abajo. Si un fallo técnico impide guardar tu solicitud
-        en la base de datos, ese aviso es la copia que nos permite atenderte igualmente.
+        contacto@biddo.es, con los datos que has rellenado, para poder contactarte en el
+        plazo indicado. Ese email se conserva solo mientras atendemos tu solicitud y, en
+        todo caso, dentro del plazo de conservación indicado más abajo. Si un fallo
+        técnico impide guardar tu solicitud en la base de datos, ese aviso es la copia que
+        nos permite atenderte igualmente.
+      </p>
+      <p>
+        Si nos dejas tu email al pedir una oferta, te enviamos un correo de confirmación
+        de que hemos recibido tu solicitud. Si solo nos dejas un teléfono, no te enviamos
+        ese correo.
       </p>
       <p>
         Al servir la web, el proveedor de alojamiento puede registrar tu dirección IP y
@@ -69,7 +75,10 @@ export default function Page() {
       </p>
       <p>
         No usamos cookies ni almacenamiento local. Medimos las visitas con una herramienta
-        de analítica que no usa cookies ni identifica a las personas.
+        de analítica que no usa cookies ni guarda tu dirección IP. Los enlaces de nuestros
+        correos llevan un identificador de campaña por empresa, para medir qué empresas
+        visitan la web: ese identificador llega a la herramienta de analítica junto con la
+        visita y, si envías una solicitud, se guarda con ella.
       </p>
 
       <h2>3. Para qué los usamos</h2>
@@ -78,9 +87,10 @@ export default function Page() {
           Contactarte para atender tu solicitud: revisar el pliego y confirmarte plazo y
           precio. Solo te contactaremos para eso.
         </li>
+        <li>Avisarte de la siguiente licitación, si nos lo has pedido.</li>
         <li>
-          Entender el interés que despierta el servicio (por plazo de tu próxima
-          licitación, página de origen y exclusividad) para decidir cómo mejorarlo.
+          Entender el interés que despierta el servicio (por página de origen y campaña)
+          para decidir cómo mejorarlo.
         </li>
       </ul>
       <p>
@@ -92,11 +102,9 @@ export default function Page() {
 
       <h2>4. Base jurídica</h2>
       <p>
-        La aplicación de medidas precontractuales a petición tuya (artículo 6.1.b del
-        RGPD), porque nos pides una oferta, y tu consentimiento (artículo 6.1.a) a que te
-        contactemos por esta solicitud, que das marcando la casilla del formulario. Puedes
-        retirarlo en cualquier momento escribiéndonos; la retirada no afecta a lo hecho
-        antes.
+        La aplicación de medidas precontractuales a petición del interesado (artículo
+        6.1.b del RGPD): tratamos tus datos para responder a la solicitud que nos envías
+        (o para avisarte de la siguiente licitación, si nos lo pides).
       </p>
 
       <h2>5. Con quién compartimos los datos</h2>
@@ -136,18 +144,18 @@ export default function Page() {
 
       <h2>6. Cuánto tiempo los conservamos</h2>
       <p>
-        Un máximo de 24 meses desde que nos escribes, o hasta que retires tu
-        consentimiento o nos pidas la supresión, lo que ocurra antes. Después los
-        eliminamos; solo los mantendremos bloqueados si una obligación legal lo exige.
+        Un máximo de 24 meses desde que nos escribes, o hasta que nos pidas la supresión,
+        lo que ocurra antes. Después los eliminamos; solo los mantendremos bloqueados si
+        una obligación legal lo exige.
       </p>
 
       <h2>7. Tus derechos</h2>
       <p>
         Puedes ejercer los derechos de acceso, rectificación, supresión, oposición,
-        limitación del tratamiento y portabilidad, y retirar tu consentimiento,
-        escribiendo a <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Si crees que
-        no hemos atendido bien tus derechos, puedes reclamar ante la Agencia Española de
-        Protección de Datos (<a href="https://www.aepd.es">www.aepd.es</a>).
+        limitación del tratamiento y portabilidad, escribiendo a{' '}
+        <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Si crees que no hemos
+        atendido bien tus derechos, puedes reclamar ante la Agencia Española de Protección
+        de Datos (<a href="https://www.aepd.es">www.aepd.es</a>).
       </p>
     </LegalPage>
   )

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Landing } from '@/components/Landing'
 import { getLanding } from '@/content'
 
-const { meta } = getLanding('oferta')
+const { meta } = getLanding()
 
 // Ruta de campañas: no indexable (ver CLAUDE.md).
 export const metadata: Metadata = {

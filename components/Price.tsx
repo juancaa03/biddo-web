@@ -3,7 +3,7 @@ import { CtaButton } from './lead/CtaButton'
 import { Check } from './scene/artifacts'
 import { Section } from './Section'
 
-/** Precio cerrado y público; la exclusividad, como opción. */
+/** Precio público: 350 € + IVA por licitación y un 1 % solo si ganan (con tope). */
 export function Price({ content }: { content: LandingContent['price'] }) {
   return (
     <Section id="precio">
@@ -33,10 +33,10 @@ export function Price({ content }: { content: LandingContent['price'] }) {
         </div>
 
         <aside className="border-line rounded-2xl border p-6 md:p-8">
-          <h3 className="text-2xl font-medium tracking-[-0.03em]">
-            {content.optional.title}
-          </h3>
-          <p className="text-muted mt-2 text-lg leading-snug">{content.optional.text}</p>
+          <p className="text-2xl leading-snug font-medium tracking-[-0.03em]">
+            {content.success.text}
+          </p>
+          <p className="text-muted mt-4 text-base leading-snug">{content.success.note}</p>
         </aside>
       </div>
     </Section>

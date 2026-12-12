@@ -14,10 +14,11 @@ import { Price } from './Price'
 import { Problem } from './Problem'
 import { Proposal } from './Proposal'
 import { Scene } from './scene/Scene'
+import { Split } from './Split'
 import { SiteHeader } from './SiteHeader'
 
 /**
- * Misma landing para las tres rutas; solo cambia el contenido (A o B) y la variante.
+ * Misma landing para `/` y `/oferta`; solo cambia la etiqueta de variante.
  * `searchParams` solo se lee dentro de `OutreachStrip` (Suspense): el resto sigue siendo estático.
  */
 export function Landing({
@@ -27,7 +28,7 @@ export function Landing({
   variant: VariantId
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const content = getLanding(variant)
+  const content = getLanding()
 
   return (
     <LeadFormProvider
@@ -45,7 +46,8 @@ export function Landing({
         <Problem content={content.problem} />
         <Proposal content={content.proposal} />
         <Comparison content={content.comparison} />
-        <Scene scope={content.scope} />
+        <Scene />
+        <Split content={content.split} />
         <Price content={content.price} />
         <Faq content={content.faq} />
         <FinalCta content={content.finalCta} />

@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { getLanding } from '@/content'
-import type { VariantId } from '@/content/types'
 
 export const OG_SIZE = { width: 1200, height: 630 }
 
@@ -38,9 +37,9 @@ export function BrandMark({ size }: { size: number }) {
   )
 }
 
-/** Imagen Open Graph 1200×630: logo + titular del hero de la variante. */
-export async function ogImage(variant: VariantId) {
-  const { hero } = getLanding(variant)
+/** Imagen Open Graph 1200×630: logo + titular del hero. */
+export async function ogImage() {
+  const { hero } = getLanding()
   const lead = hero.headline.lead
   /* La parte marcada (==Resuelta.==) va en tinta con rotulador; el resto, si lo hay, en tinta. */
   const marked = hero.headline.accent.match(/==(.+?)==/)?.[1] ?? hero.headline.accent
@@ -100,7 +99,7 @@ export async function ogImage(variant: VariantId) {
       </div>
 
       <div style={{ fontSize: 28, color: MUTED, letterSpacing: -0.5 }}>
-        Preparamos tu licitación con IA y revisión humana · 350 € + IVA
+        Licitaciones con IA y revisión experta · 350 € + IVA y un 1 % solo si ganáis
       </div>
     </div>,
     {

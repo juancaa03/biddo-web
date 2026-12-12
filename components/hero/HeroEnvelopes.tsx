@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react'
 import { getScene } from '@/content/scene'
-import type { Scope } from '@/content/types'
 import { Check } from '../scene/artifacts'
 import { ParallaxStage } from './ParallaxStage'
 
@@ -20,7 +19,7 @@ type Slot = {
   labelX?: number
 }
 
-/** Posición de cada sobre (en % del lienzo). B va delante; en variante A solo hay B. */
+/** Posición de cada sobre (en % del lienzo). B va delante. */
 const SLOTS: Record<'A' | 'B' | 'C', Slot> = {
   A: {
     left: 0,
@@ -56,17 +55,6 @@ const SLOTS: Record<'A' | 'B' | 'C', Slot> = {
     delay: 180,
     label: 74,
   },
-}
-const SINGLE: Slot = {
-  left: 14,
-  top: 24,
-  width: 72,
-  rf: 1.5,
-  r0: -3,
-  depth: 1,
-  z: 30,
-  delay: 0,
-  label: 72,
 }
 
 const ASPECT = 9 / 14
@@ -156,11 +144,10 @@ function Envelope({
 
 /**
  * Sobres del hero: caen, se apilan y se abren en abanico; un sello "Revisado" se estampa en B.
- * Sin contenido detallado (eso lo cuenta la escena). Variante A: solo el sobre B.
+ * Sin contenido detallado (eso lo cuenta la escena).
  */
-export function HeroEnvelopes({ scope }: { scope: Scope }) {
-  const { hero } = getScene(scope)
-  const single = hero.envelopes.length === 1
+export function HeroEnvelopes() {
+  const { hero } = getScene()
 
   return (
     <figure aria-hidden="true" className="max-sm:contents">
@@ -169,8 +156,8 @@ export function HeroEnvelopes({ scope }: { scope: Scope }) {
           <Envelope
             key={id}
             id={id}
-            slot={single ? SINGLE : SLOTS[id]}
-            center={single ? SINGLE : SLOTS.B}
+            slot={SLOTS[id]}
+            center={SLOTS.B}
             label={hero.envelopeLabel}
             stamp={id === 'B' ? hero.stamp : undefined}
           />

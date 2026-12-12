@@ -7,7 +7,7 @@ import { HeroHeadline } from './HeroHeadline'
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
 export function Hero({ content }: { content: LandingContent }) {
-  const { eyebrow, hero, scope } = content
+  const { eyebrow, hero } = content
 
   return (
     <section
@@ -39,7 +39,7 @@ export function Hero({ content }: { content: LandingContent }) {
         </div>
       </div>
 
-      <HeroEnvelopes scope={scope} />
+      <HeroEnvelopes />
     </section>
   )
 }

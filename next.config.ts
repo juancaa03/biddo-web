@@ -67,15 +67,17 @@ const nextConfig: NextConfig = {
         has: [{ type: 'query' as const, key: 'c' }],
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
       },
-      ...['/memoria', '/oferta', '/aviso-legal', '/privacidad'].map((source) => ({
+      ...['/oferta', '/aviso-legal', '/privacidad'].map((source) => ({
         source,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
       })),
     ]
   },
   async redirects() {
-    // www → dominio sin www (redundante con el ajuste de Domains en Vercel; no estorba).
     return [
+      // /memoria ya no existe: redirige a la portada (conserva ?utm_… y ?c=).
+      { source: '/memoria', destination: '/', permanent: true },
+      // www → dominio sin www (redundante con el ajuste de Domains en Vercel; no estorba).
       {
         source: '/:path*',
         has: [{ type: 'host', value: `www.${site.domain}` }],

@@ -11,10 +11,20 @@ import {
 import type { FormEvent, ReactNode } from 'react'
 import type { LandingContent, VariantId } from '@/content/types'
 import { track } from '@/lib/analytics'
-import { isEmail, normalizePhone, normalizeTenderUrl } from '@/lib/leads'
+import { normalizeTender, parseContact } from '@/lib/leads'
 import { Button } from '../Button'
 
-type Ctx = { open: () => void }
+/**
+ * Aviso de las páginas de outreach cuya licitación cierra en menos de 8 días hábiles (o ya
+ * cerró): los botones dejan de decir «Pide…» y el formulario solo pide el contacto.
+ */
+export type Notice = { message: string; cta: string }
+
+type Ctx = {
+  open: () => void
+  notice: Notice | null
+  setNotice: (n: Notice | null) => void
+}
 const LeadFormContext = createContext<Ctx | null>(null)
 
 export function useLeadForm() {
@@ -29,8 +39,8 @@ const input =
   'border-line focus:border-ink w-full rounded-lg border bg-white px-3.5 py-3 text-base outline-none transition-colors placeholder:text-muted/60'
 
 /**
- * Formulario de solicitud de oferta en un <dialog> modal (foco atrapado y Esc nativos).
- * Sin pago online: solo pide los datos para que biddo llame y confirme plazo y precio.
+ * Formulario de solicitud en un <dialog> modal (foco atrapado y Esc nativos). Dos campos: la
+ * licitación (enlace o nº de expediente) y un teléfono o email. Sin pago online.
  */
 export function LeadFormProvider({
   form,
@@ -45,9 +55,8 @@ export function LeadFormProvider({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [status, setStatus] = useState<Status>('idle')
-  const [fieldError, setFieldError] = useState<
-    'email' | 'tender' | 'phone' | 'url' | 'privacy' | null
-  >(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const [fieldError, setFieldError] = useState<'tender' | 'contact' | null>(null)
 
   const open = useCallback(() => {
     setStatus((s) => (s === 'done' ? 'done' : 'idle'))
@@ -72,15 +81,9 @@ export function LeadFormProvider({
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
-    const email = String(data.get('email') ?? '').trim()
-    if (!isEmail(email)) return setFieldError('email')
-    const phone = String(data.get('phone') ?? '').trim()
-    if (phone && !normalizePhone(phone)) return setFieldError('phone')
-    const nextTender = String(data.get('next_tender') ?? '')
-    if (!nextTender) return setFieldError('tender')
-    const tenderUrl = String(data.get('tender_url') ?? '').trim()
-    if (tenderUrl && !normalizeTenderUrl(tenderUrl)) return setFieldError('url')
-    if (data.get('privacy') !== 'on') return setFieldError('privacy')
+    const tender = String(data.get('tender') ?? '')
+    if (!notice && !normalizeTender(tender)) return setFieldError('tender')
+    if (!parseContact(data.get('contact'))) return setFieldError('contact')
     setFieldError(null)
     setStatus('sending')
 
@@ -90,12 +93,9 @@ export function LeadFormProvider({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email,
-          phone: phone || undefined,
-          next_tender: nextTender,
-          tender_url: tenderUrl || undefined,
-          exclusivity: data.get('exclusivity') === 'on',
-          privacy: true,
+          kind: notice ? 'aviso' : 'pedido',
+          tender: notice ? undefined : tender,
+          contact: String(data.get('contact') ?? ''),
           variant,
           utm_source: params.get('utm_source'),
           utm_medium: params.get('utm_medium'),
@@ -113,9 +113,10 @@ export function LeadFormProvider({
   }
 
   const errorText = form.error.replace('{email}', contactEmail)
+  const success = notice ? form.notice.success : form.success
 
   return (
-    <LeadFormContext.Provider value={{ open }}>
+    <LeadFormContext.Provider value={{ open, notice, setNotice }}>
       {children}
       <dialog
         ref={dialogRef}
@@ -123,7 +124,7 @@ export function LeadFormProvider({
         onClick={(e) => e.target === dialogRef.current && close()}
         className="border-line shadow-soft backdrop:bg-ink/40 m-auto w-[min(92vw,30rem)] rounded-2xl border bg-white p-0 backdrop:backdrop-blur-[2px]"
       >
-        <div className="relative max-h-[90svh] overflow-y-auto p-6 sm:p-8">
+        <div className="relative max-h-[90svh] overflow-y-auto p-5 sm:p-8">
           <button
             type="button"
             onClick={close}
@@ -146,9 +147,9 @@ export function LeadFormProvider({
           {status === 'done' ? (
             <div className="py-6">
               <h2 id="lead-title" className="text-3xl font-medium tracking-[-0.03em]">
-                {form.success.title}
+                {success.title}
               </h2>
-              <p className="text-muted mt-3 leading-relaxed">{form.success.text}</p>
+              <p className="text-muted mt-3 leading-relaxed">{success.text}</p>
               <Button className="mt-8 px-6 py-3 text-sm" onClick={close}>
                 {form.close}
               </Button>
@@ -159,141 +160,61 @@ export function LeadFormProvider({
                 id="lead-title"
                 className="pr-8 text-2xl leading-tight font-medium tracking-[-0.03em] sm:text-3xl"
               >
-                {form.title}
+                {notice ? notice.message : form.title}
               </h2>
-              <p className="text-muted mt-3 leading-relaxed">{form.text}</p>
+              {!notice && <p className="text-muted mt-3 leading-relaxed">{form.text}</p>}
 
-              <div className="mt-6 space-y-4">
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium">
-                    {form.email.label}
-                    <span aria-hidden> *</span>
-                  </span>
-                  <input
-                    name="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    required
-                    autoFocus
-                    placeholder={form.email.placeholder}
-                    aria-invalid={fieldError === 'email'}
-                    className={input}
-                  />
-                  {fieldError === 'email' && (
-                    <span role="alert" className="mt-1.5 block text-sm">
-                      {form.invalidEmail}
-                    </span>
-                  )}
-                </label>
-
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium">
-                    {form.phone.label}
-                  </span>
-                  <input
-                    name="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    placeholder={form.phone.placeholder}
-                    aria-invalid={fieldError === 'phone'}
-                    className={input}
-                  />
-                  {fieldError === 'phone' && (
-                    <span role="alert" className="mt-1.5 block text-sm">
-                      {form.phone.invalid}
-                    </span>
-                  )}
-                </label>
-
-                <fieldset>
-                  <legend className="mb-1.5 text-sm font-medium">
-                    {form.nextTender.label}
-                    <span aria-hidden> *</span>
-                  </legend>
-                  <div className="flex flex-wrap gap-2">
-                    {form.nextTender.options.map((o) => (
-                      <label key={o.value} className="cursor-pointer">
-                        <input
-                          type="radio"
-                          name="next_tender"
-                          value={o.value}
-                          className="peer sr-only"
-                        />
-                        <span className="border-line peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline-ink inline-block rounded-full border px-4 py-2 text-sm transition-colors peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
-                          {o.label}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                  {fieldError === 'tender' && (
-                    <span role="alert" className="mt-1.5 block text-sm">
-                      {form.nextTenderRequired}
-                    </span>
-                  )}
-                </fieldset>
-
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium">
-                    {form.tenderUrl.label}
-                  </span>
-                  <input
-                    name="tender_url"
-                    type="text"
-                    inputMode="url"
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    placeholder={form.tenderUrl.placeholder}
-                    aria-invalid={fieldError === 'url'}
-                    className={input}
-                  />
-                  {fieldError === 'url' && (
-                    <span role="alert" className="mt-1.5 block text-sm">
-                      {form.tenderUrl.invalid}
-                    </span>
-                  )}
-                </label>
-
-                <label className="flex cursor-pointer items-start gap-3 text-sm">
-                  <input
-                    type="checkbox"
-                    name="exclusivity"
-                    className="accent-ink mt-0.5 size-4 shrink-0"
-                  />
-                  <span>{form.exclusivity}</span>
-                </label>
-
-                <div>
-                  <label className="flex cursor-pointer items-start gap-3 text-sm">
-                    <input
-                      type="checkbox"
-                      name="privacy"
-                      required
-                      aria-invalid={fieldError === 'privacy'}
-                      className="accent-ink mt-0.5 size-4 shrink-0"
-                    />
-                    <span>
-                      {form.privacy.before}
-                      <a
-                        href="/privacidad"
-                        target="_blank"
-                        rel="noopener"
-                        className="underline underline-offset-2"
-                      >
-                        {form.privacy.link}
-                      </a>
-                      {form.privacy.after}
+              <div className="mt-5 space-y-4">
+                {!notice && (
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-medium">
+                      {form.tender.label}
                       <span aria-hidden> *</span>
                     </span>
+                    <input
+                      name="tender"
+                      type="text"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      required
+                      autoFocus
+                      placeholder={form.tender.placeholder}
+                      aria-invalid={fieldError === 'tender'}
+                      className={input}
+                    />
+                    {fieldError === 'tender' && (
+                      <span role="alert" className="mt-1.5 block text-sm">
+                        {form.tender.invalid}
+                      </span>
+                    )}
                   </label>
-                  {fieldError === 'privacy' && (
+                )}
+
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-medium">
+                    {form.contact.label}
+                    <span aria-hidden> *</span>
+                  </span>
+                  <input
+                    name="contact"
+                    type="text"
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    autoFocus={!!notice}
+                    placeholder={form.contact.placeholder}
+                    aria-invalid={fieldError === 'contact'}
+                    className={input}
+                  />
+                  {fieldError === 'contact' && (
                     <span role="alert" className="mt-1.5 block text-sm">
-                      {form.privacyRequired}
+                      {form.contact.invalid}
                     </span>
                   )}
-                </div>
+                </label>
 
                 {/* Honeypot: invisible para personas; los bots suelen rellenarlo. */}
                 <input
@@ -317,11 +238,29 @@ export function LeadFormProvider({
               <Button
                 type="submit"
                 disabled={status === 'sending'}
-                className="mt-6 w-full px-6 py-4 text-base disabled:opacity-60"
+                className="mt-5 w-full px-6 py-4 text-base disabled:opacity-60"
               >
-                {status === 'sending' ? form.sending : form.submit}
+                {status === 'sending'
+                  ? form.sending
+                  : notice
+                    ? form.notice.submit
+                    : form.submit}
               </Button>
-              <p className="text-muted mt-3 text-center text-sm">{form.note}</p>
+              {!notice && (
+                <p className="text-muted mt-3 text-center text-sm">{form.note}</p>
+              )}
+              <p className="text-muted mt-2 text-center text-xs leading-snug">
+                {form.privacy.before}
+                <a
+                  href="/privacidad"
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-2"
+                >
+                  {form.privacy.link}
+                </a>
+                {form.privacy.after}
+              </p>
             </form>
           )}
         </div>

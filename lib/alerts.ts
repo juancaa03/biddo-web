@@ -20,22 +20,28 @@ const THROTTLE_MS = Number(process.env.ALERT_THROTTLE_MS ?? 10 * 60 * 1000)
 const SEND_TIMEOUT_MS = 8_000
 let lastSent = 0
 
+/** Líneas con los datos de la solicitud (aviso interno y copia de seguridad). */
+function leadLines(lead: LeadInput) {
+  return [
+    `Tipo: ${lead.kind === 'aviso' ? 'aviso de la siguiente licitación' : 'pedido'}`,
+    `Licitación: ${lead.tender ?? '-'}`,
+    `Email: ${lead.email ?? '-'}`,
+    `Teléfono: ${lead.phone ?? '-'}`,
+    `Variante: ${lead.variant}`,
+    `Enlace personalizado (c): ${lead.outreach_slug ?? '-'}`,
+    `utm_source: ${lead.utm_source ?? '-'}`,
+    `utm_medium: ${lead.utm_medium ?? '-'}`,
+    `utm_campaign: ${lead.utm_campaign ?? '-'}`,
+    `Fecha: ${new Date().toISOString()}`,
+  ]
+}
+
 function leadBlock(lead: LeadInput) {
   return [
     '',
     'DATOS DE LA SOLICITUD (copia de seguridad: no se pudo guardar en Supabase)',
-    `Email: ${lead.email}`,
-    `Próxima licitación: ${lead.next_tender}`,
-    `Exclusividad: ${lead.exclusivity ? 'sí' : 'no'}`,
-    `Teléfono: ${lead.phone ?? '-'}`,
-    `Enlace a la licitación: ${lead.tender_url ?? '-'}`,
-    `Variante: ${lead.variant}`,
-    `utm_source: ${lead.utm_source ?? '-'}`,
-    `utm_medium: ${lead.utm_medium ?? '-'}`,
-    `utm_campaign: ${lead.utm_campaign ?? '-'}`,
-    `Enlace personalizado (c): ${lead.outreach_slug ?? '-'}`,
-    `Fecha: ${new Date().toISOString()}`,
-    `Consentimiento: aceptó la política de privacidad (versión ${site.privacyVersion}) y que le contactemos por esta solicitud`,
+    ...leadLines(lead),
+    `Información: se le informó de la política de privacidad (versión ${site.privacyVersion}) y de que tratamos sus datos para responder a esta solicitud`,
     'Cuando lo hayas recuperado (añadirlo a Supabase o contactarle), borra este email.',
   ]
 }
@@ -69,31 +75,56 @@ function mailer() {
 export async function notifyNewLead(lead: LeadInput) {
   const m = mailer()
   if (!m) return
+  const who = lead.email ?? lead.phone ?? ''
   try {
     await m.transport.sendMail({
       from: m.from,
       to: m.to,
-      subject: `Nueva solicitud biddo: ${lead.email}`,
+      subject:
+        lead.kind === 'aviso'
+          ? `Aviso de siguiente licitación biddo: ${who}`
+          : `Nueva solicitud biddo: ${who}`,
       text: [
-        'Nueva solicitud desde la web.',
+        lead.kind === 'aviso'
+          ? 'Alguien pide que le avisemos de la siguiente licitación (la suya cierra pronto o ya cerró).'
+          : 'Nueva solicitud desde la web.',
         '',
-        `Email: ${lead.email}`,
-        `Teléfono: ${lead.phone ?? '-'}`,
-        `Próxima licitación: ${lead.next_tender}`,
-        `Enlace a la licitación: ${lead.tender_url ?? '-'}`,
-        `Exclusividad: ${lead.exclusivity ? 'sí' : 'no'}`,
-        `Variante: ${lead.variant}`,
-        `Enlace personalizado (c): ${lead.outreach_slug ?? '-'}`,
-        `utm_source: ${lead.utm_source ?? '-'}`,
-        `utm_medium: ${lead.utm_medium ?? '-'}`,
-        `utm_campaign: ${lead.utm_campaign ?? '-'}`,
-        `Fecha: ${new Date().toISOString()}`,
+        ...leadLines(lead),
         '',
-        'Compromiso: contactar en menos de 24 h laborables para revisar el pliego y confirmar plazo y precio.',
+        lead.kind === 'aviso'
+          ? 'No se le ha prometido plazo: avísale cuando haya una licitación que encaje.'
+          : 'Compromiso: contactar en menos de 24 h laborables para revisar el pliego y confirmar plazo y precio.',
       ].join('\n'),
     })
   } catch (error) {
     console.error('[alert] no se pudo enviar el aviso de solicitud nueva', error)
+  }
+}
+
+/**
+ * Confirmación a quien dejó su email en un pedido: «Hemos recibido tu solicitud para [licitación]…».
+ * Texto plano y fijo (solo cambia la licitación, ya sin saltos de línea); responde a contacto@. No se
+ * envía a quien dejó solo teléfono ni en los avisos. Nunca lanza: la solicitud ya está guardada.
+ */
+export async function confirmLead(lead: LeadInput) {
+  if (lead.kind !== 'pedido' || !lead.email) return
+  const m = mailer()
+  if (!m) return
+  try {
+    await m.transport.sendMail({
+      from: m.from.replace(/^biddo web </, 'biddo <'),
+      replyTo: site.contactEmail,
+      to: lead.email,
+      subject: 'Hemos recibido tu solicitud',
+      text: [
+        `Hemos recibido tu solicitud para ${lead.tender}. Te contactamos en menos de 24 horas laborables.`,
+        '',
+        'biddo',
+        site.contactEmail,
+      ].join('\n'),
+    })
+  } catch (error) {
+    console.error('[alert] no se pudo enviar la confirmación al solicitante', error)
   }
 }
 

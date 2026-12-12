@@ -18,7 +18,7 @@ export function outreachSlug(): string | null {
 /**
  * Eventos de Plausible (objetivos en el panel: `cta_click`, `form_open`, `lead_submit`).
  * La variante no hace falta como propiedad: cada evento lleva la URL de la página
- * (`/`, `/memoria`, `/oferta`), así que se filtra por página.
+ * (`/`, `/oferta`), así que se filtra por página.
  * Con `?c=<slug>` válido, el evento lleva la propiedad personalizada `slug`; sin slug, no se envía
  * ninguna propiedad. (El pageview la recibe por `customProperties` en `components/Analytics.tsx`.)
  */

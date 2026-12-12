@@ -1,23 +1,13 @@
 import { common } from './common'
-import type { LandingContent, Scope, VariantId } from './types'
-import { memoria } from './variants/memoria'
+import type { LandingContent } from './types'
 import { oferta } from './variants/oferta'
 
-const variants = { memoria, oferta } as const
-
-/** `/` (organico) sirve la versión B. */
-export function scopeOf(variant: VariantId): Scope {
-  return variant === 'memoria' ? 'memoria' : 'oferta'
-}
-
-/** Compone la landing: bloques comunes + lo propio de la variante. */
-export function getLanding(variant: VariantId): LandingContent {
-  const scope = scopeOf(variant)
-  const v = variants[scope]
+/** Compone la landing: bloques comunes + contenido propio. `/` y `/oferta` sirven lo mismo. */
+export function getLanding(): LandingContent {
+  const v = oferta
   const c = common
 
   return {
-    scope,
     meta: v.meta,
     eyebrow: c.eyebrow,
     hero: { ...v.hero, priceNote: c.priceNote },
@@ -33,6 +23,11 @@ export function getLanding(variant: VariantId): LandingContent {
       rows: c.comparison.rows.map((r) => ({ label: r.label, cells: [...r.cells] })),
     },
     proposal: { headline: c.proposalHeadline, items: v.proposalItems },
+    split: {
+      ours: { title: c.split.ours.title, items: [...c.split.ours.items] },
+      yours: { title: c.split.yours.title, items: [...c.split.yours.items] },
+      note: c.split.note,
+    },
     how: {
       title: c.how.title,
       steps: [
@@ -45,7 +40,7 @@ export function getLanding(variant: VariantId): LandingContent {
       amount: '350 € + IVA',
       unit: 'por licitación',
       includes: v.priceIncludes,
-      optional: c.priceOptional,
+      success: c.priceSuccess,
       cta: v.hero.cta,
     },
     faq: {
@@ -56,7 +51,8 @@ export function getLanding(variant: VariantId): LandingContent {
         v.faqWhatYouGet,
         c.faq.why,
         ...v.faqExtra,
-        c.faq.exclusivity,
+        c.faq.percent,
+        c.faq.oneClient,
         c.faq.confidential,
         c.faq.how,
       ],
@@ -64,12 +60,9 @@ export function getLanding(variant: VariantId): LandingContent {
     finalCta: { ...c.finalCta, cta: v.hero.cta },
     form: {
       ...c.form,
-      phone: { ...c.form.phone },
-      tenderUrl: { ...c.form.tenderUrl },
-      nextTender: {
-        label: c.form.nextTender.label,
-        options: c.form.nextTender.options.map((o) => ({ ...o })),
-      },
+      tender: { ...c.form.tender },
+      contact: { ...c.form.contact },
+      notice: { ...c.form.notice, success: { ...c.form.notice.success } },
     },
     footer: c.footer,
   }

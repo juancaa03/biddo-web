@@ -66,25 +66,11 @@ export async function openPage(page: Page, path = '/oferta') {
   }
 }
 
-export async function fillForm(
-  page: Page,
-  o: {
-    email: string
-    tender?: string
-    phone?: string
-    tenderUrl?: string
-    privacy?: boolean
-    exclusivity?: boolean
-  },
-) {
+export async function fillForm(page: Page, o: { contact: string; tender?: string }) {
   const dialog = page.locator('dialog')
-  await dialog.locator('input[name=email]').fill(o.email)
   if (o.tender !== '')
-    await dialog.getByText(o.tender ?? 'Este mes', { exact: true }).click()
-  if (o.phone) await dialog.locator('input[name=phone]').fill(o.phone)
-  if (o.tenderUrl) await dialog.locator('input[name=tender_url]').fill(o.tenderUrl)
-  if (o.exclusivity) await dialog.getByLabel('Me interesa la exclusividad').check()
-  if (o.privacy !== false) await dialog.locator('input[name=privacy]').check()
+    await dialog.locator('input[name=tender]').fill(o.tender ?? 'Exp. 000/2026')
+  await dialog.locator('input[name=contact]').fill(o.contact)
 }
 
 export async function submit(page: Page) {

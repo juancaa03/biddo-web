@@ -1,6 +1,6 @@
 // Servicios simulados para las pruebas e2e: Supabase (REST) en :4010 y un buzón SMTP en :4025.
 //  - Supabase: GET /_log | /_reset | /_fail?on=1 (todas las peticiones REST pasan a dar 500).
-//    Un email que empiece por "dup" devuelve 409 (duplicado); por "fail", 500.
+//    Un email que empiece por "fail" devuelve 500 (como si la base de datos no guardara).
 //  - SMTP: guarda los correos recibidos; GET /_mail los lista.
 import http from 'node:http'
 import net from 'node:net'
@@ -41,15 +41,6 @@ http
         res.statusCode = 500
         return res.end('boom')
       }
-      // Simula que falta la columna tender_url (migración sin ejecutar).
-      if (email.startsWith('nocol') && (json?.tender_url || json?.phone)) {
-        res.statusCode = 400
-        return res.end('{"code":"PGRST204"}')
-      }
-      if (email.startsWith('dup')) {
-        res.statusCode = 409
-        return res.end('{"code":"23505"}')
-      }
       res.statusCode = req.method === 'GET' ? 200 : 201
       res.end(req.method === 'GET' ? '[]' : '')
     })
@@ -66,8 +57,14 @@ net
         message += chunk.toString()
         if (message.endsWith('\r\n.\r\n')) {
           inData = false
-          // Un aviso de "Nueva solicitud" para smtpfail@… es rechazado (prueba: la solicitud se guarda igual).
-          if (/Subject: Nueva solicitud biddo: smtpfail@/.test(message)) {
+          // Los correos de "smtpfail@…" son rechazados, tanto el aviso interno como la confirmación
+          // (prueba: la solicitud se guarda igual).
+          // El aviso interno de "notifyfail@…" también se rechaza (la confirmación a esa persona sí debe llegar).
+          if (
+            /Subject: Nueva solicitud biddo: (smtp|notify)fail@|^To: smtpfail@/m.test(
+              message,
+            )
+          ) {
             sock.write('554 rejected\r\n')
             return
           }

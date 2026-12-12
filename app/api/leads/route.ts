@@ -1,5 +1,5 @@
 import { after, NextResponse } from 'next/server'
-import { alertFailure, notifyNewLead } from '@/lib/alerts'
+import { alertFailure, confirmLead, notifyNewLead } from '@/lib/alerts'
 import { parseLead } from '@/lib/leads'
 import { findOutreach } from '@/lib/outreach'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
@@ -7,9 +7,10 @@ import { supabaseConfig, supabaseHeaders } from '@/lib/supabase'
 import { site } from '@/content/site'
 
 /**
- * Solicitud de oferta. Inserta en Supabase (tabla `leads`) vía REST con la clave
- * secreta, que solo existe en el servidor, y avisa por email a contacto@biddo.es de cada
- * solicitud. Un mismo email puede pedir varias licitaciones. Honeypot relleno = éxito falso (no se guarda).
+ * Solicitud de oferta (licitación + teléfono o email) o aviso de la siguiente licitación. Inserta
+ * en Supabase (tabla `leads`) vía REST con la clave secreta, que solo existe en el servidor, y
+ * DESPUÉS avisa por email a contacto@biddo.es y, si dejó email, le confirma la recepción. Una misma
+ * persona puede pedir varias licitaciones. Honeypot relleno = éxito falso (no se guarda).
  *
  * Antiabuso: solo mismo origen (los navegadores envían `Origin` en los POST), límite de peticiones
  * por IP en memoria (LEADS_RATE_LIMIT por LEADS_RATE_WINDOW_MS; 10 cada 10 min por defecto) y
@@ -71,45 +72,32 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'server' }, { status: 503 })
   }
 
-  const insert = (withOptional: boolean) =>
-    fetch(`${config.url}/rest/v1/leads`, {
+  // Primero se guarda; solo si Supabase confirma se envía cualquier correo (aviso interno y
+  // confirmación a la persona). Un fallo de correo nunca pierde la solicitud.
+  let res: Response
+  try {
+    res = await fetch(`${config.url}/rest/v1/leads`, {
       method: 'POST',
       headers: supabaseHeaders(config.key, {
         'Content-Type': 'application/json',
         Prefer: 'return=minimal',
       }),
       body: JSON.stringify({
-        email: lead.email,
-        next_tender: lead.next_tender,
-        exclusivity: lead.exclusivity,
+        kind: lead.kind,
+        email: lead.email ?? null,
+        phone: lead.phone ?? null,
+        tender: lead.tender ?? null,
         variant: lead.variant,
         utm_source: lead.utm_source ?? null,
         utm_medium: lead.utm_medium ?? null,
         utm_campaign: lead.utm_campaign ?? null,
-        // Solo si hay valor: así las solicitudes normales no dependen de las columnas nuevas.
+        // Solo si hay valor: así las solicitudes normales no dependen de la columna.
         ...(lead.outreach_slug ? { outreach_slug: lead.outreach_slug } : {}),
-        ...(withOptional && lead.phone ? { phone: lead.phone } : {}),
-        ...(withOptional && lead.tender_url ? { tender_url: lead.tender_url } : {}),
         privacy_accepted_at: new Date().toISOString(),
         privacy_version: site.privacyVersion,
       }),
       signal: AbortSignal.timeout(10_000),
     })
-
-  let res: Response
-  try {
-    res = await insert(true)
-    // 400 con teléfono/enlace: casi seguro faltan las columnas `phone`/`tender_url`
-    // (supabase/2026-12-05_pedidos.sql). No se pierde la solicitud: se guarda sin ellos y el
-    // aviso por email lleva el teléfono y el enlace.
-    if (res.status === 400 && (lead.phone || lead.tender_url)) {
-      await alertFailure(
-        'Solicitud guardada SIN teléfono/enlace',
-        'Supabase rechazó las columnas phone/tender_url: ejecuta supabase/2026-12-05_pedidos.sql',
-        lead,
-      )
-      res = await insert(false)
-    }
   } catch (error) {
     await alertFailure(
       'Fallo al guardar un lead',
@@ -119,11 +107,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'server' }, { status: 502 })
   }
 
-  // 409 solo ocurre si aún existe el índice único antiguo (email + variante): éxito silencioso.
-  if (res.status === 409) return NextResponse.json({ ok: true })
   if (res.ok) {
-    // Aviso por email de cada solicitud, tras responder: si falla, la solicitud ya está guardada.
-    after(() => notifyNewLead(lead))
+    // Ya guardada: ahora los correos, tras responder (si fallan, la solicitud sigue guardada).
+    // Cada correo en su propio try/catch: que falle uno no impide el otro.
+    after(async () => {
+      try {
+        await notifyNewLead(lead)
+      } catch (error) {
+        console.error('[alert] aviso interno de solicitud nueva', error)
+      }
+      try {
+        await confirmLead(lead)
+      } catch (error) {
+        console.error('[alert] confirmación al solicitante', error)
+      }
+    })
     return NextResponse.json({ ok: true })
   }
 

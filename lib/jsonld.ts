@@ -6,7 +6,7 @@ import { site } from '@/content/site'
  * Sin datos inventados: no hay logo todavía, así que no se incluye.
  */
 export function landingJsonLd() {
-  const { faq } = getLanding('organico')
+  const { faq } = getLanding()
   const org = `${site.url}/#organization`
 
   return {
@@ -27,10 +27,10 @@ export function landingJsonLd() {
       {
         '@type': 'Service',
         '@id': `${site.url}/#service`,
-        name: 'biddo · Oferta de licitación con IA y revisión humana',
+        name: 'biddo · Oferta de licitación con IA y revisión experta',
         serviceType: 'Preparación de ofertas de licitación pública',
         description:
-          'Preparamos los tres sobres de tu oferta de licitación con IA y los revisa una persona. Tú das el toque final.',
+          'Preparamos los tres sobres de tu oferta de licitación con IA y los revisa un experto. Tú das el toque final.',
         provider: { '@id': org },
         areaServed: { '@type': 'Country', name: 'España' },
         offers: {
@@ -44,6 +44,8 @@ export function landingJsonLd() {
             valueAddedTaxIncluded: false,
             unitText: 'licitación',
           },
+          description:
+            '350 € + IVA por licitación, más un 1 % del importe de adjudicación (sin IVA) solo si el cliente gana, con un máximo de 3.000 € + IVA. Si no gana, no paga nada más.',
           availability: 'https://schema.org/InStock',
           url: site.url,
         },

@@ -1,11 +1,18 @@
-/** Pie de los datos publicados (una sola vez, al final de Problema). Texto de Juanca (4/12). */
-const dataSource = 'Más de 50 conversaciones con empresas del sector, noviembre 2026.'
+/** Pie de los datos publicados (una sola vez, al final de Problema). Texto de Juanca (12/12). */
+const dataSource = 'Diseñado con el feedback de más de 50 empresas del sector.'
 
 /** Bloques idénticos en A y B. Editar aquí cambia las dos variantes. */
 export const common = {
   eyebrow: { audience: 'Para pymes de obras y servicios' },
-  outreach: { for: 'Para', closes: 'cierra el' },
-  priceNote: '350 € + IVA por licitación',
+  outreach: {
+    for: 'Para',
+    closes: 'cierra el',
+    /** Cierra en menos de 8 días hábiles: no se acepta; se ofrece avisar de la siguiente. */
+    late: 'Esta licitación cierra demasiado pronto para prepararla bien. ¿Te avisamos de la siguiente?',
+    closed: 'Esta licitación ya ha cerrado. ¿Te avisamos de la siguiente?',
+    cta: 'Avísame de la siguiente',
+  },
+  priceNote: '350 € + IVA por licitación. Un 1 % solo si ganáis.',
   hook: {
     figure: '7 de cada 10',
     text: 'pymes que encuestamos dedican ==más de 30 horas== a cada oferta.',
@@ -44,13 +51,13 @@ export const common = {
         label: 'Precio',
         cells: [
           'Tus horas',
-          'Desde 700 €, a presupuesto',
+          '700–3.000 €',
           'Barato',
-          '350 € + IVA cerrado',
+          '350 € + IVA. Un 1 % solo si ganáis',
         ],
       },
       { label: 'Conoce el pliego', cells: ['Sí', 'Sí', 'No', 'Sí'] },
-      { label: 'Revisión humana', cells: ['Tú', 'Sí', 'No', 'Sí'] },
+      { label: 'Revisión experta', cells: ['Tú', 'Sí', 'No', 'Sí'] },
     ],
   },
   proposalHeadline: {
@@ -63,16 +70,39 @@ export const common = {
     step2Title: 'La preparamos.',
     step3: { title: 'Das el toque final.', text: 'Ajustas y presentas.' },
   },
-  priceOptional: {
-    title: 'Exclusividad (opcional).',
-    text: 'No preparamos esa licitación para tus competidores.',
+  /** Cuadro del precio: la parte variable (1 %) y cuándo se factura. */
+  priceSuccess: {
+    text: 'Y un 1 % del importe de adjudicación (sin IVA) solo si ganáis, con un máximo de 3.000 € + IVA. Si no ganáis, no pagáis nada más.',
+    note: 'El 1 % se factura al formalizar el contrato. Si la licitación queda desierta o se anula, no hay 1 %.',
+  },
+  /** Reparto del trabajo (cerca de la escena de los sobres). */
+  split: {
+    ours: {
+      title: 'Lo que hacemos',
+      items: [
+        'Leer el pliego',
+        'Preparar el sobre A',
+        'Redactar la memoria técnica del sobre B',
+        'Comprobar requisitos y plazos',
+        'Revisión experta',
+      ],
+    },
+    yours: {
+      title: 'Lo que pones tú',
+      items: [
+        'Tus referencias y certificados',
+        'El precio final del sobre C',
+        'La decisión de presentar',
+      ],
+    },
+    note: 'Por eso el sobre C aparece como «Pendiente de tu cifra»: el precio de tu oferta lo decides tú.',
   },
   faq: {
     title: 'Preguntas frecuentes',
     onTime: {
       question: '¿Llegáis a tiempo?',
       answer:
-        'Nos dices cuándo cierra la licitación y trabajamos con ese plazo, dejándote margen para revisarla antes de presentarla.',
+        'Aceptamos licitaciones con al menos 8 días hábiles hasta el cierre. Si cierra antes, te lo decimos al momento.',
     },
     whatToSend: {
       question: '¿Qué tengo que enviaros?',
@@ -84,10 +114,14 @@ export const common = {
       answer:
         'Porque nadie conoce tu empresa como tú. Nosotros hacemos el trabajo pesado; tú aportas los detalles que marcan la diferencia.',
     },
-    exclusivity: {
-      question: '¿Qué es la exclusividad?',
+    percent: {
+      question: '¿Por qué un 1 % si ganamos?',
       answer:
-        'Si la eliges, no preparamos esa misma licitación para ninguna otra empresa.',
+        'Porque solo pagáis más cuando el contrato ya es vuestro. Una consultora cobra lo mismo ganéis o no.',
+    },
+    oneClient: {
+      question: '¿Preparáis la misma licitación para mis competidores?',
+      answer: 'No. Solo trabajamos para un cliente por licitación, siempre.',
     },
     confidential: {
       question: '¿Es confidencial mi información?',
@@ -96,7 +130,7 @@ export const common = {
     how: {
       question: '¿Cómo lo pido?',
       answer:
-        'Rellenas el formulario con tu email y tu próxima licitación (y su enlace, si lo tienes). Te contactamos en menos de 24 h laborables para revisar el pliego y confirmarte plazo y precio. No hay pago online.',
+        'Rellenas el formulario con la licitación (enlace o número de expediente) y un teléfono o un email. Te contactamos en menos de 24 h laborables para revisar el pliego y confirmarte plazo y precio. No hay pago online.',
     },
   },
   finalCta: {
@@ -107,46 +141,40 @@ export const common = {
   form: {
     title: 'Cuéntanos tu licitación',
     text: 'Te contactamos en menos de 24 h laborables para revisar el pliego y confirmarte plazo y precio.',
-    email: { label: 'Email', placeholder: 'tu@empresa.com' },
-    nextTender: {
-      label: '¿Cuándo es tu próxima licitación?',
-      options: [
-        { value: 'este-mes', label: 'Este mes' },
-        { value: '1-3-meses', label: 'En 1–3 meses' },
-        { value: 'sin-fecha', label: 'Sin fecha' },
-      ],
+    tender: {
+      label: 'Licitación',
+      placeholder: 'Enlace o número de expediente',
+      invalid: 'Indica la licitación.',
     },
-    phone: {
-      label: 'Teléfono (opcional)',
-      placeholder: '600 000 000',
-      invalid: 'Revisa el teléfono.',
+    contact: {
+      label: 'Teléfono o email',
+      placeholder: '600 000 000 o tu@empresa.com',
+      invalid: 'Revisa tu teléfono o email.',
     },
-    tenderUrl: {
-      label: 'Enlace a la licitación (opcional)',
-      placeholder: 'https://…',
-      invalid: 'Revisa el enlace.',
-    },
-    exclusivity: 'Me interesa la exclusividad',
+    /** Aviso informativo bajo el botón (sin casilla). Base: medidas precontractuales (art. 6.1.b RGPD). */
     privacy: {
-      before: 'Acepto la ',
+      before:
+        'Al enviar, tratamos tus datos para responder a esta solicitud. Más información en la ',
       link: 'política de privacidad',
-      after: ' y que me contacten por esta solicitud',
+      after: '.',
     },
     submit: 'Enviar solicitud',
     note: 'Sin pago online.',
     sending: 'Enviando…',
     close: 'Cerrar',
-    invalidEmail: 'Revisa tu email.',
-    nextTenderRequired: 'Elige una opción.',
-    privacyRequired: 'Acepta la política de privacidad para continuar.',
     success: {
       title: 'Recibido.',
       text: 'Te contactamos en menos de 24 h laborables para revisar el pliego y confirmarte plazo y precio.',
     },
+    /** Licitación que cierra pronto o ya cerrada (páginas de outreach): solo el contacto. */
+    notice: {
+      submit: 'Avísame',
+      success: { title: 'Anotado.', text: 'Te avisamos de la siguiente licitación.' },
+    },
     error: 'Algo ha fallado. Inténtalo de nuevo o escríbenos a {email}.',
   },
   footer: {
-    tagline: 'Ofertas de licitación con IA y revisión humana',
+    tagline: 'Ofertas de licitación con IA y revisión experta',
     links: { legal: 'Aviso legal', privacy: 'Privacidad', contact: 'Contacto' },
   },
 } as const

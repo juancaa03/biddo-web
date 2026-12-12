@@ -4,6 +4,8 @@ const APP = 'http://localhost:3300'
 const MOCK = 'http://localhost:4010'
 // Segundo servidor con el reloj de outreach adelantado (licitaciones ya cerradas).
 const APP_CLOSED = 'http://localhost:3301'
+// Tercero: reloj a 3 días hábiles del cierre de la primera licitación (cierra el 28/12): «cierra pronto».
+const APP_LATE = 'http://localhost:3302'
 
 /**
  * Pruebas e2e del formulario y las rutas de la API, contra un build de producción local y
@@ -60,12 +62,33 @@ export default defineConfig({
       },
     },
     {
-      // Mismo build, reloj posterior a todos los cierres: la franja no debe aparecer.
+      // Mismo build, reloj a 3 días hábiles del cierre del 28/12 (el 25/12 es festivo): no se acepta.
+      command: 'npx next start -p 3302',
+      url: APP_LATE,
+      timeout: 60_000,
+      reuseExistingServer: !process.env.CI,
+      env: {
+        VERCEL_ENV: 'production',
+        OUTREACH_NOW: '2026-12-22T10:00:00+01:00',
+        SUPABASE_URL: MOCK,
+        SUPABASE_SERVICE_ROLE_KEY: 'test-secret-key',
+        ALERT_SMTP_HOST: 'localhost',
+        ALERT_SMTP_PORT: '4025',
+        ALERT_SMTP_FROM: 'alertas@test.local',
+      },
+    },
+    {
+      // Mismo build, reloj posterior a todos los cierres: «ya ha cerrado».
       command: 'npx next start -p 3301',
       url: APP_CLOSED,
       timeout: 60_000,
       reuseExistingServer: !process.env.CI,
-      env: { VERCEL_ENV: 'production', OUTREACH_NOW: '2027-01-01T00:00:00+01:00' },
+      env: {
+        VERCEL_ENV: 'production',
+        OUTREACH_NOW: '2027-01-01T00:00:00+01:00',
+        SUPABASE_URL: MOCK,
+        SUPABASE_SERVICE_ROLE_KEY: 'test-secret-key',
+      },
     },
   ],
 })

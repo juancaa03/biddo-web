@@ -5,26 +5,32 @@ create table if not exists public.leads (
   id                  uuid primary key default gen_random_uuid(),
   created_at          timestamptz not null default now(),
 
-  email               text not null,
-  -- Teléfono (opcional)
+  -- Contacto: teléfono o email (al menos uno; ver leads_contact_check)
+  email               text,
   phone               text,
-  -- ¿Cuándo es tu próxima licitación? (este-mes | 1-3-meses | sin-fecha)
-  next_tender         text not null check (next_tender in ('este-mes', '1-3-meses', 'sin-fecha')),
-  exclusivity         boolean not null default false,
+  -- Licitación que pide (enlace o número de expediente). Vacía en los avisos (kind = 'aviso').
+  tender              text,
+  -- pedido = pide una licitación; aviso = pide que le avisemos de la siguiente (outreach)
+  kind                text not null default 'pedido' check (kind in ('pedido', 'aviso')),
 
-  -- Variante de la landing desde la que pidió: organico ( / ), memoria o oferta
+  -- Campos antiguos (formulario previo al 12/12): ya no se piden; se conservan por el histórico.
+  next_tender         text check (next_tender in ('este-mes', '1-3-meses', 'sin-fecha')),
+  exclusivity         boolean not null default false,
+  tender_url          text,
+
+  -- Variante de la landing desde la que pidió: organico ( / ) o oferta (memoria: histórico)
   variant             text not null check (variant in ('organico', 'memoria', 'oferta')),
   utm_source          text,
   utm_medium          text,
   utm_campaign        text,
-  -- Enlace a la licitación que indicó (opcional)
-  tender_url          text,
   -- Enlace personalizado de outreach (?c=<slug>), si llegó por uno
   outreach_slug       text,
 
   -- Prueba del consentimiento (RGPD)
   privacy_accepted_at timestamptz not null,
-  privacy_version     text not null
+  privacy_version     text not null,
+
+  constraint leads_contact_check check (email is not null or phone is not null)
 );
 
 -- Sin índice único: una misma empresa puede pedir varias licitaciones (varias filas con el

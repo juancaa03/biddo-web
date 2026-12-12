@@ -1,11 +1,10 @@
 import { getScene } from '@/content/scene'
-import type { Scope } from '@/content/types'
 import { ScenePlayer } from './ScenePlayer'
 import { StaticActs } from './StaticActs'
 
 /** Pieza central: escena de 4 actos que se reproduce sola + su versión estática. CSS decide cuál se ve. */
-export function Scene({ scope }: { scope: Scope }) {
-  const data = getScene(scope)
+export function Scene() {
+  const data = getScene()
   return (
     <>
       <ScenePlayer data={data} />

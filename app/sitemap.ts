@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { site } from '@/content/site'
 
 /**
- * Solo `/` (versión B, indexable). `/memoria` y `/oferta` no van nunca.
+ * Solo `/` (indexable). `/oferta` no va nunca.
  * Pre-lanzamiento (`site.indexable === false`) el sitemap sale vacío.
  */
 export default function sitemap(): MetadataRoute.Sitemap {

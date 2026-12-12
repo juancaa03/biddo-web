@@ -1,8 +1,5 @@
-/** Variante analítica. `organico` = visitas a `/` (versión B, indexable). */
-export type VariantId = 'organico' | 'memoria' | 'oferta'
-
-/** Alcance del servicio: A = memoria técnica, B = oferta completa. */
-export type Scope = 'memoria' | 'oferta'
+/** Variante analítica. `organico` = visitas a `/` (indexable); `oferta` = `/oferta` (campañas). */
+export type VariantId = 'organico' | 'oferta'
 
 /**
  * Titular en dos partes: la segunda va en gris suave (en el hero, al revés:
@@ -14,7 +11,7 @@ export type Headline = { lead: string; accent: string }
 
 export type FaqItem = { question: string; answer: string }
 
-/** Lo único que cambia entre las variantes A y B. */
+/** Contenido propio de la landing (lo que no es común). */
 export type VariantContent = {
   meta: { title: string; description: string }
   hero: { headline: Headline; sub: string; cta: string }
@@ -28,7 +25,6 @@ export type VariantContent = {
 
 /** Contenido completo de una landing, ya compuesto (común + variante). */
 export type LandingContent = {
-  scope: Scope
   meta: VariantContent['meta']
   eyebrow: { audience: string }
   hero: VariantContent['hero'] & { priceNote: string }
@@ -44,6 +40,11 @@ export type LandingContent = {
     rows: { label: string; cells: string[] }[]
   }
   proposal: { headline: Headline; items: VariantContent['proposalItems'] }
+  split: {
+    ours: { title: string; items: string[] }
+    yours: { title: string; items: string[] }
+    note: string
+  }
   how: {
     title: string
     steps: { title: string; text: string }[]
@@ -52,7 +53,7 @@ export type LandingContent = {
     amount: string
     unit: string
     includes: string[]
-    optional: { title: string; text: string }
+    success: { text: string; note: string }
     cta: string
   }
   faq: { title: string; items: FaqItem[] }
@@ -60,23 +61,15 @@ export type LandingContent = {
   form: {
     title: string
     text: string
-    email: { label: string; placeholder: string }
-    nextTender: {
-      label: string
-      options: { value: 'este-mes' | '1-3-meses' | 'sin-fecha'; label: string }[]
-    }
-    phone: { label: string; placeholder: string; invalid: string }
-    tenderUrl: { label: string; placeholder: string; invalid: string }
-    exclusivity: string
+    tender: { label: string; placeholder: string; invalid: string }
+    contact: { label: string; placeholder: string; invalid: string }
     privacy: { before: string; link: string; after: string }
     submit: string
     note: string
     sending: string
     close: string
-    invalidEmail: string
-    nextTenderRequired: string
-    privacyRequired: string
     success: { title: string; text: string }
+    notice: { submit: string; success: { title: string; text: string } }
     /** `{email}` se sustituye por el email de contacto. */
     error: string
   }

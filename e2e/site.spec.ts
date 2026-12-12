@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { site } from '../content/site'
 
-const PRIVATE_PAGES = ['/memoria', '/oferta', '/aviso-legal', '/privacidad']
+const PRIVATE_PAGES = ['/oferta', '/aviso-legal', '/privacidad']
 
 test.describe('404', () => {
   test('página en español, con estado 404, noindex y botón a inicio', async ({
@@ -20,6 +20,24 @@ test.describe('404', () => {
     await page.getByRole('link', { name: 'Volver al inicio' }).click()
     await expect(page).toHaveURL('/')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Resuelta.')
+  })
+})
+
+test.describe('/memoria ya no existe', () => {
+  test('redirige a la portada y conserva la consulta (?c=, UTMs)', async ({ page }) => {
+    const res = await page.goto('/memoria?utm_source=linkedin&c=tadyco-kf3f')
+    expect(res?.status()).toBe(200)
+    const url = new URL(page.url())
+    expect(url.pathname).toBe('/')
+    expect(url.searchParams.get('utm_source')).toBe('linkedin')
+    expect(url.searchParams.get('c')).toBe('tadyco-kf3f')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Resuelta.')
+    await expect(page.locator('body')).not.toContainText('Pide tu memoria')
+  })
+  test('sin consulta: 308 a /', async ({ request }) => {
+    const res = await request.get('/memoria', { maxRedirects: 0 })
+    expect(res.status()).toBe(308)
+    expect(new URL(res.headers().location, 'http://x').pathname).toBe('/')
   })
 })
 
@@ -42,12 +60,41 @@ test.describe('legales', () => {
     })
   }
 
-  test('privacidad: Reino Unido, copia en el buzón y 24 meses', async ({ page }) => {
+  test('privacidad: Reino Unido, copia en el buzón, 24 meses, campos y campaña', async ({
+    page,
+  }) => {
     await page.goto('/privacidad')
     const text = page.locator('main')
     await expect(text).toContainText('Reino Unido (Londres)')
     await expect(text).toContainText('buzón del responsable')
     await expect(text).toContainText('24 meses')
+    await expect(text).toContainText('enlace o número de expediente')
+    await expect(text).toContainText('Un teléfono o un email')
+    await expect(text).toContainText('correo de confirmación')
+    await expect(text).toContainText(
+      'Los enlaces de nuestros correos llevan un identificador de campaña por empresa, para medir qué empresas visitan la web',
+    )
+    await expect(text).not.toContainText(/exclusividad|próxima licitación|casilla/i)
+    await expect(text).toContainText('medidas precontractuales a petición del interesado')
+    await expect(text).toContainText('artículo 6.1.b del RGPD')
+    await expect(text).not.toContainText(/consentimiento|6\.1\.a/i)
+    await expect(page.locator('body')).toContainText(site.privacyVersion)
+  })
+
+  test('aviso legal: precio con el 1 %, 8 días hábiles y un solo cliente', async ({
+    page,
+  }) => {
+    await page.goto('/aviso-legal')
+    const text = page.locator('main')
+    await expect(text).toContainText('revisión experta')
+    await expect(text).toContainText('350 € + IVA por licitación')
+    await expect(text).toContainText('1 % del importe de adjudicación (sin IVA)')
+    await expect(text).toContainText('máximo de 3.000 € + IVA')
+    await expect(text).toContainText('se factura al formalizar el contrato')
+    await expect(text).toContainText('desierta o se anula, no hay 1 %')
+    await expect(text).toContainText('al menos 8 días hábiles')
+    await expect(text).toContainText('un solo cliente')
+    await expect(text).not.toContainText(/una persona/)
   })
 })
 
@@ -106,6 +153,8 @@ test.describe('indexación', () => {
     const offer = data['@graph'][1].offers
     expect(offer).toMatchObject({ price: 350, priceCurrency: 'EUR' })
     expect(offer.priceSpecification.valueAddedTaxIncluded).toBe(false)
+    expect(offer.description).toContain('1 % del importe de adjudicación')
+    expect(offer.description).toContain('3.000 € + IVA')
     expect(data['@graph'][2].mainEntity.length).toBeGreaterThan(3)
     for (const path of PRIVATE_PAGES) {
       expect(await (await request.get(path)).text()).not.toContain('application/ld+json')
@@ -160,7 +209,7 @@ test.describe('cabeceras de seguridad', () => {
       }),
     )
 
-    for (const path of ['/', '/oferta', '/memoria', '/privacidad']) {
+    for (const path of ['/', '/oferta', '/privacidad']) {
       await page.goto(path, { waitUntil: 'networkidle' })
     }
     await page.goto('/oferta', { waitUntil: 'networkidle' })

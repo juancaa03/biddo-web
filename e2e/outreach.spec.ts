@@ -18,7 +18,7 @@ test('los slugs tienen sufijo aleatorio y no hay duplicados', () => {
   expect(new Set(slugs).size).toBe(slugs.length)
 })
 
-for (const path of ['/', '/oferta', '/memoria']) {
+for (const path of ['/', '/oferta']) {
   test(`franja con slug válido en ${path}, sobre el hero`, async ({ page }) => {
     await page.goto(`${path}?c=${slug}`)
     const strip = page.getByText(STRIP, { exact: true })
@@ -66,22 +66,87 @@ test('noindex en URLs con ?c= y canonical sin parámetros', async ({ page }) => 
   expect(plain.headers()['x-robots-tag']).toBeUndefined()
 })
 
-test('licitación ya cerrada: web normal sin franja', async ({ page }) => {
-  await page.goto(`http://localhost:3301/?c=${slug}`)
-  await expect(page.locator('h1')).toBeVisible()
-  await expect(page.locator('body')).not.toContainText('cierra el')
+const LATE =
+  'Esta licitación cierra demasiado pronto para prepararla bien. ¿Te avisamos de la siguiente?'
+const CLOSED = 'Esta licitación ya ha cerrado. ¿Te avisamos de la siguiente?'
+
+test('licitación ya cerrada: aviso de que ha cerrado y CTA para la siguiente (sin «Pide»)', async ({
+  page,
+}) => {
+  await mockReset()
+  await openPage(page, `http://localhost:3301/?c=${slug}`)
+  const strip = page.locator('main').locator('xpath=preceding-sibling::div[1]')
+  await expect(strip).toContainText(CLOSED)
+  await expect(strip).not.toContainText('cierra el')
+  await expect(strip).toContainText(entry.empresa)
+  // Todos los botones pasan a ofrecer el aviso; ninguno dice «Pide tu oferta».
+  await expect(page.locator('header button')).toHaveText('Avísame de la siguiente')
+  await expect(page.locator('#hero button')).toHaveText('Avísame de la siguiente')
+  await expect(page.locator('#precio button')).toHaveText('Avísame de la siguiente')
+  await expect(page.locator('#apuntate button')).toHaveText('Avísame de la siguiente')
+  await expect(page.getByRole('button', { name: /Pide tu oferta/ })).toHaveCount(0)
+})
+
+test('cierra en menos de 8 días hábiles: aviso «cierra demasiado pronto» y formulario de solo contacto', async ({
+  page,
+}) => {
+  await mockReset()
+  const p = await openPage(page, `http://localhost:3302/?c=${slug}`)
+  await expect(page.locator('body')).toContainText(LATE)
+  await expect(page.locator('body')).not.toContainText('Pide tu oferta')
+  await page.locator('header button').click()
+  const dialog = page.locator('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText(LATE)
+  // Solo el campo de contacto: sin licitación, sin promesa de 24 h.
+  const names = await dialog
+    .locator('input')
+    .evaluateAll((els) => els.map((e) => (e as HTMLInputElement).name))
+  expect(names).toEqual(['contact', 'website'])
+  await expect(dialog).not.toContainText('24 h')
+  await expect(dialog.locator('button[type=submit]')).toHaveText('Avísame')
+  await expect(dialog.locator('button[type=submit]')).toBeInViewport({ ratio: 1 })
+
+  await submit(page)
+  await expect(dialog.getByText('Revisa tu teléfono o email.')).toBeVisible()
+  expect(await mockLog()).toHaveLength(0)
+
+  await dialog.locator('input[name=contact]').fill('600 123 456')
+  await submit(page)
+  await expect(dialog.getByText('Anotado.', { exact: true })).toBeVisible()
+  await expect(dialog).toContainText('Te avisamos de la siguiente licitación.')
+  const [lead] = await mockLog()
+  expect(lead.body).toMatchObject({
+    kind: 'aviso',
+    phone: '600 123 456',
+    email: null,
+    tender: null,
+    outreach_slug: slug,
+  })
+  expect((await p.events()).filter((e) => e !== 'cta_click')).toEqual([
+    'form_open',
+    'lead_submit',
+  ])
+})
+
+test('con 8 o más días hábiles la franja es la normal y los botones piden la oferta', async ({
+  page,
+}) => {
+  await page.goto(`/oferta?c=${slug}`)
+  await expect(page.locator('body')).not.toContainText(LATE)
+  await expect(page.locator('header button')).toHaveText('Pide tu oferta')
 })
 
 test('el lead guarda el slug; uno desconocido no se guarda', async ({ page }) => {
   await mockReset()
   await openPage(page, `/oferta?c=${slug}`)
   await page.locator('header button').click()
-  await fillForm(page, { email: 'con-slug@x.es' })
+  await fillForm(page, { contact: 'con-slug@x.es' })
   await submit(page)
   await expectSuccess(page)
   await openPage(page, '/oferta?c=nadie-0000')
   await page.locator('header button').click()
-  await fillForm(page, { email: 'sin-slug@x.es' })
+  await fillForm(page, { contact: 'sin-slug@x.es' })
   await submit(page)
   await expectSuccess(page)
   const [a, b] = await mockLog()
@@ -104,7 +169,7 @@ test('Plausible: con ?c=<slug> el pageview y los eventos llevan la propiedad slu
     .first()
     .click()
   await expect(page.locator('dialog')).toBeVisible()
-  await fillForm(page, { email: 'plausible@x.es' })
+  await fillForm(page, { contact: 'plausible@x.es' })
   await submit(page)
   await expectSuccess(page)
   const props = { props: { slug } }
@@ -127,7 +192,7 @@ test('Plausible: sin slug (o con formato inválido) no se envía ninguna propied
       .first()
       .click()
     await expect(page.locator('dialog')).toBeVisible()
-    await fillForm(page, { email: 'sin@x.es' })
+    await fillForm(page, { contact: 'sin@x.es' })
     await submit(page)
     await expectSuccess(page)
     expect(await p.calls()).toEqual([
@@ -142,14 +207,14 @@ test('móvil 375×812: el formulario se abre, se ve entero y se envía con slug'
   page,
 }) => {
   await mockReset()
-  await openPage(page, `/memoria?c=${slug}`)
+  await openPage(page, `/?c=${slug}`)
   await page.locator('header button').click()
   const dialog = page.locator('dialog')
   await expect(dialog).toBeVisible()
   const box = (await dialog.boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(375)
-  await fillForm(page, { email: 'movil@x.es', tender: 'Este mes' })
+  await fillForm(page, { contact: 'movil@x.es', tender: 'Exp. 000/2026' })
   const btn = page.locator('dialog button[type=submit]')
   await btn.scrollIntoViewIfNeeded()
   const b = (await btn.boundingBox())!
@@ -159,7 +224,7 @@ test('móvil 375×812: el formulario se abre, se ve entero y se envía con slug'
   const [lead] = await mockLog()
   expect(lead.body).toMatchObject({
     email: 'movil@x.es',
-    variant: 'memoria',
+    variant: 'organico',
     outreach_slug: slug,
   })
 })

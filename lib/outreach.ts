@@ -1,5 +1,6 @@
 import 'server-only'
 import data from '@/content/outreach.json'
+import { businessDaysUntil, MIN_BUSINESS_DAYS } from '@/lib/business-days'
 
 /**
  * Personalización ligera para outreach en frío (`?c=<slug>`). Los datos viven en
@@ -24,12 +25,23 @@ export function findOutreach(slug: unknown): OutreachEntry | null {
   return (data as Record<string, OutreachEntry>)[slug]
 }
 
-/** Entrada del slug solo si la licitación sigue abierta (`OUTREACH_NOW` solo lo usan los tests). */
-export function openOutreach(slug: unknown): OutreachEntry | null {
+export type OutreachState = 'open' | 'late' | 'closed'
+
+/**
+ * Entrada del slug y su estado: `open` (quedan al menos 8 días hábiles hasta el cierre), `late`
+ * (cierra en menos de 8: no se acepta) o `closed` (ya ha cerrado). `OUTREACH_NOW` solo lo usan
+ * los tests.
+ */
+export function outreachFor(
+  slug: unknown,
+): { entry: OutreachEntry; state: OutreachState } | null {
   const entry = findOutreach(slug)
   if (!entry) return null
   const now = process.env.OUTREACH_NOW ? new Date(process.env.OUTREACH_NOW) : new Date()
-  return new Date(entry.cierre).getTime() > now.getTime() ? entry : null
+  const close = new Date(entry.cierre)
+  if (close.getTime() <= now.getTime()) return { entry, state: 'closed' }
+  const state = businessDaysUntil(now, close) >= MIN_BUSINESS_DAYS ? 'open' : 'late'
+  return { entry, state }
 }
 
 /** "28 de diciembre", en hora de Madrid. */

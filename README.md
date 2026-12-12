@@ -1,8 +1,8 @@
 # biddo-web
 
-Web pública de [biddo](https://biddo.es): servicio de IA con revisión humana que prepara ofertas de licitación pública para pymes españolas. Desde el 5/12 acepta pedidos: el formulario recoge la solicitud y biddo llama en menos de 24 h laborables para revisar el pliego y confirmar plazo y precio (sin pago online). Test A/B de dos variantes (`/memoria` y `/oferta`).
+Web pública de [biddo](https://biddo.es): servicio de IA con revisión experta que prepara ofertas de licitación pública para pymes españolas. Desde el 5/12 acepta pedidos: el formulario recoge la solicitud y biddo llama en menos de 24 h laborables para revisar el pliego y confirmar plazo y precio (sin pago online). Precio: 350 € + IVA por licitación y un 1 % del importe de adjudicación (sin IVA) solo si ganan (máximo 3.000 € + IVA).
 
-- Rutas: `/` y `/oferta` (versión B, oferta completa), `/memoria` (versión A, solo memoria técnica), `/aviso-legal`, `/privacidad`.
+- Rutas: `/` y `/oferta` (misma landing: oferta completa), `/aviso-legal`, `/privacidad`. `/memoria` redirige (308) a `/`.
 - Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · GSAP. Hospedaje en Vercel.
 - Contexto técnico y decisiones: [`CLAUDE.md`](./CLAUDE.md). Textos: carpeta `content/`.
 
@@ -18,7 +18,7 @@ Antes de commitear: `npm run format && npm run lint && npm run typecheck`. Build
 
 ## Tests e2e
 
-Prueban el formulario (validaciones, alta, teléfono y enlace opcionales, error, campo trampa, variantes, eventos `cta_click` y `lead_submit`), la ruta `/api/leads` (con su límite de peticiones y la comprobación de origen), el cron `/api/keepalive`, los avisos por email, la 404, los textos legales, la indexación (`robots.txt`, sitemap, `llms.txt`, JSON-LD), las cabeceras de seguridad y que la CSP no bloquee nada (Plausible se intercepta: no se envía nada real). Corren contra un build local y **servicios simulados** (Supabase y SMTP): no tocan nada real.
+Prueban el formulario (dos campos, validaciones, alta con email o teléfono, error, campo trampa, variantes, eventos `cta_click`, `form_open` y `lead_submit`, móvil 375×812), la ruta `/api/leads` (con su límite de peticiones y la comprobación de origen), el cron `/api/keepalive`, los avisos por email, la 404, los textos legales, la indexación (`robots.txt`, sitemap, `llms.txt`, JSON-LD), las cabeceras de seguridad y que la CSP no bloquee nada (Plausible se intercepta: no se envía nada real). Corren contra un build local y **servicios simulados** (Supabase y SMTP): no tocan nada real.
 
 ```bash
 npx playwright install webkit      # solo la primera vez
@@ -33,17 +33,16 @@ Usan los puertos 3300 (web), 4010 (Supabase simulado) y 4025 (SMTP simulado).
 Las visitas y los clics en el CTA están en Plausible; los leads, en Supabase. Para ver los leads por variante:
 
 1. Supabase → **SQL Editor → New query**, pega todo [`supabase/metrics.sql`](./supabase/metrics.sql) y pulsa **Run** (se puede repetir sin problema; crea 4 vistas y no toca los datos).
-2. Para mirar los números: en el SQL Editor ejecuta `select * from metrics_by_variant;` (también `metrics_by_next_tender`, `metrics_by_utm` y `metrics_by_day`), o abre la vista en **Table Editor → Views**. Desde ahí puedes exportar a CSV.
+2. Para mirar los números: en el SQL Editor ejecuta `select * from metrics_by_variant;` (también `metrics_by_utm` y `metrics_by_day`), o abre la vista en **Table Editor → Views**. Desde ahí puedes exportar a CSV.
 3. Qué contiene cada una:
-   - `metrics_by_variant`: leads, con exclusividad, % de exclusividad, reparto por próxima licitación y primer/último lead de `organico` (`/`), `memoria` y `oferta`.
-   - `metrics_by_next_tender`: leads por variante y próxima licitación.
+   - `metrics_by_variant`: leads por variante (`organico` = `/`, `oferta`; `memoria` solo histórico) y tipo (`pedido` / `aviso`), con email, con teléfono y desde outreach.
    - `metrics_by_utm`: leads por variante y UTMs (`(sin utm)` si no hay).
    - `metrics_by_day`: leads por día (hora de Madrid) y variante.
-4. Conversión por variante = leads de la variante ÷ visitas de su página en Plausible (`/`, `/memoria`, `/oferta`). Las vistas no son accesibles desde la API pública.
+4. Conversión por variante = leads de la variante ÷ visitas de su página en Plausible (`/`, `/oferta`). Las vistas no son accesibles desde la API pública.
 
 ## Outreach personalizado (`?c=<slug>`)
 
-`https://biddo.es/?c=<slug>` (también en `/oferta` y `/memoria`) muestra, si el slug existe y la licitación sigue abierta, una franja sobre el hero: «Para [Empresa] · [Licitación] ([Órgano]) cierra el [fecha].». Slug desconocido, sin parámetro o con la fecha ya pasada: web normal.
+`https://biddo.es/?c=<slug>` (también en `/oferta`) muestra, si el slug existe, una franja sobre el hero: «Para [Empresa] · [Licitación] ([Órgano]) cierra el [fecha].». Si la licitación cierra en **menos de 8 días hábiles** (fines de semana y festivos nacionales descontados; `lib/business-days.ts`) o ya ha cerrado, la franja dice «Esta licitación cierra demasiado pronto para prepararla bien…» / «Esta licitación ya ha cerrado…» y todos los botones pasan a «Avísame de la siguiente»: el formulario solo pide un teléfono o email y se guarda como `kind = 'aviso'`. Slug desconocido o sin parámetro: web normal.
 
 - Datos: [`content/outreach.json`](./content/outreach.json) (slug → empresa, licitación, órgano, cierre, sector). Solo se lee en servidor (`lib/outreach.ts`): al navegador solo llega el texto del slug recibido. Los slugs son `nombre-xxxx` (4 caracteres aleatorios). La lista slug → empresa → URL está en `biddo/outreach/slugs.csv` (fuera del repo).
 - Las URLs con `?c=` llevan `X-Robots-Tag: noindex` y el canonical sigue siendo `/`.
@@ -90,7 +89,7 @@ Los proyectos Free se pausan tras unos días sin actividad. [`vercel.json`](./ve
 
 Si `/api/leads` no puede guardar un lead (o falla el keep-alive), la web envía un email a `contacto@biddo.es`.
 
-- **Fallo al guardar un lead**: el email incluye los datos del lead (email, próxima licitación, exclusividad, variante, UTMs, fecha y consentimiento) como copia de seguridad para poder contactarle igualmente. Llega uno por cada lead fallido (sin límite). Los datos solo van en el cuerpo del email: nunca en el asunto ni en el log de Vercel. Cuando lo recuperes, borra el email (la política de privacidad lo promete).
+- **Fallo al guardar un lead**: el email incluye los datos del lead (tipo, licitación, email, teléfono, variante, enlace personalizado, UTMs, fecha y versión de la privacidad) como copia de seguridad para poder contactarle igualmente. Llega uno por cada lead fallido (sin límite). Los datos solo van en el cuerpo del email: nunca en el asunto ni en el log de Vercel. Cuando lo recuperes, borra el email (la política de privacidad lo promete).
 - **Fallo del keep-alive**: sin datos personales, como mucho uno cada 10 minutos por instancia.
 
 Sin configurar el SMTP solo queda el log de Vercel, **y el lead fallido se pierde**.
@@ -101,19 +100,19 @@ Sin configurar el SMTP solo queda el log de Vercel, **y el lead fallido se pierd
 
 ### 4. Plausible (analítica sin cookies)
 
-El script del sitio (`pa-….js`) ya está integrado en [`content/site.ts`](./content/site.ts) y [`components/Analytics.tsx`](./components/Analytics.tsx), y solo se carga en producción. Eventos: `cta_click` y `lead_submit` (objetivos ya creados en Plausible). Sin propiedades personalizadas: la variante se ve filtrando por página (`/`, `/memoria`, `/oferta`).
+El script del sitio (`pa-….js`) ya está integrado en [`content/site.ts`](./content/site.ts) y [`components/Analytics.tsx`](./components/Analytics.tsx), y solo se carga en producción. Eventos: `cta_click`, `form_open` y `lead_submit` (objetivos ya creados en Plausible). Única propiedad personalizada: `slug` (solo con `?c=`). La variante se ve filtrando por página (`/`, `/oferta`).
 
 ### 5. Cómo verificar que todo funciona
 
 En producción, con una ventana normal (un bloqueador de anuncios bloquea Plausible):
 
-1. Abre `https://biddo.es/oferta?utm_source=prueba&utm_medium=prueba&utm_campaign=prueba`, pulsa **Pide tu oferta**, comprueba que el formulario promete la llamada en menos de 24 h laborables y no habla de lista de espera, y envía un email tuyo con una opción de licitación, un enlace de prueba y la privacidad marcada → "Recibido.".
-   - **Antes de desplegar este cambio**, ejecuta [`supabase/2026-12-05_pedidos.sql`](./supabase/2026-12-05_pedidos.sql) en el SQL Editor de Supabase (añade `phone` y `tender_url` y quita el índice único email + variante). Es segura con el código antiguo y el nuevo. Si se despliega antes, las solicitudes se guardan igualmente, pero sin teléfono ni enlace (llegan en el email de aviso).
-2. Supabase → **Table Editor → leads**: fila con `variant = oferta`, `utm_* = prueba`, `next_tender`, `privacy_accepted_at` y `privacy_version`. Comprueba también `phone` y `tender_url`. Repite con el mismo email: sale una fila nueva (una misma empresa puede pedir varias licitaciones). Llega un email «Nueva solicitud biddo: …» a contacto@biddo.es por cada solicitud (necesita `ALERT_SMTP_*`). **Borra la fila de prueba.**
+1. Abre `https://biddo.es/oferta?utm_source=prueba&utm_medium=prueba&utm_campaign=prueba`, pulsa **Pide tu oferta**, comprueba que el formulario promete la llamada en menos de 24 h laborables y no habla de lista de espera, y envía un enlace de licitación de prueba y un email tuyo → "Recibido." y te llega el correo «Hemos recibido tu solicitud».
+   - **Antes de desplegar este cambio**, ejecuta [`supabase/2026-12-12_dos_campos.sql`](./supabase/2026-12-12_dos_campos.sql) en el SQL Editor de Supabase (añade `tender` y `kind`, y deja `email` y `next_tender` como opcionales con la restricción «teléfono o email»). Es segura con el código antiguo y el nuevo y no toca los datos existentes. Y opcionalmente [`supabase/metrics.sql`](./supabase/metrics.sql) para actualizar las vistas. Si se despliega el código antes que la migración, el guardado falla (la persona ve el error) y el aviso interno lleva todos sus datos.
+2. Supabase → **Table Editor → leads**: fila con `variant = oferta`, `kind = pedido`, `tender`, `email` (o `phone`), `utm_* = prueba`, `privacy_accepted_at` y `privacy_version`. Repite con el mismo email: sale una fila nueva (una misma empresa puede pedir varias licitaciones). Llega un email «Nueva solicitud biddo: …» a contacto@biddo.es por cada solicitud (necesita `ALERT_SMTP_*`). **Borra la fila de prueba.**
 3. Plausible: en pocos minutos, visita a `/oferta` y los objetivos `cta_click` y `lead_submit`.
 4. `curl -s https://biddo.es | grep -c sb_secret` debe dar `0`.
 5. Cron: **Settings → Cron Jobs → Run** → 200.
 
 ## Lanzamiento
 
-El sitio está publicado e indexable (`site.indexable = true` en `content/site.ts`). `/memoria`, `/oferta` y las páginas legales son siempre `noindex`. Con el flag en `false` todo el sitio vuelve a `noindex` (modo pre-lanzamiento). Las tareas pendientes (DNI y domicilio en los legales, Search Console, pruebas en Firefox e iPhone, etc.) están en [`CLAUDE.md`](./CLAUDE.md) ("Lanzamiento y tareas pendientes").
+El sitio está publicado e indexable (`site.indexable = true` en `content/site.ts`). `/oferta` y las páginas legales son siempre `noindex`. Con el flag en `false` todo el sitio vuelve a `noindex` (modo pre-lanzamiento). Las tareas pendientes (DNI y domicilio en los legales, Search Console, pruebas en Firefox e iPhone, etc.) están en [`CLAUDE.md`](./CLAUDE.md) ("Lanzamiento y tareas pendientes").
