@@ -1818,5 +1818,75 @@
     "organo": "Fundació Hospital Clínic Veterinari MP",
     "cierre": "2027-01-22T14:00:00+01:00",
     "sector": "mantenimiento"
+  },
+  "regs-7mcm": {
+    "empresa": "Regs del Segrià",
+    "licitacion": "Renovación de la red de agua potable del polígono Rosanes (fase 1)",
+    "organo": "Ajuntament de Castellví de Rosanes",
+    "cierre": "2027-01-14T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "sola-ktj6": {
+    "empresa": "Construccions Solà Font",
+    "licitacion": "Renovación de la red de agua potable del polígono Rosanes (fase 1)",
+    "organo": "Ajuntament de Castellví de Rosanes",
+    "cierre": "2027-01-14T14:00:00+01:00",
+    "sector": "obras"
+  },
+  "solverd-82xx": {
+    "empresa": "Solverd",
+    "licitacion": "Eficiencia energética y energía renovable en la red de carreteras",
+    "organo": "Departament de Territori, Habitatge i Transició Ecològica",
+    "cierre": "2027-01-11T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "evobac-3nw2": {
+    "empresa": "Evobac",
+    "licitacion": "Limpieza de escaleras y aparcamientos de promociones de vivienda pública (AHC)",
+    "organo": "Agència de l'Habitatge de Catalunya",
+    "cierre": "2027-01-11T14:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "rac-gad8": {
+    "empresa": "RAC Puertas",
+    "licitacion": "Mantenimiento de las puertas automáticas del Hospital de Sant Pau",
+    "organo": "Fundació de Gestió Sanitària de l'Hospital de la Santa Creu i Sant Pau",
+    "cierre": "2027-01-11T23:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "servinet-s2wa": {
+    "empresa": "Servinet del Vallès",
+    "licitacion": "Limpieza del Institut de Collbató",
+    "organo": "Departament d'Educació i Formació Professional",
+    "cierre": "2027-01-15T15:00:00+01:00",
+    "sector": "limpieza"
+  },
+  "promosudan-7s2x": {
+    "empresa": "Promosudanell",
+    "licitacion": "Mejora de la N-260 entre Puigcerdà y la Seu d'Urgell (fibra óptica y refuerzo de firme)",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2027-01-18T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "pinater-j2pk": {
+    "empresa": "Pinater",
+    "licitacion": "Mejora de la N-260 entre Puigcerdà y la Seu d'Urgell (fibra óptica y refuerzo de firme)",
+    "organo": "Infraestructures de la Generalitat de Catalunya, SAU",
+    "cierre": "2027-01-18T13:00:00+01:00",
+    "sector": "obras"
+  },
+  "som-vaq5": {
+    "empresa": "Som Jardí",
+    "licitacion": "Jardinería del campus de la ETSEAFiV (Universitat de Lleida)",
+    "organo": "Universitat de Lleida",
+    "cierre": "2027-01-19T11:59:00+01:00",
+    "sector": "mantenimiento"
+  },
+  "jardins-ansk": {
+    "empresa": "Jardins Arnau",
+    "licitacion": "Jardinería del campus de la ETSEAFiV (Universitat de Lleida)",
+    "organo": "Universitat de Lleida",
+    "cierre": "2027-01-19T11:59:00+01:00",
+    "sector": "mantenimiento"
   }
 }
