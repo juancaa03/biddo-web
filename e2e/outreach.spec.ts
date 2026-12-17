@@ -9,12 +9,17 @@ const data = JSON.parse(readFileSync('content/outreach.json', 'utf8')) as Record
 >
 const slugs = Object.keys(data)
 const [slug] = slugs
+// Canal «recurrentes»: slugs `r-…` con `tipo: 'recurrente'` (sin licitación ni cierre).
+const RSLUG = 'r-cic-10wa'
+const recurrentes = slugs.filter((s) => s.startsWith('r-'))
 const entry = data[slug]
 const STRIP = `Para ${entry.empresa} · ${entry.licitacion} (${entry.organo}) cierra el 28 de diciembre.`
 
 test('los slugs tienen sufijo aleatorio y no hay duplicados', () => {
   expect(slugs.length).toBeGreaterThanOrEqual(16)
-  for (const s of slugs) expect(s).toMatch(/^[a-z]+-[a-z0-9]{4}$/)
+  for (const s of slugs) expect(s).toMatch(/^(r-)?[a-z]+-[a-z0-9]{4}$/)
+  expect(recurrentes.length).toBeGreaterThanOrEqual(17)
+  for (const s of recurrentes) expect(data[s]).toMatchObject({ tipo: 'recurrente' })
   expect(new Set(slugs).size).toBe(slugs.length)
 })
 
@@ -226,5 +231,82 @@ test('móvil 375×812: el formulario se abre, se ve entero y se envía con slug'
     email: 'movil@x.es',
     variant: 'organico',
     outreach_slug: slug,
+  })
+})
+
+const RSTRIP = 'Per a CIC3 Obres i Serveis · la vostra propera licitació'
+
+for (const path of ['/', '/oferta']) {
+  test(`recurrentes: franja «Per a … · la vostra propera licitació» en ${path}, sin cierre`, async ({
+    page,
+  }) => {
+    await page.goto(`${path}?c=${RSLUG}`)
+    const strip = page.getByText(RSTRIP, { exact: true })
+    await expect(strip).toBeVisible()
+    await expect(page.locator('body')).not.toContainText('cierra el')
+    const stripY = (await strip.boundingBox())!.y
+    const h1Y = (await page.locator('h1').boundingBox())!.y
+    expect(stripY).toBeLessThan(h1Y)
+    // Los CTA no cambian: sigue siendo «Pide tu oferta».
+    await expect(page.locator('header button')).toHaveText('Pide tu oferta')
+  })
+}
+
+test('recurrentes: no caducan (reloj en 2027) y la franja es la misma', async ({
+  page,
+}) => {
+  await page.goto(`http://localhost:3301/?c=${RSLUG}`)
+  await expect(page.getByText(RSTRIP, { exact: true })).toBeVisible()
+  await expect(page.locator('body')).not.toContainText('ya ha cerrado')
+  await expect(page.locator('body')).not.toContainText('cierra demasiado pronto')
+  await expect(page.locator('header button')).toHaveText('Pide tu oferta')
+})
+
+test('recurrentes: formulario de solo contacto, se guarda como aviso con su slug', async ({
+  page,
+}) => {
+  await mockReset()
+  const p = await openPage(page, `/?c=${RSLUG}`)
+  await page.locator('header button').click()
+  const dialog = page.locator('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText('Déjanos tu contacto')
+  const names = await dialog
+    .locator('input')
+    .evaluateAll((els) => els.map((e) => (e as HTMLInputElement).name))
+  expect(names).toEqual(['contact', 'website'])
+  await expect(dialog.locator('button[type=submit]')).toHaveText('Enviar')
+
+  await submit(page)
+  await expect(dialog.getByText('Revisa tu teléfono o email.')).toBeVisible()
+  expect(await mockLog()).toHaveLength(0)
+
+  await dialog.locator('input[name=contact]').fill('info@cic3.example')
+  await submit(page)
+  await expect(dialog.getByText('Recibido.', { exact: true })).toBeVisible()
+  await expect(dialog).toContainText(
+    'Te contactamos para hablar de tu próxima licitación.',
+  )
+  const [lead] = await mockLog()
+  expect(lead.body).toMatchObject({
+    kind: 'aviso',
+    email: 'info@cic3.example',
+    tender: null,
+    outreach_slug: RSLUG,
+  })
+  expect((await p.events()).filter((e) => e !== 'cta_click')).toEqual([
+    'form_open',
+    'lead_submit',
+  ])
+})
+
+test('recurrentes: Plausible lleva la propiedad slug con el prefijo r-', async ({
+  page,
+}) => {
+  await mockReset()
+  const p = await openPage(page, `/oferta?c=${RSLUG}`)
+  expect(await p.initOptions()).toEqual({
+    pageview: { slug: RSLUG },
+    custom: { slug: RSLUG },
   })
 })

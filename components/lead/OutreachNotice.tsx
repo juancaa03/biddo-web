@@ -15,6 +15,8 @@ export function OutreachNotice({ notice }: { notice: Notice }) {
     setNotice(notice)
     return () => setNotice(null)
   }, [notice, setNotice])
+  // Sin `cta` (canal «recurrentes»): solo fija el modo de contacto del formulario, sin nada visible.
+  if (!notice.cta) return null
   return (
     <>
       <span className="mt-1 block">{notice.message}</span>

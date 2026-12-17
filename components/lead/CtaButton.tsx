@@ -19,7 +19,7 @@ export function CtaButton({ children, ...props }: ComponentProps<typeof Button>)
         open()
       }}
     >
-      {notice ? notice.cta : children}
+      {notice?.cta ?? children}
     </Button>
   )
 }

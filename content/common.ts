@@ -11,6 +11,18 @@ export const common = {
     late: 'Esta licitación cierra demasiado pronto para prepararla bien. ¿Te avisamos de la siguiente?',
     closed: 'Esta licitación ya ha cerrado. ¿Te avisamos de la siguiente?',
     cta: 'Avísame de la siguiente',
+    /** Canal «recurrentes» (`?c=r-…`): sin licitación concreta; la franja va en catalán. */
+    recurrent: {
+      for: 'Per a',
+      text: 'la vostra propera licitació',
+      /** Título del formulario (solo contacto, se guarda como `aviso`). */
+      message: 'Déjanos tu contacto',
+      submit: 'Enviar',
+      success: {
+        title: 'Recibido.',
+        text: 'Te contactamos para hablar de tu próxima licitación.',
+      },
+    },
   },
   priceNote: '350 € + IVA por licitación. Un 1 % solo si ganáis.',
   hook: {

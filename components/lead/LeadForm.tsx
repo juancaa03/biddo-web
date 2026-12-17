@@ -18,7 +18,14 @@ import { Button } from '../Button'
  * Aviso de las páginas de outreach cuya licitación cierra en menos de 8 días hábiles (o ya
  * cerró): los botones dejan de decir «Pide…» y el formulario solo pide el contacto.
  */
-export type Notice = { message: string; cta: string }
+export type Notice = {
+  message: string
+  /** Texto de los CTA. Sin él (canal «recurrentes») los CTA no cambian y la franja no lleva botón. */
+  cta?: string
+  /** Texto del botón de envío y de la confirmación; por defecto, los del aviso de la siguiente. */
+  submit?: string
+  success?: { title: string; text: string }
+}
 
 type Ctx = {
   open: () => void
@@ -113,7 +120,7 @@ export function LeadFormProvider({
   }
 
   const errorText = form.error.replace('{email}', contactEmail)
-  const success = notice ? form.notice.success : form.success
+  const success = notice ? (notice.success ?? form.notice.success) : form.success
 
   return (
     <LeadFormContext.Provider value={{ open, notice, setNotice }}>
@@ -243,7 +250,7 @@ export function LeadFormProvider({
                 {status === 'sending'
                   ? form.sending
                   : notice
-                    ? form.notice.submit
+                    ? (notice.submit ?? form.notice.submit)
                     : form.submit}
               </Button>
               {!notice && (

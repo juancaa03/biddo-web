@@ -1888,5 +1888,73 @@
     "organo": "Universitat de Lleida",
     "cierre": "2027-01-19T11:59:00+01:00",
     "sector": "mantenimiento"
+  },
+  "r-abastaments-75li": {
+    "empresa": "Abastaments, Tractaments i Control d'Aigües",
+    "tipo": "recurrente"
+  },
+  "r-agrovial-6dmf": {
+    "empresa": "Agrovial",
+    "tipo": "recurrente"
+  },
+  "r-ambientalia-rv7k": {
+    "empresa": "Ambientalia World",
+    "tipo": "recurrente"
+  },
+  "r-cic-10wa": {
+    "empresa": "CIC3 Obres i Serveis",
+    "tipo": "recurrente"
+  },
+  "r-deumal-olpb": {
+    "empresa": "Construccions Deumal",
+    "tipo": "recurrente"
+  },
+  "r-contregisa-xvsn": {
+    "empresa": "Contregisa",
+    "tipo": "recurrente"
+  },
+  "r-excavacions-1hvv": {
+    "empresa": "Excavacions Vilà Vila",
+    "tipo": "recurrente"
+  },
+  "r-expert-72eo": {
+    "empresa": "Expert Line",
+    "tipo": "recurrente"
+  },
+  "r-ilerfred-p4ax": {
+    "empresa": "Ilerfred",
+    "tipo": "recurrente"
+  },
+  "r-irriga-vzq5": {
+    "empresa": "Irriga Water Solutions",
+    "tipo": "recurrente"
+  },
+  "r-kollatec-lj4z": {
+    "empresa": "Kollatec",
+    "tipo": "recurrente"
+  },
+  "r-cyca-rkuo": {
+    "empresa": "La Cyca Projects and Services",
+    "tipo": "recurrente"
+  },
+  "r-naturalea-p1ez": {
+    "empresa": "Naturalea Conservació",
+    "tipo": "recurrente"
+  },
+  "r-numta-6pc8": {
+    "empresa": "Numta Constructora",
+    "tipo": "recurrente"
+  },
+  "r-recop-hs5p": {
+    "empresa": "Rècop Restauracions Arquitectòniques",
+    "tipo": "recurrente"
+  },
+  "r-servidel-05e4": {
+    "empresa": "Servidel",
+    "tipo": "recurrente"
+  },
+  "r-serviobres-587d": {
+    "empresa": "Serviobres Queralt",
+    "tipo": "recurrente"
   }
 }
